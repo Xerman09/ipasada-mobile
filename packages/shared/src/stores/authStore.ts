@@ -1,6 +1,8 @@
+import { isAxiosError } from 'axios';
 import { create } from 'zustand';
 
 import { getConfig } from '../config';
+import { apiClient, setUnauthorizedHandler } from '../services/apiClient';
 import { tokenStorage } from '../services/tokenStorage';
 import type { AuthUser } from '../types';
 
@@ -16,16 +18,34 @@ export class WrongAppError extends Error {
   }
 }
 
+/** Turns an API or network failure into one sentence for the sign-in screen. */
+export function authErrorMessage(error: unknown): string {
+  if (error instanceof WrongAppError) return error.message;
+  if (isAxiosError(error)) {
+    if (!error.response) {
+      return `Cannot reach the iTrike server at ${getConfig().apiUrl}. Check that your phone and PC are on the same Wi-Fi.`;
+    }
+    const errors = (error.response.data as { errors?: Record<string, string[]> })?.errors;
+    const first = errors && Object.values(errors)[0]?.[0];
+    if (first) return first;
+    if (error.response.status === 429) return 'Too many attempts. Wait a few minutes and try again.';
+  }
+  return 'Something went wrong. Try again.';
+}
+
 interface AuthState {
   user: AuthUser | null;
   isHydrated: boolean;
   /** Throws WrongAppError when the account's role does not belong in this app. */
   setSession: (token: string, user: AuthUser) => Promise<void>;
   clearSession: () => Promise<void>;
+  /** Phone + password sign-in. Throws on failure; use authErrorMessage() to show it. */
+  signIn: (phoneNumber: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
   hydrate: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isHydrated: false,
   setSession: async (token, user) => {
@@ -39,9 +59,40 @@ export const useAuthStore = create<AuthState>((set) => ({
     await tokenStorage.clear();
     set({ user: null });
   },
+  signIn: async (phoneNumber, password) => {
+    const { app } = getConfig();
+    const { data } = await apiClient.post<{ token: string; user: AuthUser }>('/auth/login', {
+      phone_number: phoneNumber,
+      password,
+      app,
+      device_name: `itrike-${app}`,
+    });
+    await get().setSession(data.token, data.user);
+  },
+  signOut: async () => {
+    try {
+      await apiClient.post('/auth/logout');
+    } catch {
+      // Sign out locally even if the server is unreachable.
+    }
+    await get().clearSession();
+  },
   hydrate: async () => {
-    // The /auth/me fetch lands in Phase 2; for now only mark storage as read.
-    await tokenStorage.get();
+    setUnauthorizedHandler(() => set({ user: null }));
+    const token = await tokenStorage.get();
+    if (token) {
+      try {
+        const { data } = await apiClient.get<AuthUser>('/user');
+        if (data.role === getConfig().allowedRole) {
+          set({ user: data });
+        } else {
+          await tokenStorage.clear();
+        }
+      } catch (error) {
+        // Offline: keep the token and ask for sign-in again; a 401 already cleared it.
+        if (isAxiosError(error) && error.response?.status === 401) await tokenStorage.clear();
+      }
+    }
     set({ isHydrated: true });
   },
 }));

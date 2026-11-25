@@ -7,4 +7,6 @@ export { disconnectEcho, getEcho } from './services/echo';
 export { queryClient } from './services/queryClient';
 export { tokenStorage } from './services/tokenStorage';
 
-export { useAuthStore, WrongAppError } from './stores/authStore';
+export { authErrorMessage, useAuthStore, WrongAppError } from './stores/authStore';
+
+export { LoginScreen, normalizePhone } from './ui/LoginScreen';
