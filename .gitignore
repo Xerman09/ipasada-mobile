@@ -39,3 +39,11 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# iTrike hygiene rules
+.env
+.env.*
+!.env.example
+*.apk
+*.aab
+build/
