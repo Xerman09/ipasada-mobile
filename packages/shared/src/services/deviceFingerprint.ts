@@ -21,10 +21,15 @@ export async function getDeviceFingerprint(): Promise<string> {
   }
 
   if (!id) {
-    id = await SecureStore.getItemAsync(FALLBACK_KEY);
+    // SecureStore has no browser implementation; the web preview uses localStorage.
+    const store =
+      Platform.OS === 'web'
+        ? { get: async (k: string) => globalThis.localStorage?.getItem(k) ?? null, set: async (k: string, v: string) => globalThis.localStorage?.setItem(k, v) }
+        : { get: SecureStore.getItemAsync, set: SecureStore.setItemAsync };
+    id = await store.get(FALLBACK_KEY);
     if (!id) {
       id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-      await SecureStore.setItemAsync(FALLBACK_KEY, id);
+      await store.set(FALLBACK_KEY, id);
     }
   }
 

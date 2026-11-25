@@ -17,6 +17,7 @@
   },
   "peerDependencies": {
     "expo-application": "*",
+    "expo-constants": "*",
     "expo-device": "*",
     "expo-secure-store": "*",
     "react": "*",
