@@ -82,7 +82,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const token = await tokenStorage.get();
     if (token) {
       try {
-        const { data } = await apiClient.get<AuthUser>('/user');
+        const { data } = await apiClient.get<AuthUser>('/auth/me');
         if (data.role === getConfig().allowedRole) {
           set({ user: data });
         } else {
