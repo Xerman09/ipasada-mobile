@@ -1,14 +1,15 @@
 {
   "expo": {
-    "name": "iTrike",
-    "slug": "itrike-mobile",
+    "name": "iTrike Rider",
+    "slug": "itrike-rider",
+    "scheme": "itrike-rider",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "ph.itrike.mobile",
+      "supportsTablet": false,
+      "bundleIdentifier": "ph.itrike.rider",
       "infoPlist": {
         "UIBackgroundModes": [
           "location"
@@ -16,14 +17,13 @@
       }
     },
     "android": {
+      "package": "ph.itrike.rider",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1E3250",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false,
-      "package": "ph.itrike.mobile",
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
@@ -31,7 +31,8 @@
         "FOREGROUND_SERVICE",
         "FOREGROUND_SERVICE_LOCATION",
         "CAMERA"
-      ]
+      ],
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -41,7 +42,7 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "iTrike uses your location to match you with nearby tricycles and keep your trip safe.",
+          "locationAlwaysAndWhenInUsePermission": "iTrike Rider shares your location during shifts so passengers can track their trip and the terminal queue stays accurate.",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
         }
@@ -49,11 +50,10 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "iTrike uses the camera for identity verification selfies and scanning destination QR codes.",
+          "cameraPermission": "iTrike Rider uses the camera for pre-shift selfies and terminal QR check-in.",
           "recordAudioAndroid": false
         }
       ]
-    ],
-    "scheme": "itrike"
+    ]
   }
 }

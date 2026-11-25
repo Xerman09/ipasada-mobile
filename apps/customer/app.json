@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "iTrike",
+    "slug": "itrike-customer",
+    "scheme": "itrike",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ph.itrike.customer"
+    },
+    "android": {
+      "package": "ph.itrike.customer",
+      "adaptiveIcon": {
+        "backgroundColor": "#F8FAFC",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "iTrike uses your location to set your pickup point and show nearby tricycles."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "iTrike uses the camera to scan destination QR posters and for identity verification.",
+          "recordAudioAndroid": false
+        }
+      ]
+    ]
+  }
+}

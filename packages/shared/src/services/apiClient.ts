@@ -1,6 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
-import { env } from '../config/env';
+import { getConfig } from '../config';
 import { getDeviceFingerprint } from './deviceFingerprint';
 import { tokenStorage } from './tokenStorage';
 
@@ -18,16 +18,19 @@ export function newIdempotencyKey(): string {
 }
 
 export const apiClient = axios.create({
-  baseURL: env.apiUrl,
   timeout: 15000,
   headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
 });
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  const { apiUrl, app } = getConfig();
+  config.baseURL ??= apiUrl;
+
   const token = await tokenStorage.get();
   if (token) config.headers.set('Authorization', `Bearer ${token}`);
 
   config.headers.set('X-Device-Fingerprint', await getDeviceFingerprint());
+  config.headers.set('X-ITrike-App', app);
 
   const isBooking = config.method === 'post' && config.url?.includes('/bookings');
   if (isBooking && !config.headers.has('Idempotency-Key')) {

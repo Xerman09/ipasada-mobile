@@ -1,10 +1,10 @@
-/** @type {import('tailwindcss').Config} */
+/**
+ * iTrike shared brand tokens for NativeWind (keep in sync with itrike-backend/resources/css/app.css).
+ * Each app: presets: [require('nativewind/preset'), require('@itrike/shared/tailwind-preset')]
+ */
 module.exports = {
-  content: ['./App.tsx', './src/**/*.{js,jsx,ts,tsx}'],
-  presets: [require('nativewind/preset')],
   theme: {
     extend: {
-      // iTrike shared brand tokens (keep in sync with itrike-backend/tailwind.config.js)
       colors: {
         brand: {
           navy: '#0F1E36',
@@ -19,5 +19,4 @@ module.exports = {
       },
     },
   },
-  plugins: [],
 };
