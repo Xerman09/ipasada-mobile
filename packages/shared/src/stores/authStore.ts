@@ -3,6 +3,8 @@ import { create } from 'zustand';
 
 import { getConfig } from '../config';
 import { apiClient, setUnauthorizedHandler } from '../services/apiClient';
+import { disconnectEcho } from '../services/echo';
+import { queryClient } from '../services/queryClient';
 import { tokenStorage } from '../services/tokenStorage';
 import type { AuthUser } from '../types';
 
@@ -57,6 +59,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   clearSession: async () => {
     await tokenStorage.clear();
+    disconnectEcho(); // private channels belong to the signed-out user
+    queryClient.clear(); // so the next account never sees this one's cached data
     set({ user: null });
   },
   signIn: async (phoneNumber, password) => {
@@ -78,7 +82,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await get().clearSession();
   },
   hydrate: async () => {
-    setUnauthorizedHandler(() => set({ user: null }));
+    setUnauthorizedHandler(() => {
+      disconnectEcho();
+      queryClient.clear();
+      set({ user: null });
+    });
     const token = await tokenStorage.get();
     if (token) {
       try {

@@ -1,0 +1,94 @@
+import { accountApi, authErrorMessage, normalizePhone } from '@itrike/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+
+const MAX_CONTACTS = 3;
+
+/**
+ * Emergency contacts: the people texted a live tracking link when this passenger presses SOS.
+ */
+export function SafetyScreen() {
+  const queryClient = useQueryClient();
+  const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['emergency-contacts'] });
+  const add = useMutation({
+    mutationFn: () => accountApi.addEmergencyContact(name.trim(), normalizePhone(phone)),
+    onSuccess: () => {
+      setName('');
+      setPhone('');
+      setError(null);
+      refresh();
+    },
+    onError: (e) => setError(authErrorMessage(e)),
+  });
+  const remove = useMutation({ mutationFn: accountApi.removeEmergencyContact, onSuccess: refresh });
+
+  const list = contacts.data ?? [];
+  const full = list.length >= MAX_CONTACTS;
+
+  return (
+    <ScrollView className="flex-1 bg-brand-canvas" contentContainerClassName="gap-4 p-4" keyboardShouldPersistTaps="handled">
+      <View className="rounded-2xl border border-slate-200 bg-white p-4">
+        <Text className="text-base font-semibold text-brand-navy">Emergency contacts</Text>
+        <Text className="mt-1 text-sm text-slate-600">
+          If you press SOS during a ride, iTrike texts these people a live link to your trip. Add up to {MAX_CONTACTS}.
+        </Text>
+
+        {contacts.isLoading ? (
+          <ActivityIndicator className="mt-4 self-start" color="#F59E0B" />
+        ) : list.length === 0 ? (
+          <Text className="mt-4 text-sm text-slate-500">No contacts yet.</Text>
+        ) : (
+          list.map((c) => (
+            <View key={c.id} className="mt-3 flex-row items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+              <View>
+                <Text className="text-sm font-medium text-brand-navy">{c.contact_name}</Text>
+                <Text className="text-sm text-slate-500">{c.contact_phone}</Text>
+              </View>
+              <Pressable onPress={() => remove.mutate(c.id)} accessibilityRole="button" accessibilityLabel={`Remove ${c.contact_name}`} hitSlop={8}>
+                <Text className="text-sm font-medium text-brand-crimson">Remove</Text>
+              </Pressable>
+            </View>
+          ))
+        )}
+      </View>
+
+      {!full && (
+        <View className="gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+          <Text className="text-base font-semibold text-brand-navy">Add a contact</Text>
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Name, e.g. Nanay"
+            placeholderTextColor="#94A3B8"
+            accessibilityLabel="Contact name"
+            className="rounded-xl border border-slate-300 px-3 py-3 text-base text-brand-navy"
+          />
+          <TextInput
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="Mobile number, e.g. 0917 123 4567"
+            placeholderTextColor="#94A3B8"
+            keyboardType="phone-pad"
+            accessibilityLabel="Contact mobile number"
+            className="rounded-xl border border-slate-300 px-3 py-3 text-base text-brand-navy"
+          />
+          {error && <Text className="text-sm text-brand-crimson">{error}</Text>}
+          <Pressable
+            onPress={() => add.mutate()}
+            disabled={!name.trim() || !phone.trim() || add.isPending}
+            accessibilityRole="button"
+            className={`items-center rounded-xl px-3 py-3 ${!name.trim() || !phone.trim() ? 'bg-slate-200' : 'bg-brand-amber active:scale-[0.98]'}`}
+          >
+            <Text className="text-base font-semibold text-brand-navy">{add.isPending ? 'Saving…' : 'Save contact'}</Text>
+          </Pressable>
+        </View>
+      )}
+    </ScrollView>
+  );
+}

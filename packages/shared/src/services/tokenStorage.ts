@@ -10,7 +10,7 @@ const key = () => `itrike.${getConfig().app}.sanctum_token`;
 const web = Platform.OS === 'web';
 
 export const tokenStorage = {
-  get: async () => (web ? globalThis.localStorage?.getItem(key()) ?? null : SecureStore.getItemAsync(key())),
+  get: async () => (web ? (globalThis.localStorage?.getItem(key()) ?? null) : SecureStore.getItemAsync(key())),
   set: async (token: string) => (web ? globalThis.localStorage?.setItem(key(), token) : SecureStore.setItemAsync(key(), token)),
   clear: async () => (web ? globalThis.localStorage?.removeItem(key()) : SecureStore.deleteItemAsync(key())),
 };

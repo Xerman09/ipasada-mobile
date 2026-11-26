@@ -5,9 +5,12 @@ export { apiClient, newIdempotencyKey, setUnauthorizedHandler } from './services
 export { devServerHost } from './services/devHost';
 export { getDeviceFingerprint } from './services/deviceFingerprint';
 export { disconnectEcho, getEcho } from './services/echo';
+export { type LiveState, useChannel, useLiveConnection } from './services/useChannel';
+export * from './api';
 export { queryClient } from './services/queryClient';
 export { tokenStorage } from './services/tokenStorage';
 
 export { authErrorMessage, useAuthStore, WrongAppError } from './stores/authStore';
 
+export { LiveBadge } from './ui/LiveBadge';
 export { LoginScreen, normalizePhone } from './ui/LoginScreen';
