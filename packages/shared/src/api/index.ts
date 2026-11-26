@@ -2,8 +2,39 @@
  * Typed calls to the iTrike Laravel API (/api/v1). Screens use these instead of raw URLs,
  * so a changed endpoint is fixed in one place. Shapes mirror the backend responses.
  */
+import { Platform } from 'react-native';
+
 import { apiClient, newIdempotencyKey } from '../services/apiClient';
 import type { AuthUser } from '../types';
+
+// --- Uploads --------------------------------------------------------------------------
+
+/** A photo to upload: a picked/captured image's uri, plus the web File when the picker gives one. */
+export interface PhotoSource {
+  uri: string;
+  name?: string;
+  mimeType?: string;
+  file?: Blob;
+}
+
+/**
+ * Turns a photo into a multipart part. Phones upload { uri, name, type }; browsers need a real
+ * File or Blob (a web camera capture is a data: URL, which is fetched into a Blob).
+ */
+export async function photoPart(photo: PhotoSource, fallbackName: string): Promise<Blob | { uri: string; name: string; type: string }> {
+  const type = photo.mimeType ?? 'image/jpeg';
+  const name = photo.name ?? `${fallbackName}.${type === 'image/png' ? 'png' : 'jpg'}`;
+
+  if (Platform.OS === 'web') {
+    if (photo.file) return photo.file;
+    const blob = await (await fetch(photo.uri)).blob();
+    return new File([blob], name, { type: blob.type || type });
+  }
+
+  return { uri: photo.uri, name, type };
+}
+
+const multipart = { headers: { 'Content-Type': 'multipart/form-data' } };
 
 // --- Shared shapes --------------------------------------------------------------------
 
@@ -15,7 +46,15 @@ export interface LatLng {
 }
 
 export interface Me extends AuthUser {
-  driver_profile?: { driver_code: string | null; verification_status: string; rating_avg: string; total_trips: number } | null;
+  driver_profile?: {
+    driver_code: string | null;
+    license_number: string | null;
+    license_expiration_date: string | null;
+    verification_status: string;
+    rejection_reason: string | null;
+    rating_avg: string;
+    total_trips: number;
+  } | null;
   toda_membership?: { toda_id: string; toda_name: string | null; toda_code: string | null; body_number: string } | null;
   active_vehicle?: { id: string; plate_number: string; make_model: string | null } | null;
   passenger_profile?: { kyc_tier: string; discount_type: string; is_suspended: boolean } | null;
@@ -82,6 +121,60 @@ export const driverApi = {
   declineOffer: (offerId: string) => apiClient.post(`/driver/offers/${offerId}/decline`).then((r) => r.data),
   sendLocation: (fix: LatLng & { speed_kmh?: number | null; heading?: number | null; is_mock_gps: boolean }) =>
     apiClient.post('/driver/location', fix).then((r) => r.data),
+};
+
+// --- Driver onboarding (gates 1-4) ------------------------------------------------------
+
+export type DocumentType = 'LTO_LICENSE' | 'NBI_CLEARANCE' | 'MTOP_FRANCHISE' | 'VEHICLE_OR' | 'VEHICLE_CR' | 'TODA_ENDORSEMENT';
+export type VerificationStatus = 'DRAFT' | 'SUBMITTED' | 'ENDORSED_BY_TODA' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | 'EXPIRED';
+
+export interface OnboardingProgress {
+  verification_status: VerificationStatus | null;
+  rejection_reason: string | null;
+  gates: { profile: boolean; kyc: boolean; documents: boolean; vehicle: boolean };
+  missing: string[];
+  missing_documents: DocumentType[];
+  toda: { toda_id: string; name: string | null; requested_body_number: string; endorsed: boolean } | null;
+  documents: { id: string; document_type: DocumentType; expiration_date: string | null; is_verified: boolean; uploaded_at: string }[];
+  vehicle: { id: string; plate_number: string; mtop_number: string; mtop_expiration_date: string; make_model: string | null } | null;
+}
+
+export interface KycResult {
+  status: 'VERIFIED' | 'REJECTED' | 'NOT_SUBMITTED';
+  liveness_score?: number;
+  reasons?: string[];
+}
+
+export const onboardingApi = {
+  progress: () => apiClient.get<OnboardingProgress>('/driver/onboarding').then((r) => r.data),
+  todas: () => apiClient.get<{ id: string; name: string; code: string; lgu_municipality: string }[]>('/driver/todas').then((r) => r.data),
+  saveProfile: (body: {
+    full_name: string;
+    email?: string;
+    license_number: string;
+    license_expiration_date: string;
+    toda_id: string;
+    requested_body_number: string;
+  }) => apiClient.post<OnboardingProgress>('/driver/profile', body).then((r) => r.data),
+  uploadDocument: async (type: DocumentType, photo: PhotoSource, expirationDate?: string) => {
+    const form = new FormData();
+    form.append('document_type', type);
+    form.append('file', (await photoPart(photo, type.toLowerCase())) as any);
+    if (expirationDate) form.append('expiration_date', expirationDate);
+    return apiClient.post('/driver/documents', form, multipart).then((r) => r.data);
+  },
+  saveVehicle: (body: { plate_number: string; mtop_number: string; mtop_expiration_date: string; make_model?: string; chassis_number: string; engine_number: string }) =>
+    apiClient.post('/driver/vehicle', body).then((r) => r.data),
+  submit: () => apiClient.post<OnboardingProgress & { message: string }>('/driver/submit').then((r) => r.data),
+  kycStatus: () => apiClient.get<KycResult>('/kyc/status').then((r) => r.data),
+  /** Selfie liveness + license photo check (Task 2.4). Rejections come back as 422 with reasons. */
+  verifyIdentity: async (selfie: PhotoSource, license: PhotoSource) => {
+    const form = new FormData();
+    form.append('selfie', (await photoPart(selfie, 'selfie')) as any);
+    form.append('id_image', (await photoPart(license, 'license')) as any);
+    form.append('id_type', 'LTO_DRIVERS_LICENSE');
+    return apiClient.post<KycResult & { message: string }>('/kyc/verify', form, multipart).then((r) => r.data);
+  },
 };
 
 // --- Passenger ------------------------------------------------------------------------

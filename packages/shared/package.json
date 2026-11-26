@@ -19,8 +19,10 @@
     "expo-application": "*",
     "expo-constants": "*",
     "expo-device": "*",
+    "expo-router": "*",
     "expo-secure-store": "*",
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "react-native-safe-area-context": "*"
   }
 }

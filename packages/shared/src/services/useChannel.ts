@@ -11,7 +11,10 @@ export type LiveState = 'connecting' | 'connected' | 'unavailable' | 'disconnect
  */
 export function useChannel<T = unknown>(channel: string | null, event: string, onEvent: (payload: T) => void) {
   const handler = useRef(onEvent);
-  handler.current = onEvent;
+  // Keep the latest callback without re-subscribing to the channel.
+  useEffect(() => {
+    handler.current = onEvent;
+  });
 
   useEffect(() => {
     if (!channel) return;

@@ -1,0 +1,30 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Tabs } from 'expo-router';
+import type { ColorValue } from 'react-native';
+
+function icon(name: keyof typeof Ionicons.glyphMap) {
+  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Ionicons name={name} color={color as string} size={size} />;
+  };
+}
+
+/** Approved rider app: Dashboard, Trips, Account. */
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerStyle: { backgroundColor: '#0F1E36' },
+        headerTintColor: '#FFFFFF',
+        headerShadowVisible: false,
+        sceneStyle: { backgroundColor: '#1E3250' },
+        tabBarStyle: { backgroundColor: '#0F1E36', borderTopColor: 'rgba(255,255,255,0.1)' },
+        tabBarActiveTintColor: '#F59E0B',
+        tabBarInactiveTintColor: '#94A3B8',
+      }}
+    >
+      <Tabs.Screen name="index" options={{ title: 'iTrike Rider', tabBarLabel: 'Dashboard', tabBarIcon: icon('speedometer-outline') }} />
+      <Tabs.Screen name="trips" options={{ title: 'My trips', tabBarIcon: icon('time-outline') }} />
+      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('person-circle-outline') }} />
+    </Tabs>
+  );
+}

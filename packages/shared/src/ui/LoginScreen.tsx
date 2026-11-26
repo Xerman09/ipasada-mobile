@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { authErrorMessage, useAuthStore } from '../stores/authStore';
@@ -16,9 +16,11 @@ interface Props {
   tagline: string;
   /** "dark" for the rider app (navy), "light" for the passenger app. */
   tone: 'dark' | 'light';
+  /** Extra actions under the Sign in button, e.g. "Use a code instead". */
+  footer?: ReactNode;
 }
 
-export function LoginScreen({ appName, tagline, tone }: Props) {
+export function LoginScreen({ appName, tagline, tone, footer }: Props) {
   const signIn = useAuthStore((s) => s.signIn);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -125,6 +127,7 @@ export function LoginScreen({ appName, tagline, tone }: Props) {
             {busy && <ActivityIndicator color="#0F1E36" />}
             <Text className="text-base font-semibold text-brand-navy">{busy ? 'Signing in' : 'Sign in'}</Text>
           </Pressable>
+          {footer}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

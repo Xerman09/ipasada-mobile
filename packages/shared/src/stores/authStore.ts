@@ -3,6 +3,7 @@ import { create } from 'zustand';
 
 import { getConfig } from '../config';
 import { apiClient, setUnauthorizedHandler } from '../services/apiClient';
+import { getDeviceFingerprint } from '../services/deviceFingerprint';
 import { disconnectEcho } from '../services/echo';
 import { queryClient } from '../services/queryClient';
 import { tokenStorage } from '../services/tokenStorage';
@@ -43,8 +44,29 @@ interface AuthState {
   clearSession: () => Promise<void>;
   /** Phone + password sign-in. Throws on failure; use authErrorMessage() to show it. */
   signIn: (phoneNumber: string, password: string) => Promise<void>;
+  /** Phone + one-time code sign-in (no password needed). */
+  signInWithCode: (phoneNumber: string, otp: string) => Promise<void>;
+  /** Creates the account for this app's role and signs in. The OTP is checked by the server. */
+  register: (details: RegistrationDetails) => Promise<void>;
   signOut: () => Promise<void>;
   hydrate: () => Promise<void>;
+}
+
+export interface RegistrationDetails {
+  phone_number: string;
+  otp: string;
+  full_name: string;
+  password?: string;
+  /** Drivers only. */
+  license_number?: string;
+  /** Drivers only, YYYY-MM-DD. */
+  license_expiration_date?: string;
+}
+
+/** POST /auth/otp/send. `mock_code` is only returned by a local development server. */
+export async function sendOtp(phoneNumber: string): Promise<{ expires_in: number; mock_code?: string }> {
+  const { data } = await apiClient.post('/auth/otp/send', { phone_number: phoneNumber });
+  return data;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -70,6 +92,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       password,
       app,
       device_name: `itrike-${app}`,
+    });
+    await get().setSession(data.token, data.user);
+  },
+  signInWithCode: async (phoneNumber, otp) => {
+    const { app } = getConfig();
+    const { data } = await apiClient.post<{ token: string; user: AuthUser }>('/auth/login', {
+      phone_number: phoneNumber,
+      otp,
+      app,
+      device_name: `itrike-${app}`,
+    });
+    await get().setSession(data.token, data.user);
+  },
+  register: async (details) => {
+    const { allowedRole } = getConfig();
+    const endpoint = allowedRole === 'DRIVER' ? '/auth/register-driver' : '/auth/register-passenger';
+    const { data } = await apiClient.post<{ token: string; user: AuthUser }>(endpoint, {
+      ...details,
+      // Consent is collected on the consent screen before this call.
+      consent_given: true,
+      device_fingerprint: await getDeviceFingerprint(),
     });
     await get().setSession(data.token, data.user);
   },

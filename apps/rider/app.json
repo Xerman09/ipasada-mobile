@@ -53,6 +53,14 @@
           "cameraPermission": "iTrike Rider uses the camera for pre-shift selfies and terminal QR check-in.",
           "recordAudioAndroid": false
         }
+      ],
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "iTrike Rider lets you choose photos of your license, clearances and tricycle papers for your driver application.",
+          "cameraPermission": "iTrike Rider uses the camera to photograph your license and tricycle papers."
+        }
       ]
     ]
   }

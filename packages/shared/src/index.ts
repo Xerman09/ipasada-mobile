@@ -10,7 +10,8 @@ export * from './api';
 export { queryClient } from './services/queryClient';
 export { tokenStorage } from './services/tokenStorage';
 
-export { authErrorMessage, useAuthStore, WrongAppError } from './stores/authStore';
+export { authErrorMessage, type RegistrationDetails, sendOtp, useAuthStore, WrongAppError } from './stores/authStore';
+export * from './auth';
 
 export { LiveBadge } from './ui/LiveBadge';
 export { LoginScreen, normalizePhone } from './ui/LoginScreen';
