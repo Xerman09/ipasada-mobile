@@ -1,3 +1,3 @@
-import { HomeScreen } from '../../screens/HomeScreen';
+import { HomeMapScreen } from '../../screens/passenger/HomeMapScreen';
 
-export default HomeScreen;
+export default HomeMapScreen;

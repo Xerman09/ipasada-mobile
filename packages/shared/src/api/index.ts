@@ -139,6 +139,9 @@ export interface OnboardingProgress {
   vehicle: { id: string; plate_number: string; mtop_number: string; mtop_expiration_date: string; make_model: string | null } | null;
 }
 
+/** Drivers use their LTO license; passengers may use any of these (KycVerificationService). */
+export type IdType = 'LTO_DRIVERS_LICENSE' | 'PHILSYS_NATIONAL_ID' | 'PASSPORT' | 'UMID' | 'POSTAL_ID';
+
 export interface KycResult {
   status: 'VERIFIED' | 'REJECTED' | 'NOT_SUBMITTED';
   liveness_score?: number;
@@ -168,18 +171,26 @@ export const onboardingApi = {
   submit: () => apiClient.post<OnboardingProgress & { message: string }>('/driver/submit').then((r) => r.data),
   kycStatus: () => apiClient.get<KycResult>('/kyc/status').then((r) => r.data),
   /** Selfie liveness + license photo check (Task 2.4). Rejections come back as 422 with reasons. */
-  verifyIdentity: async (selfie: PhotoSource, license: PhotoSource) => {
+  verifyIdentity: async (selfie: PhotoSource, idImage: PhotoSource, idType: IdType = 'LTO_DRIVERS_LICENSE') => {
     const form = new FormData();
     form.append('selfie', (await photoPart(selfie, 'selfie')) as any);
-    form.append('id_image', (await photoPart(license, 'license')) as any);
-    form.append('id_type', 'LTO_DRIVERS_LICENSE');
+    form.append('id_image', (await photoPart(idImage, 'id')) as any);
+    form.append('id_type', idType);
     return apiClient.post<KycResult & { message: string }>('/kyc/verify', form, multipart).then((r) => r.data);
   },
 };
 
 // --- Passenger ------------------------------------------------------------------------
 
-export interface BookingRequest {
+/** Where the passenger is booking from; the backend refuses mock GPS and poor accuracy. */
+export interface BookerFix {
+  booker_latitude: number;
+  booker_longitude: number;
+  gps_accuracy_meters: number;
+  is_mock_gps: boolean;
+}
+
+export interface BookingRequest extends BookerFix {
   trip_type: TripType;
   pickup_latitude: number;
   pickup_longitude: number;
@@ -188,21 +199,101 @@ export interface BookingRequest {
   pickup_address?: string;
   dropoff_address?: string;
   payment_method: PaymentMethod;
-  booker_latitude: number;
-  booker_longitude: number;
-  gps_accuracy_meters: number;
-  is_mock_gps: boolean;
+  has_baggage?: boolean;
+}
+
+export interface UpgradeOption {
+  action: 'COMPLETE_TIER_2_KYC' | 'SWITCH_TO_DIGITAL_PREPAYMENT';
+  label: string;
+  payment_methods?: PaymentMethod[];
+}
+
+export interface UpgradeTrigger {
+  trigger: string;
+  detail: string;
+}
+
+/** POST /passenger/fare-estimate: prices before booking (Task 9.3). */
+export interface FareEstimate {
+  toda: { id: string; name: string };
+  terminal: { id: string; name: string; distance_meters: number; at_terminal: boolean };
+  distance_meters: number;
+  options: Record<'IRIDE' | 'WERIDE', { trip_type: TripType; available: boolean; quote: FareQuote | null; note: string }>;
+  peak: { active: boolean; multiplier: number };
+  payment: {
+    method: PaymentMethod;
+    kyc_tier: string;
+    upgrade_required: boolean;
+    origin_risk_score: number;
+    triggers: UpgradeTrigger[];
+    options: UpgradeOption[];
+  };
+}
+
+/** A 422 from booking when Tier 2 KYC or GCash/Maya pre-payment is needed. */
+export interface PaymentUpgradeRequired {
+  message: string;
+  reason: 'PAYMENT_UPGRADE_REQUIRED';
+  origin_risk_score: number;
+  triggers: UpgradeTrigger[];
+  options: UpgradeOption[];
+}
+
+export interface PassengerBooking {
+  id: string;
+  status: 'PENDING' | 'ACCEPTED' | 'BOARDED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
+  trip_type: TripType;
+  trip_id: string | null;
+  has_baggage: boolean;
+  boarding_pin: string;
+  share_token: string;
+  calculated_fare: number;
+  discount_type: string | null;
+  discount_amount_applied: number;
+  origin_risk_score: number | null;
+  created_at: string;
+}
+
+/** What the passenger app shows while a driver is found (DispatchService::dispatchSummary). */
+export interface DispatchSummary {
+  mode: 'SEARCHING' | 'OFFER_SENT' | 'JOINED_TRIP';
+  trip_id: string | null;
+  driver: { full_name: string | null; plate_number: string | null } | null;
+  offer_expires_in: number | null;
+  passengers_on_trip: number | null;
+}
+
+/** GET /qr/{hash} for a destination poster. */
+export interface QrResolution {
+  qr_type: 'DESTINATION_LANDMARK' | 'TERMINAL_CHECKIN';
+  landmark_name: string;
+  destination: LatLng;
+  toda: { id: string; name: string; code: string } | null;
+  fixed_fare: number | null;
+  fare_estimates?: Record<'IRIDE' | 'WERIDE', FareQuote | null> | null;
+}
+
+/** The 64-character hash in a scanned poster link (…/api/v1/qr/{hash}), or a pasted hash. */
+export function qrHashFrom(text: string): string | null {
+  const m = /(?:^|\/qr\/)([a-fA-F0-9]{64})(?:[/?#]|$)/.exec(text.trim());
+  return m ? m[1].toLowerCase() : null;
 }
 
 export const passengerApi = {
+  fareEstimate: (body: Omit<BookingRequest, 'trip_type' | 'payment_method' | 'has_baggage'> & { payment_method?: PaymentMethod }) =>
+    apiClient.post<FareEstimate>('/passenger/fare-estimate', body).then((r) => r.data),
   /**
    * Pass the same idempotencyKey when retrying the same booking (for example after a
    * timeout), so the backend returns the first booking instead of creating a second.
    */
   createBooking: (body: BookingRequest, idempotencyKey: string = newIdempotencyKey()) =>
-    apiClient.post('/passenger/bookings', body, { headers: { 'Idempotency-Key': idempotencyKey } }).then((r) => r.data),
-  booking: (id: string) => apiClient.get(`/passenger/bookings/${id}`).then((r) => r.data),
-  resolveQr: (hash: string, from?: LatLng) => apiClient.get(`/qr/${hash}`, { params: from }).then((r) => r.data),
+    apiClient
+      .post<{ message: string; booking: PassengerBooking; fare: FareQuote | null; dispatch: DispatchSummary }>('/passenger/bookings', body, {
+        headers: { 'Idempotency-Key': idempotencyKey },
+      })
+      .then((r) => r.data),
+  booking: (id: string) => apiClient.get<{ booking: PassengerBooking; dispatch: DispatchSummary }>(`/passenger/bookings/${id}`).then((r) => r.data),
+  resolveQr: (hash: string, from?: LatLng) => apiClient.get<QrResolution>(`/qr/${hash}`, { params: from }).then((r) => r.data),
 };
 
 // --- Safety ---------------------------------------------------------------------------

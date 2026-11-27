@@ -1,0 +1,154 @@
+import { authErrorMessage, ErrorBox, type LatLng, passengerApi, PrimaryButton, qrHashFrom, type QrResolution } from '@itrike/shared';
+import { useMutation } from '@tanstack/react-query';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export interface ScannedDestination {
+  point: LatLng;
+  name: string;
+  todaName: string | null;
+}
+
+/**
+ * Scans a TODA destination poster (Task 5.2). The QR holds a link ending in /qr/{hash}; the
+ * API turns it into the landmark's name and coordinates. Terminal check-in posters are for
+ * drivers, so they are explained instead of used.
+ */
+export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { visible: boolean; from: LatLng; onClose: () => void; onPick: (d: ScannedDestination) => void }) {
+  const [permission, requestPermission] = useCameraPermissions();
+  const [pasted, setPasted] = useState('');
+  const [notOurs, setNotOurs] = useState(false);
+  const handled = useRef<string | null>(null);
+
+  const resolve = useMutation({
+    mutationFn: (hash: string) => passengerApi.resolveQr(hash, from),
+    onSettled: () => {
+      handled.current = null;
+    },
+  });
+  const result: QrResolution | undefined = resolve.data;
+
+  const lookUp = (text: string) => {
+    const hash = qrHashFrom(text);
+    setNotOurs(!hash);
+    if (!hash || handled.current === hash || resolve.isPending) return;
+    handled.current = hash;
+    resolve.mutate(hash);
+  };
+
+  const close = () => {
+    resolve.reset();
+    setPasted('');
+    setNotOurs(false);
+    onClose();
+  };
+
+  const cameraBlocked = !!permission && !permission.granted && (!permission.canAskAgain || (Platform.OS === 'web' && permission.status === 'denied'));
+
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={close} presentationStyle="pageSheet">
+      <SafeAreaView className="flex-1 bg-brand-canvas" edges={['top', 'bottom']}>
+        <View className="flex-row items-center justify-between px-5 py-3">
+          <Text className="text-lg font-semibold text-brand-navy" accessibilityRole="header">
+            Scan a destination poster
+          </Text>
+          <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close scanner" hitSlop={10}>
+            <Text className="text-base font-semibold text-brand-sky">Close</Text>
+          </Pressable>
+        </View>
+
+        <View className="flex-1 gap-4 px-5 pb-5">
+          {result ? (
+            result.qr_type === 'TERMINAL_CHECKIN' ? (
+              <View className="gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+                <Text className="text-base font-semibold text-brand-navy">This is a driver check-in code</Text>
+                <Text className="text-sm text-slate-600">Terminal posters are for tricycle drivers joining the queue. Look for the destination poster of the place you want to go.</Text>
+                <PrimaryButton label="Scan another poster" onPress={() => resolve.reset()} />
+              </View>
+            ) : (
+              <View className="gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+                <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">Destination</Text>
+                <Text className="text-xl font-semibold text-brand-navy">{result.landmark_name}</Text>
+                {result.toda && <Text className="text-sm text-slate-600">Poster from {result.toda.name}</Text>}
+                <PrimaryButton
+                  label="Set as my drop-off"
+                  onPress={() => {
+                    onPick({ point: result.destination, name: result.landmark_name, todaName: result.toda?.name ?? null });
+                    close();
+                  }}
+                />
+                <Pressable onPress={() => resolve.reset()} accessibilityRole="button" className="items-center py-2">
+                  <Text className="text-sm font-semibold text-brand-sky">Scan a different poster</Text>
+                </Pressable>
+              </View>
+            )
+          ) : (
+            <>
+              <View className="h-72 items-center justify-center overflow-hidden rounded-2xl bg-black">
+                {!permission ? (
+                  <ActivityIndicator color="#F59E0B" />
+                ) : permission.granted ? (
+                  <CameraView
+                    style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+                    facing="back"
+                    barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+                    onBarcodeScanned={(scan) => lookUp(scan.data)}
+                  />
+                ) : (
+                  <View className="items-center gap-3 p-5">
+                    <Text className="text-center text-sm text-slate-200">
+                      {cameraBlocked
+                        ? Platform.OS === 'web'
+                          ? 'Camera access is blocked. Allow it for this site in your browser settings, or paste the poster link below.'
+                          : 'Camera access is turned off for iTrike. Turn it on in settings, or paste the poster link below.'
+                        : 'Point your camera at the QR code on a TODA destination poster.'}
+                    </Text>
+                    {!cameraBlocked ? (
+                      <PrimaryButton label="Allow camera" onPress={requestPermission} />
+                    ) : (
+                      Platform.OS !== 'web' && <PrimaryButton label="Open settings" onPress={() => Linking.openSettings()} />
+                    )}
+                  </View>
+                )}
+                {resolve.isPending && (
+                  <View className="absolute inset-0 items-center justify-center bg-black/50">
+                    <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Looking up the poster" />
+                  </View>
+                )}
+              </View>
+
+              <ErrorBox message={notOurs ? 'That is not an iTrike poster code.' : resolve.error ? authErrorMessage(resolve.error) : null} />
+
+              <View className="gap-2">
+                <Text className="text-sm font-medium text-brand-navy">No camera? Paste the poster link</Text>
+                <View className="flex-row gap-2">
+                  <TextInput
+                    value={pasted}
+                    onChangeText={setPasted}
+                    placeholder="https://…/qr/…"
+                    placeholderTextColor="#94A3B8"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    accessibilityLabel="Poster link"
+                    onSubmitEditing={() => lookUp(pasted)}
+                    className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-brand-navy"
+                  />
+                  <Pressable
+                    onPress={() => lookUp(pasted)}
+                    disabled={!pasted.trim()}
+                    accessibilityRole="button"
+                    className={`justify-center rounded-xl px-4 ${pasted.trim() ? 'bg-brand-navy' : 'bg-slate-300'}`}
+                  >
+                    <Text className="text-base font-semibold text-white">Look up</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </>
+          )}
+        </View>
+      </SafeAreaView>
+    </Modal>
+  );
+}

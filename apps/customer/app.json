@@ -44,6 +44,13 @@
           "recordAudioAndroid": false
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "iTrike lets you choose a photo of your ID to verify your identity.",
+          "cameraPermission": "iTrike uses the camera to photograph your ID."
+        }
+      ],
       "expo-router"
     ]
   }

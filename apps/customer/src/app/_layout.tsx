@@ -8,7 +8,15 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-/** Signed-out users only reach (auth); signed-in passengers only reach (tabs). */
+const header = {
+  headerShown: true,
+  headerStyle: { backgroundColor: '#0F1E36' },
+  headerTintColor: '#FFFFFF',
+  headerShadowVisible: false,
+  headerBackButtonDisplayMode: 'minimal',
+} as const;
+
+/** Signed-out users only reach (auth); signed-in passengers reach (tabs) and the ride screens. */
 export default function RootLayout() {
   const hydrate = useAuthStore((s) => s.hydrate);
   const isHydrated = useAuthStore((s) => s.isHydrated);
@@ -32,6 +40,8 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F8FAFC' } }}>
           <Stack.Protected guard={!!user} redirectTo="/sign-in">
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="booking/[id]" options={{ ...header, title: 'Your ride' }} />
+            <Stack.Screen name="verify-identity" options={{ ...header, title: 'Verify your identity' }} />
           </Stack.Protected>
           <Stack.Protected guard={!user} redirectTo="/">
             <Stack.Screen name="(auth)" />

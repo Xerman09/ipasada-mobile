@@ -21,7 +21,7 @@ export class WrongAppError extends Error {
   }
 }
 
-/** Turns an API or network failure into one sentence for the sign-in screen. */
+/** Turns an API or network failure into one sentence to show the user (sign-in, booking, uploads). */
 export function authErrorMessage(error: unknown): string {
   if (error instanceof WrongAppError) return error.message;
   if (isAxiosError(error)) {
@@ -40,6 +40,9 @@ export function authErrorMessage(error: unknown): string {
       const message = (error.response.data as { message?: string })?.message;
       return message && /try again/i.test(message) ? message : 'Too many attempts. Wait a few minutes and try again.';
     }
+    // Other 4xx responses carry a sentence written for the user (e.g. "No tricycles are available near you").
+    const message = (error.response.data as { message?: string })?.message;
+    if (error.response.status < 500 && message) return message;
   }
   return 'Something went wrong. Try again.';
 }

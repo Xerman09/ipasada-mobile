@@ -1,0 +1,104 @@
+import { authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, useAuthStore, useChannel } from '@itrike/shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+
+import { BoardingPinCard } from '../../components/BoardingPinCard';
+
+const LIVE_STATUSES = ['PENDING', 'ACCEPTED', 'BOARDED'];
+
+/**
+ * After booking: finding a driver, then who is coming, with the boarding PIN. Updates come
+ * over Reverb (BookingDispatchUpdated on the passenger's private channel), with polling as a
+ * fallback. The live trip map is Task 9.4.
+ */
+export function BookingScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const user = useAuthStore((s) => s.user)!;
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
+    queryKey: ['booking', id],
+    queryFn: () => passengerApi.booking(id),
+    refetchInterval: (q) => (LIVE_STATUSES.includes(q.state.data?.booking.status ?? 'PENDING') ? 5000 : false),
+  });
+
+  useChannel<{ booking_id: string }>(`App.Models.User.${user.id}`, 'BookingDispatchUpdated', (e) => {
+    if (e.booking_id === id) queryClient.invalidateQueries({ queryKey: ['booking', id] });
+  });
+
+  if (query.isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-brand-canvas">
+        <ActivityIndicator color="#F59E0B" size="large" />
+      </View>
+    );
+  }
+  if (!query.data) {
+    return (
+      <View className="flex-1 gap-4 bg-brand-canvas p-5">
+        <ErrorBox message={authErrorMessage(query.error)} />
+        <PrimaryButton label="Try again" onPress={() => query.refetch()} />
+      </View>
+    );
+  }
+
+  const { booking, dispatch } = query.data;
+  const driver = dispatch.driver;
+  const ride = booking.trip_type === 'IRIDE' ? 'iRide' : 'weRide';
+
+  let title: string;
+  let body: string;
+  if (booking.status === 'CANCELLED') {
+    title = 'No tricycle took this ride';
+    body = 'All nearby drivers passed or none were free. You were not charged. Try again in a few minutes.';
+  } else if (booking.status === 'BOARDED') {
+    title = 'You are on your way';
+    body = 'Enjoy the ride. The live trip view is coming next.';
+  } else if (booking.status === 'COMPLETED') {
+    title = 'Trip completed';
+    body = 'Thanks for riding with iTrike.';
+  } else if (driver) {
+    title = `${driver.full_name?.split(' ')[0] ?? 'Your driver'} is coming`;
+    body = `Tricycle ${driver.plate_number ?? ''}${dispatch.passengers_on_trip && dispatch.passengers_on_trip > 1 ? ` · ${dispatch.passengers_on_trip} passengers on this ride` : ''}`.trim();
+  } else {
+    title = 'Finding your tricycle';
+    body = dispatch.mode === 'OFFER_SENT' ? 'A driver at the terminal is looking at your ride now.' : 'Asking the drivers in line at the nearest terminal.';
+  }
+
+  const searching = booking.status === 'PENDING' && !driver;
+  const showPin = booking.status === 'PENDING' || booking.status === 'ACCEPTED';
+
+  return (
+    <ScrollView className="flex-1 bg-brand-canvas" contentContainerClassName="gap-4 p-5">
+      <View className="flex-row justify-end">
+        <LiveBadge />
+      </View>
+      <View className="gap-2 rounded-2xl border border-slate-200 bg-white p-4" accessibilityLiveRegion="polite">
+        <View className="flex-row items-center gap-3">
+          {searching && <ActivityIndicator color="#F59E0B" />}
+          <Text className="flex-1 text-xl font-semibold text-brand-navy">{title}</Text>
+        </View>
+        <Text className="text-sm text-slate-600">{body}</Text>
+      </View>
+
+      {showPin && <BoardingPinCard pin={booking.boarding_pin} />}
+
+      <View className="gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
+        <View className="flex-row justify-between">
+          <Text className="text-sm text-slate-600">{ride} fare</Text>
+          <Text className="text-sm font-semibold text-brand-navy">₱{booking.calculated_fare.toFixed(2)}</Text>
+        </View>
+        {booking.discount_amount_applied > 0 && (
+          <Text className="text-xs text-brand-emerald">
+            Includes your {booking.discount_type} discount of ₱{booking.discount_amount_applied.toFixed(2)}
+          </Text>
+        )}
+        {booking.has_baggage && <Text className="text-xs text-slate-500">You declared bags that need space.</Text>}
+      </View>
+
+      {(booking.status === 'CANCELLED' || booking.status === 'COMPLETED') && <PrimaryButton label="Back to the map" onPress={() => router.dismissTo('/')} />}
+    </ScrollView>
+  );
+}

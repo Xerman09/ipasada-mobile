@@ -13,5 +13,6 @@ export { tokenStorage } from './services/tokenStorage';
 export { authErrorMessage, type RegistrationDetails, sendOtp, useAuthStore, WrongAppError } from './stores/authStore';
 export * from './auth';
 
+export { ID_TYPE_LABELS, IdentityCheckScreen } from './kyc/IdentityCheckScreen';
 export { LiveBadge } from './ui/LiveBadge';
 export { LoginScreen, normalizePhone } from './ui/LoginScreen';
