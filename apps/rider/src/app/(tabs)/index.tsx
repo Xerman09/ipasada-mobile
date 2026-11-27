@@ -1,3 +1,3 @@
-import { DashboardScreen } from '../../screens/DashboardScreen';
+import { DriverDashboardScreen } from '../../screens/driver/DriverDashboardScreen';
 
-export default DashboardScreen;
+export default DriverDashboardScreen;

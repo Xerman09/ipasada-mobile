@@ -1,10 +1,9 @@
-import { type LatLng, PrimaryButton, useAuthStore } from '@itrike/shared';
+import { type LatLng, PrimaryButton, useAuthStore, useDeviceLocation } from '@itrike/shared';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from 'react-native';
 
 import { DestinationQRScannerModal } from '../../components/DestinationQRScannerModal';
 import { PickupMap } from '../../components/PickupMap';
-import { useDeviceLocation } from '../../lib/useDeviceLocation';
 import { FareEstimateSheet } from './FareEstimateSheet';
 
 /** The backend refuses anything less accurate (BookingOriginTrackerService::MAX_GPS_ACCURACY_METERS). */

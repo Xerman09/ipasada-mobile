@@ -1,6 +1,5 @@
-import type { LatLng } from '@itrike/shared';
+import type { DeviceFix, LatLng } from '@itrike/shared';
 
-import type { DeviceFix } from '../lib/useDeviceLocation';
 import { MapCanvas } from './map/MapCanvas';
 
 /** Booking map: the passenger's GPS fix (pickup) with its accuracy circle, and the chosen drop-off. */

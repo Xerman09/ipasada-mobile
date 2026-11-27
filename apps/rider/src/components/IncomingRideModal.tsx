@@ -1,0 +1,172 @@
+import { type AcceptedRide, authErrorMessage, driverApi, ErrorBox, type QueueStatus, type RideOffer, useAuthStore, useChannel } from '@itrike/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, Text, Vibration, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+type TimedOffer = RideOffer & { deadline: number };
+
+const OFFER_SECONDS = 20;
+
+const withDeadline = (o: RideOffer): TimedOffer => ({ ...o, deadline: Date.now() + o.expires_in * 1000 });
+const km = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);
+
+/** Ticks every quarter second while an offer is open. */
+function useNow(active: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [active]);
+  return now;
+}
+
+/**
+ * Task 9.5: the full-screen ride offer. Arrives over Reverb (DispatchOfferSent on
+ * private-driver.{id}); while the driver is in a queue the app also asks
+ * GET /driver/offers/current, so a missed event or an app restart still shows it.
+ */
+export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
+  const user = useAuthStore((s) => s.user)!;
+  const queryClient = useQueryClient();
+  const [closed, setClosed] = useState<string[]>([]);
+  const [outcome, setOutcome] = useState<string | null>(null);
+  const router = useRouter();
+
+  // The outcome note fades after a few seconds so it never describes an older offer.
+  useEffect(() => {
+    if (!outcome) return;
+    const t = setTimeout(() => setOutcome(null), 6000);
+    return () => clearTimeout(t);
+  }, [outcome]);
+
+  const current = useQuery({
+    queryKey: ['current-offer'],
+    queryFn: async () => {
+      const o = await driverApi.currentOffer();
+      return o ? withDeadline(o) : null;
+    },
+    enabled: inQueue,
+    refetchInterval: 8000,
+  });
+
+  useChannel<RideOffer>(`driver.${user.id}`, 'DispatchOfferSent', (o) => {
+    Vibration.vibrate([0, 400, 200, 400]);
+    setOutcome(null);
+    queryClient.setQueryData(['current-offer'], withDeadline(o));
+    queryClient.invalidateQueries({ queryKey: ['queue-status'] });
+  });
+
+  const offer = current.data && !closed.includes(current.data.offer_id) ? current.data : null;
+  const now = useNow(!!offer);
+  const left = offer ? Math.max(0, offer.deadline - now) : 0;
+  const expired = !!offer && left === 0;
+
+  const finish = (message: string | null) => {
+    if (offer) setClosed((c) => [...c, offer.offer_id]);
+    setOutcome(message);
+    // The offer is answered: drop the "you have an offer" state at once, then refetch the real place.
+    queryClient.setQueryData<QueueStatus>(['queue-status'], (old) => (old?.status === 'OFFERED' ? { ...old, status: 'WAITING' } : old));
+    queryClient.invalidateQueries({ queryKey: ['queue-status'] });
+  };
+
+  const accept = useMutation({
+    mutationFn: () => driverApi.acceptOffer(offer!.offer_id),
+    onSuccess: (res: AcceptedRide) => {
+      queryClient.setQueryData(['accepted-ride'], res);
+      queryClient.invalidateQueries({ queryKey: ['wallet'] });
+      finish(null);
+      router.navigate('/'); // the dashboard shows where to go
+    },
+  });
+  const decline = useMutation({
+    mutationFn: () => driverApi.declineOffer(offer!.offer_id),
+    onSuccess: () => finish('Offer declined. You are now at the back of the queue.'),
+  });
+
+  const busy = accept.isPending || decline.isPending;
+  const error = accept.error ?? decline.error;
+  const seconds = Math.ceil(left / 1000);
+  // Offers always last 20 seconds (DispatchOfferSent::OFFER_SECONDS); a late-fetched offer starts part-way.
+  const progress = Math.min(1, left / (OFFER_SECONDS * 1000));
+  const ride = offer?.trip_type === 'IRIDE' ? 'iRide' : offer?.trip_type === 'WERIDE' ? 'weRide from the terminal' : 'weRide (shared, on the way)';
+
+  return (
+    <>
+      <Modal visible={!!offer} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => undefined}>
+        <SafeAreaView className="flex-1 bg-brand-navy" edges={['top', 'bottom']}>
+          {offer && (
+            <View className="flex-1 gap-5 p-5" accessibilityViewIsModal>
+              <View className="gap-2">
+                <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber" accessibilityRole="header">
+                  New ride
+                </Text>
+                <Text className="text-3xl font-semibold text-white">₱{offer.fare.toFixed(2)}</Text>
+                <Text className="text-base text-slate-300">{ride}</Text>
+              </View>
+
+              <View accessible accessibilityRole="progressbar" accessibilityLabel={expired ? 'Offer expired' : `${seconds} seconds left to answer`} className="gap-1">
+                <View className="h-3 overflow-hidden rounded-full bg-white/10">
+                  <View className={`h-full rounded-full ${seconds <= 5 ? 'bg-brand-crimson' : 'bg-brand-amber'}`} style={{ width: `${Math.round(progress * 100)}%` }} />
+                </View>
+                <Text className={`text-right text-sm font-semibold ${seconds <= 5 ? 'text-red-300' : 'text-slate-300'}`}>{expired ? 'Time is up' : `${seconds}s to answer`}</Text>
+              </View>
+
+              <View className="gap-3 rounded-2xl border border-white/10 bg-brand-slate p-4">
+                <View className="gap-0.5">
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Pickup</Text>
+                  <Text className="text-base font-medium text-white">{offer.pickup.address ?? 'Pinned location near your terminal'}</Text>
+                  {offer.pickup_distance_meters !== null && <Text className="text-sm text-brand-amber">{km(offer.pickup_distance_meters)} from your terminal</Text>}
+                </View>
+                <View className="gap-0.5">
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Drop-off</Text>
+                  <Text className="text-base font-medium text-white">{offer.dropoff.address ?? 'Pinned location'}</Text>
+                  <Text className="text-sm text-slate-300">{km(offer.ride_distance_meters)} ride</Text>
+                </View>
+                {offer.has_baggage && (
+                  <View className="rounded-xl border border-brand-amber/50 bg-brand-amber/10 px-3 py-2">
+                    <Text className="text-sm font-medium text-brand-amber">The passenger has bags that need space.</Text>
+                  </View>
+                )}
+              </View>
+
+              <ErrorBox message={error ? authErrorMessage(error) : null} />
+
+              <View className="mt-auto gap-3">
+                {expired ? (
+                  <Pressable onPress={() => finish('The ride went to the next driver. You moved to the back of the queue.')} accessibilityRole="button" className="items-center rounded-2xl bg-white/10 py-4">
+                    <Text className="text-base font-semibold text-white">Close</Text>
+                  </Pressable>
+                ) : (
+                  <>
+                    <Pressable
+                      onPress={() => accept.mutate()}
+                      disabled={busy}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Accept ride for ${offer.fare.toFixed(2)} pesos`}
+                      className={`items-center rounded-2xl py-5 ${busy ? 'bg-brand-emerald/50' : 'bg-brand-emerald'} active:scale-[0.98]`}
+                    >
+                      <Text className="text-xl font-bold text-white">{accept.isPending ? 'Accepting…' : 'Accept'}</Text>
+                    </Pressable>
+                    <Pressable onPress={() => decline.mutate()} disabled={busy} accessibilityRole="button" className="items-center rounded-2xl border border-white/20 py-4 active:opacity-80">
+                      <Text className="text-base font-semibold text-slate-200">{decline.isPending ? 'Declining…' : 'Decline'}</Text>
+                    </Pressable>
+                    <Text className="text-center text-xs text-slate-400">Declining or not answering moves you to the back of the queue.</Text>
+                  </>
+                )}
+              </View>
+            </View>
+          )}
+        </SafeAreaView>
+      </Modal>
+
+      {outcome && !offer && (
+        <Pressable onPress={() => setOutcome(null)} accessibilityRole="alert" className="absolute bottom-24 left-4 right-4 rounded-xl bg-brand-navy px-4 py-3">
+          <Text className="text-sm text-white">{outcome}</Text>
+        </Pressable>
+      )}
+    </>
+  );
+}

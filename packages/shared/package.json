@@ -21,6 +21,7 @@
     "expo-constants": "*",
     "expo-device": "*",
     "expo-image-picker": "*",
+    "expo-location": "*",
     "expo-router": "*",
     "expo-secure-store": "*",
     "react": "*",

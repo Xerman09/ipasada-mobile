@@ -88,11 +88,65 @@ export const accountApi = {
 
 export interface QueueStatus {
   in_queue: boolean;
+  queue_id?: string;
   status?: 'WAITING' | 'OFFERED';
   position?: number;
   drivers_ahead?: number;
   estimated_wait_minutes?: number;
-  terminal?: { id: string; name: string; drivers_in_line: number; allowed_distance_meters: number; your_distance_meters: number | null };
+  joined_at?: string;
+  check_in_method?: 'GPS' | 'QR';
+  terminal?: {
+    id: string;
+    name: string;
+    drivers_in_line: number;
+    allowed_distance_meters: number;
+    your_distance_meters: number | null;
+    last_heartbeat_at: string | null;
+    minutes_per_departure: number;
+  };
+}
+
+/** GET /driver/queue/terminals: the driver's TODA terminals, nearest first. */
+export interface TerminalOption extends LatLng {
+  id: string;
+  name: string;
+  drivers_in_line: number;
+  allowed_distance_meters: number;
+  your_distance_meters: number | null;
+  can_join: boolean;
+  reason: string | null;
+  message: string | null;
+}
+
+/** One row of the live queue board (TerminalQueueUpdated on private-terminal.{id}). */
+export interface QueueBoardRow {
+  id: string;
+  terminal_id: string;
+  position: number;
+  status: 'WAITING' | 'OFFERED';
+  driver_id: string;
+  body_number: string;
+}
+
+/** A ride offer (DispatchOfferSent on private-driver.{id}, or GET /driver/offers/current). Never has the PIN. */
+export interface RideOffer {
+  offer_id: string;
+  booking_id: string;
+  trip_type: TripType;
+  pickup: Place;
+  dropoff: Place;
+  fare: number;
+  has_baggage: boolean;
+  pickup_distance_meters: number | null;
+  ride_distance_meters: number;
+  expires_in: number;
+  offered_at: string | null;
+}
+
+export interface AcceptedRide {
+  message: string;
+  trip: { id: string; status: string; trip_type: TripType };
+  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean };
 }
 
 export interface Wallet {
@@ -117,8 +171,22 @@ export const driverApi = {
   queueStatus: () => apiClient.get<QueueStatus>('/driver/queue/status').then((r) => r.data),
   trips: (page = 1) =>
     apiClient.get<{ data: DriverTripSummary[]; meta: { total: number; last_page: number } }>('/driver/trips', { params: { page } }).then((r) => r.data),
-  acceptOffer: (offerId: string) => apiClient.post(`/driver/offers/${offerId}/accept`).then((r) => r.data),
-  declineOffer: (offerId: string) => apiClient.post(`/driver/offers/${offerId}/decline`).then((r) => r.data),
+  terminals: (at?: LatLng) => apiClient.get<TerminalOption[]>('/driver/queue/terminals', { params: at }).then((r) => r.data),
+  /** Gate 6: joining needs a live pre-shift selfie and the driver's real position at the terminal. */
+  joinQueue: async (terminalId: string, at: LatLng & { is_mock_gps: boolean }, selfie: PhotoSource) => {
+    const form = new FormData();
+    form.append('terminal_id', terminalId);
+    form.append('latitude', String(at.latitude));
+    form.append('longitude', String(at.longitude));
+    form.append('is_mock_gps', at.is_mock_gps ? '1' : '0');
+    form.append('selfie_image', (await photoPart(selfie, 'pre-shift-selfie')) as any);
+    return apiClient.post<QueueStatus & { message: string }>('/driver/queue/join', form, { ...multipart, timeout: 30000 }).then((r) => r.data);
+  },
+  heartbeat: (at: LatLng & { is_mock_gps: boolean }) => apiClient.post('/driver/queue/heartbeat', at).then((r) => r.data),
+  leaveQueue: () => apiClient.post<{ message: string }>('/driver/queue/leave').then((r) => r.data),
+  currentOffer: () => apiClient.get<{ offer: RideOffer | null }>('/driver/offers/current').then((r) => r.data.offer),
+  acceptOffer: (offerId: string) => apiClient.post<AcceptedRide>(`/driver/offers/${offerId}/accept`).then((r) => r.data),
+  declineOffer: (offerId: string) => apiClient.post<{ message: string }>(`/driver/offers/${offerId}/decline`).then((r) => r.data),
   sendLocation: (fix: LatLng & { speed_kmh?: number | null; heading?: number | null; is_mock_gps: boolean }) =>
     apiClient.post('/driver/location', fix).then((r) => r.data),
 };

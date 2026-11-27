@@ -14,5 +14,6 @@ export { authErrorMessage, type RegistrationDetails, sendOtp, useAuthStore, Wron
 export * from './auth';
 
 export { ID_TYPE_LABELS, IdentityCheckScreen } from './kyc/IdentityCheckScreen';
+export { type DeviceFix, type LocationState, useDeviceLocation } from './location/useDeviceLocation';
 export { LiveBadge } from './ui/LiveBadge';
 export { LoginScreen, normalizePhone } from './ui/LoginScreen';

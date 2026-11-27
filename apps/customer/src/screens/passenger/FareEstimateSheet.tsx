@@ -1,5 +1,6 @@
 import {
   authErrorMessage,
+  type DeviceFix,
   ErrorBox,
   type FareQuote,
   type LatLng,
@@ -16,7 +17,6 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 
 import { Tier2KycPromptModal } from '../../components/Tier2KycPromptModal';
-import type { DeviceFix } from '../../lib/useDeviceLocation';
 
 type Service = 'IRIDE' | 'WERIDE';
 

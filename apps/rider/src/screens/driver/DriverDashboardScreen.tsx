@@ -1,0 +1,236 @@
+import {
+  type AcceptedRide,
+  authErrorMessage,
+  driverApi,
+  LiveBadge,
+  type LocationState,
+  type PhotoSource,
+  type TerminalOption,
+  useAuthStore,
+  useDeviceLocation,
+} from '@itrike/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
+
+import { PreShiftSelfieModal } from '../../components/PreShiftSelfieModal';
+
+const km = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);
+
+function TerminalPicker({ location, retry, onJoin }: { location: LocationState; retry: () => void; onJoin: (t: TerminalOption) => void }) {
+  const here = location.status === 'ready' ? { latitude: Number(location.fix.latitude.toFixed(4)), longitude: Number(location.fix.longitude.toFixed(4)) } : undefined;
+  const terminals = useQuery({ queryKey: ['terminals', here], queryFn: () => driverApi.terminals(here), enabled: location.status !== 'loading' });
+
+  if (location.status === 'loading' || terminals.isLoading) return <ActivityIndicator className="mt-3 self-start" color="#F59E0B" />;
+
+  return (
+    <View className="mt-3 gap-2">
+      {location.status !== 'ready' && (
+        <Pressable onPress={retry} accessibilityRole="button" className="rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3">
+          <Text className="text-sm text-red-200">Turn on location to join a queue. The app checks that you are at the terminal. Tap to try again.</Text>
+        </Pressable>
+      )}
+      {location.status === 'ready' && location.fix.mocked && <Text className="text-sm text-red-200">Turn off mock location apps to join a queue.</Text>}
+      {terminals.error && <Text className="text-sm text-red-200">{authErrorMessage(terminals.error)}</Text>}
+      {terminals.data?.length === 0 && <Text className="text-sm text-slate-300">Your TODA has no open terminals right now.</Text>}
+      {terminals.data?.map((t) => {
+        const near = t.your_distance_meters !== null && t.your_distance_meters <= t.allowed_distance_meters;
+        const ok = t.can_join && near && location.status === 'ready' && !location.fix.mocked;
+        return (
+          <View key={t.id} className="gap-2 rounded-xl border border-white/10 bg-brand-slate p-3">
+            <View className="flex-row items-center justify-between gap-2">
+              <View className="flex-1">
+                <Text className="text-base font-medium text-white">{t.name}</Text>
+                <Text className="text-xs text-slate-400">
+                  {t.drivers_in_line} in line{t.your_distance_meters !== null ? ` · ${km(t.your_distance_meters)} away` : ''}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => onJoin(t)}
+                disabled={!ok}
+                accessibilityRole="button"
+                accessibilityLabel={`Join the queue at ${t.name}`}
+                className={`rounded-xl px-4 py-2.5 ${ok ? 'bg-brand-amber' : 'bg-white/10'}`}
+              >
+                <Text className={`text-sm font-semibold ${ok ? 'text-brand-navy' : 'text-slate-500'}`}>Join</Text>
+              </Pressable>
+            </View>
+            {!t.can_join ? (
+              <Text className="text-xs text-red-200">{t.message}</Text>
+            ) : (
+              !near && t.your_distance_meters !== null && <Text className="text-xs text-slate-400">Go to the terminal first (within {t.allowed_distance_meters} m).</Text>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/**
+ * Task 9.5 rider home: credit wallet, shift switch, and the way into a terminal queue
+ * (terminal list, then the Gate 6 pre-shift selfie). Ride offers pop up over every screen
+ * (IncomingRideModal in the root layout).
+ */
+export function DriverDashboardScreen() {
+  const user = useAuthStore((s) => s.user)!;
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [shiftOn, setShiftOn] = useState(false);
+  const [joining, setJoining] = useState<TerminalOption | null>(null);
+  const [confirmOff, setConfirmOff] = useState(false);
+  const { state: location, retry } = useDeviceLocation();
+
+  const wallet = useQuery({ queryKey: ['wallet'], queryFn: driverApi.wallet });
+  const queue = useQuery({ queryKey: ['queue-status'], queryFn: driverApi.queueStatus, refetchInterval: 30_000 });
+  const accepted = useQuery<AcceptedRide | null>({ queryKey: ['accepted-ride'], queryFn: () => null, staleTime: Infinity, initialData: null });
+  const status = queue.data;
+  // A driver already in a terminal queue is on shift, whatever the switch was left at.
+  const onShift = shiftOn || !!status?.in_queue;
+
+  const join = useMutation({
+    mutationFn: (selfie: PhotoSource) => {
+      if (location.status !== 'ready') throw new Error('No location');
+      const { latitude, longitude, mocked } = location.fix;
+      return driverApi.joinQueue(joining!.id, { latitude, longitude, is_mock_gps: mocked }, selfie);
+    },
+    onSuccess: (res) => {
+      queryClient.setQueryData(['queue-status'], res);
+      setJoining(null);
+      router.push('/queue');
+    },
+  });
+
+  const leave = useMutation({
+    mutationFn: driverApi.leaveQueue,
+    onSuccess: () => {
+      setConfirmOff(false);
+      setShiftOn(false);
+      queryClient.invalidateQueries({ queryKey: ['queue-status'] });
+    },
+  });
+
+  const toggleShift = (on: boolean) => {
+    if (!on && status?.in_queue) {
+      setConfirmOff(true); // going off shift means leaving the line
+      return;
+    }
+    setShiftOn(on);
+  };
+
+  const balance = wallet.data?.balance ?? 0;
+  const ride = accepted.data;
+
+  return (
+    <ScrollView
+      className="flex-1 bg-brand-slate"
+      contentContainerClassName="gap-4 p-4"
+      refreshControl={
+        <RefreshControl
+          refreshing={wallet.isRefetching || queue.isRefetching}
+          onRefresh={() => {
+            wallet.refetch();
+            queue.refetch();
+          }}
+          tintColor="#F59E0B"
+        />
+      }
+    >
+      <View className="flex-row items-center justify-between">
+        <View>
+          <Text className="text-xl font-semibold text-white">Hi {user.full_name?.split(' ')[0] ?? 'there'}</Text>
+          <LiveBadge />
+        </View>
+        <View className="flex-row items-center gap-2">
+          <Text className="text-sm font-medium text-slate-300">{onShift ? 'On shift' : 'Off shift'}</Text>
+          <Switch
+            value={onShift}
+            onValueChange={toggleShift}
+            disabled={status?.status === 'OFFERED' || !!ride}
+            trackColor={{ false: '#475569', true: '#10B981' }}
+            thumbColor="#FFFFFF"
+            accessibilityLabel="On shift"
+          />
+        </View>
+      </View>
+
+      {confirmOff && (
+        <View className="gap-2 rounded-2xl border border-brand-crimson/40 bg-brand-crimson/10 p-4">
+          <Text className="text-sm text-white">Going off shift takes you out of the queue at {status?.terminal?.name}. You will lose your place #{status?.position}.</Text>
+          {leave.error && <Text className="text-sm text-red-200">{authErrorMessage(leave.error)}</Text>}
+          <View className="flex-row gap-2">
+            <Pressable onPress={() => leave.mutate()} disabled={leave.isPending} accessibilityRole="button" className="flex-1 items-center rounded-xl bg-brand-crimson py-3">
+              <Text className="text-base font-semibold text-white">{leave.isPending ? 'Leaving…' : 'Go off shift'}</Text>
+            </Pressable>
+            <Pressable onPress={() => setConfirmOff(false)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-white/20 py-3">
+              <Text className="text-base font-semibold text-white">Stay on</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+
+      {ride && (
+        <View className="gap-2 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-4" accessibilityRole="alert">
+          <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald">Ride accepted · ₱{ride.booking.fare.toFixed(2)}</Text>
+          <Text className="text-lg font-semibold text-white">Head to {ride.booking.pickup.address ?? 'the pickup point'}</Text>
+          <Text className="text-sm text-slate-300">Drop-off: {ride.booking.dropoff.address ?? 'pinned location'}</Text>
+          {ride.booking.has_baggage && <Text className="text-sm text-brand-amber">The passenger has bags that need space.</Text>}
+          <Text className="text-xs text-slate-400">Ask for the 4-digit boarding PIN when the passenger gets on.</Text>
+        </View>
+      )}
+
+      <View className="rounded-2xl border border-white/10 bg-brand-navy p-4">
+        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Credit wallet</Text>
+        {wallet.isLoading ? (
+          <ActivityIndicator className="mt-3 self-start" color="#F59E0B" />
+        ) : wallet.isError ? (
+          <Text className="mt-2 text-sm text-red-300">Could not load your wallet. Pull down to retry.</Text>
+        ) : (
+          <>
+            <Text className={`mt-2 text-4xl font-semibold ${balance < 0 ? 'text-red-400' : 'text-white'}`}>₱{balance.toFixed(2)}</Text>
+            {wallet.data?.is_locked ? (
+              <Text className="mt-1 text-sm text-red-300">{wallet.data.message ?? 'Top up with your TODA to join a queue again.'}</Text>
+            ) : (
+              <Text className="mt-1 text-sm text-slate-400">10% commission is taken from here after each trip.</Text>
+            )}
+          </>
+        )}
+      </View>
+
+      <View className="rounded-2xl border border-white/10 bg-brand-navy p-4">
+        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Terminal queue</Text>
+        {queue.isLoading ? (
+          <ActivityIndicator className="mt-3 self-start" color="#F59E0B" />
+        ) : status?.in_queue ? (
+          <Pressable onPress={() => router.push('/queue')} accessibilityRole="button" accessibilityLabel={`You are number ${status.position} at ${status.terminal?.name}. Open the queue.`}>
+            <Text className="mt-2 text-5xl font-semibold text-brand-amber">#{status.position}</Text>
+            <Text className="mt-1 text-sm text-slate-300">
+              {status.status === 'OFFERED' ? 'You have a ride offer. Answer it now.' : `${status.terminal?.name} · ${status.drivers_ahead} ahead · about ${status.estimated_wait_minutes} min`}
+            </Text>
+            <Text className="mt-2 text-sm font-semibold text-brand-amber">Open queue ›</Text>
+          </Pressable>
+        ) : onShift && !ride ? (
+          <TerminalPicker location={location} retry={retry} onJoin={setJoining} />
+        ) : (
+          <Text className="mt-2 text-base text-slate-300">{ride ? 'You are on a ride.' : 'Turn on your shift to join your terminal queue.'}</Text>
+        )}
+      </View>
+
+      {/* Mounted only while open, so camera permission is checked afresh each time (e.g. after the driver allows it in settings). */}
+      {joining && (
+        <PreShiftSelfieModal
+          visible
+          terminalName={joining.name}
+          busy={join.isPending}
+          error={join.error ? authErrorMessage(join.error) : null}
+          onClose={() => {
+            join.reset();
+            setJoining(null);
+          }}
+          onConfirm={(selfie) => join.mutate(selfie)}
+        />
+      )}
+    </ScrollView>
+  );
+}

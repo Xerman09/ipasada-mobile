@@ -1,12 +1,14 @@
 import '../../global.css';
 
-import { accountApi, queryClient, useAuthStore } from '@itrike/shared';
+import { accountApi, driverApi, queryClient, useAuthStore } from '@itrike/shared';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { IncomingRideModal } from '../components/IncomingRideModal';
 
 /** Drivers who may use the main app. Everyone else is still applying (onboarding). */
 const WORKING_STATUSES = ['APPROVED', 'SUSPENDED', 'EXPIRED'];
@@ -17,6 +19,12 @@ function Spinner() {
       <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading" />
     </View>
   );
+}
+
+/** Polls for offers only while the driver is in a queue; the live event works regardless. */
+function RideOffers() {
+  const queue = useQuery({ queryKey: ['queue-status'], queryFn: driverApi.queueStatus, refetchInterval: 30_000 });
+  return <IncomingRideModal inQueue={!!queue.data?.in_queue} />;
 }
 
 function RootNavigator() {
@@ -31,17 +39,32 @@ function RootNavigator() {
   const home = !user ? '/sign-in' : working ? '/' : '/application';
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#1E3250' } }}>
-      <Stack.Protected guard={working} redirectTo={home}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
+    <>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#1E3250' } }}>
+        <Stack.Protected guard={working} redirectTo={home}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="queue"
+            options={{
+              headerShown: true,
+              title: 'Terminal queue',
+              headerStyle: { backgroundColor: '#0F1E36' },
+              headerTintColor: '#FFFFFF',
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+            }}
+          />
+        </Stack.Protected>
       <Stack.Protected guard={!!user && !working} redirectTo={home}>
         <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
-      <Stack.Protected guard={!user} redirectTo={home}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+        <Stack.Protected guard={!user} redirectTo={home}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+      {/* Ride offers pop up over every screen while the driver works. */}
+      {working && <RideOffers />}
+    </>
   );
 }
 
