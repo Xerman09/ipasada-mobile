@@ -2,15 +2,16 @@ import type { LatLng } from '@itrike/shared';
 import { type ComponentRef, useRef, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
-import type { PickupMapProps } from './pickupMapTypes';
+import { fitKey, type MapCanvasProps } from './mapTypes';
 
 /**
  * Browser build: react-native-maps has no web map, so this draws OpenStreetMap tiles
- * (Web Mercator, 256 px) with the same pins, accuracy circle and tap-to-pick drop-off.
+ * (Web Mercator, 256 px) with the same pins, circle and tap handling as the phone map.
  */
 const TILE = 256;
 const MIN_ZOOM = 12;
 const MAX_ZOOM = 18;
+const DEFAULT_ZOOM = 16;
 
 function toWorld(p: LatLng, zoom: number) {
   const scale = TILE * 2 ** zoom;
@@ -32,12 +33,13 @@ function metersPerPixel(latitude: number, zoom: number) {
   return (156543.03392 * Math.cos((latitude * Math.PI) / 180)) / 2 ** zoom;
 }
 
-/** The largest zoom that keeps both points inside the box, with a margin. */
-function fitZoom(a: LatLng, b: LatLng, width: number, height: number) {
+/** The largest zoom that keeps every point inside the box, with a margin. */
+function fitZoom(points: LatLng[], width: number, height: number) {
+  if (points.length < 2) return DEFAULT_ZOOM;
   for (let z = MAX_ZOOM - 1; z > MIN_ZOOM; z--) {
-    const pa = toWorld(a, z);
-    const pb = toWorld(b, z);
-    if (Math.abs(pa.x - pb.x) < width * 0.75 && Math.abs(pa.y - pb.y) < height * 0.75) return z;
+    const xs = points.map((p) => toWorld(p, z).x);
+    const ys = points.map((p) => toWorld(p, z).y);
+    if (Math.max(...xs) - Math.min(...xs) < width * 0.75 && Math.max(...ys) - Math.min(...ys) < height * 0.75) return z;
   }
   return MIN_ZOOM;
 }
@@ -51,18 +53,22 @@ function Pin({ x, y, color, label }: { x: number; y: number; color: string; labe
   );
 }
 
-export function PickupMap({ fix, dropoff, onSelectDropoff }: PickupMapProps) {
+export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }: MapCanvasProps) {
   const tapLayer = useRef<ComponentRef<typeof Pressable>>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  // The +/- buttons override the automatic zoom until another drop-off is chosen.
-  const [manual, setManual] = useState<{ zoom: number; dropoff: LatLng | null } | null>(null);
+  // The +/- buttons override the automatic zoom until the points to fit move.
+  const key = fitKey(fit);
+  const [manual, setManual] = useState<{ zoom: number; key: string } | null>(null);
 
-  // Automatic zoom keeps both pins in view once a drop-off is chosen.
-  const autoZoom = dropoff && size.width ? fitZoom(fix, dropoff, size.width, size.height) : 16;
-  const zoom = manual && manual.dropoff === dropoff ? manual.zoom : autoZoom;
-  const setZoom = (next: (z: number) => number) => setManual({ zoom: next(zoom), dropoff });
+  const autoZoom = size.width ? fitZoom(fit, size.width, size.height) : DEFAULT_ZOOM;
+  const zoom = manual && manual.key === key ? manual.zoom : autoZoom;
+  const setZoom = (next: (z: number) => number) => setManual({ zoom: next(zoom), key });
 
-  const centerPoint = dropoff ? { latitude: (fix.latitude + dropoff.latitude) / 2, longitude: (fix.longitude + dropoff.longitude) / 2 } : fix;
+  const lats = fit.map((p) => p.latitude);
+  const lngs = fit.map((p) => p.longitude);
+  const centerPoint = fit.length
+    ? { latitude: (Math.min(...lats) + Math.max(...lats)) / 2, longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2 }
+    : (markers[0]?.point ?? { latitude: 14.0697, longitude: 121.3253 });
   const center = toWorld(centerPoint, zoom);
   const left = center.x - size.width / 2;
   const top = center.y - size.height / 2;
@@ -83,9 +89,7 @@ export function PickupMap({ fix, dropoff, onSelectDropoff }: PickupMapProps) {
     }
   }
 
-  const me = screen(fix);
-  const radius = Math.max(6, fix.accuracy / metersPerPixel(fix.latitude, zoom));
-  const drop = dropoff ? screen(dropoff) : null;
+  const ring = circle ? { at: screen(circle.center), r: Math.max(6, circle.radius / metersPerPixel(circle.center.latitude, zoom)) } : null;
 
   return (
     <View className="flex-1 overflow-hidden bg-slate-200" onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
@@ -93,37 +97,39 @@ export function PickupMap({ fix, dropoff, onSelectDropoff }: PickupMapProps) {
         <Image key={t.key} source={{ uri: t.uri }} style={{ position: 'absolute', left: t.x, top: t.y, width: TILE, height: TILE }} pointerEvents="none" />
       ))}
 
-      <View
-        pointerEvents="none"
-        accessibilityLabel={`Your location, accurate to about ${Math.round(fix.accuracy)} meters`}
-        style={{
-          position: 'absolute',
-          left: me.x - radius,
-          top: me.y - radius,
-          width: radius * 2,
-          height: radius * 2,
-          borderRadius: radius,
-          backgroundColor: 'rgba(2,132,199,0.15)',
-          borderWidth: 1.5,
-          borderColor: 'rgba(2,132,199,0.6)',
-        }}
-      />
-      <Pin x={me.x} y={me.y} color="#0284C7" label="Pickup: your current location" />
-      {drop && <Pin x={drop.x} y={drop.y} color="#F59E0B" label="Drop-off" />}
+      {ring && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: ring.at.x - ring.r,
+            top: ring.at.y - ring.r,
+            width: ring.r * 2,
+            height: ring.r * 2,
+            borderRadius: ring.r,
+            backgroundColor: 'rgba(2,132,199,0.15)',
+            borderWidth: 1.5,
+            borderColor: 'rgba(2,132,199,0.6)',
+          }}
+        />
+      )}
+      {markers.map((m) => {
+        const at = screen(m.point);
+        return <Pin key={m.key} x={at.x} y={at.y} color={m.color} label={m.label} />;
+      })}
 
       {/* Tap layer: converts the tap position back to a coordinate. */}
       <Pressable
         ref={tapLayer}
-        accessibilityLabel="Map. Tap a place to set your drop-off."
-        style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+        accessibilityLabel={accessibilityLabel}
+        disabled={!onPress}
+        style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, cursor: onPress ? 'pointer' : 'default' } as object}
         onPress={(e) => {
           // React Native Web's press event has page coordinates but no locationX/Y.
           const rect = (tapLayer.current as unknown as HTMLElement | null)?.getBoundingClientRect();
           const { pageX, pageY } = e.nativeEvent;
-          if (!rect || !Number.isFinite(pageX) || !Number.isFinite(pageY)) return;
-          const x = pageX - window.scrollX - rect.left;
-          const y = pageY - window.scrollY - rect.top;
-          onSelectDropoff(fromWorld(left + x, top + y, zoom));
+          if (!onPress || !rect || !Number.isFinite(pageX) || !Number.isFinite(pageY)) return;
+          onPress(fromWorld(left + pageX - window.scrollX - rect.left, top + pageY - window.scrollY - rect.top, zoom));
         }}
       />
 

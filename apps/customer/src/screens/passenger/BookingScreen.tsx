@@ -1,22 +1,27 @@
 import { authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, useAuthStore, useChannel } from '@itrike/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { BoardingPinCard } from '../../components/BoardingPinCard';
+import { RatingModal } from '../../components/RatingModal';
+import { ActiveTripScreen } from './ActiveTripScreen';
 
 const LIVE_STATUSES = ['PENDING', 'ACCEPTED', 'BOARDED'];
 
 /**
- * After booking: finding a driver, then who is coming, with the boarding PIN. Updates come
- * over Reverb (BookingDispatchUpdated on the passenger's private channel), with polling as a
- * fallback. The live trip map is Task 9.4.
+ * After booking: finding a driver (with the boarding PIN), then the live trip
+ * (ActiveTripScreen), then the trip summary and rating. Updates come over Reverb
+ * (BookingDispatchUpdated, TripStatusChanged), with polling as a fallback.
  */
 export function BookingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const user = useAuthStore((s) => s.user)!;
   const queryClient = useQueryClient();
+  // Opens by itself once the ride is completed and not yet rated; "Skip" closes it.
+  const [ratingOpen, setRatingOpen] = useState(true);
 
   const query = useQuery({
     queryKey: ['booking', id],
@@ -44,7 +49,11 @@ export function BookingScreen() {
     );
   }
 
-  const { booking, dispatch } = query.data;
+  const { booking, dispatch, trip } = query.data;
+  if (trip && (booking.status === 'ACCEPTED' || booking.status === 'BOARDED')) {
+    return <ActiveTripScreen booking={booking} trip={trip} />;
+  }
+
   const driver = dispatch.driver;
   const ride = booking.trip_type === 'IRIDE' ? 'iRide' : 'weRide';
 
@@ -98,7 +107,25 @@ export function BookingScreen() {
         {booking.has_baggage && <Text className="text-xs text-slate-500">You declared bags that need space.</Text>}
       </View>
 
-      {(booking.status === 'CANCELLED' || booking.status === 'COMPLETED') && <PrimaryButton label="Back to the map" onPress={() => router.dismissTo('/')} />}
+      {booking.status === 'COMPLETED' &&
+        (booking.rating ? (
+          <Text className="text-center text-sm text-slate-600">
+            You rated this ride {'★'.repeat(booking.rating)}
+            {'☆'.repeat(5 - booking.rating)}. Thank you!
+          </Text>
+        ) : (
+          <PrimaryButton label="Rate your driver" onPress={() => setRatingOpen(true)} />
+        ))}
+
+      {(booking.status === 'CANCELLED' || booking.status === 'COMPLETED') && (
+        <Pressable onPress={() => router.dismissTo('/')} accessibilityRole="button" className="items-center rounded-xl border border-slate-300 py-3">
+          <Text className="text-base font-semibold text-brand-navy">Back to the map</Text>
+        </Pressable>
+      )}
+
+      {booking.status === 'COMPLETED' && !booking.rating && (
+        <RatingModal bookingId={booking.id} driverName={trip?.driver.first_name ?? null} visible={ratingOpen} onClose={() => setRatingOpen(false)} />
+      )}
     </ScrollView>
   );
 }

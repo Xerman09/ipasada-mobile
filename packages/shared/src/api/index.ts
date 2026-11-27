@@ -239,8 +239,18 @@ export interface PaymentUpgradeRequired {
   options: UpgradeOption[];
 }
 
+export interface Place extends LatLng {
+  address: string | null;
+}
+
 export interface PassengerBooking {
   id: string;
+  pickup: Place;
+  dropoff: Place;
+  /** Public live view of this ride, for "Share live trip". */
+  share_url: string;
+  /** The passenger's 1-5 star rating once given. */
+  rating: number | null;
   status: 'PENDING' | 'ACCEPTED' | 'BOARDED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
   trip_type: TripType;
   trip_id: string | null;
@@ -261,6 +271,51 @@ export interface DispatchSummary {
   driver: { full_name: string | null; plate_number: string | null } | null;
   offer_expires_in: number | null;
   passengers_on_trip: number | null;
+}
+
+/** One pickup or drop-off on the trip; other passengers' stops have no location. */
+export interface TripStop {
+  kind: 'PICKUP' | 'DROPOFF';
+  mine: boolean;
+  done: boolean;
+  at: string | null;
+  location: Place | null;
+}
+
+/** The trip as the passenger sees it (PassengerTripView). */
+export interface PassengerTrip {
+  id: string;
+  status: 'ASSIGNED' | 'DRIVER_ARRIVED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  driver: {
+    first_name: string | null;
+    body_number: string | null;
+    plate_number: string | null;
+    make_model: string | null;
+    rating_avg: number | null;
+    total_trips: number | null;
+  };
+  driver_location: (LatLng & { recorded_at: string | null }) | null;
+  /** The 5-minute pickup wait once the driver has arrived. */
+  wait: { seconds: number; arrived_at: string; ends_at: string } | null;
+  stops: TripStop[];
+}
+
+/** DriverLocationUpdated on private-trip.{tripId}. */
+export interface DriverLocationEvent extends LatLng {
+  trip_id: string;
+  speed_kmh: number | null;
+  heading: number | null;
+  recorded_at: string;
+}
+
+export interface SosResult {
+  message: string;
+  incident_id: string;
+  status: string;
+  trip_id: string | null;
+  tracking_url: string | null;
+  contacts_notified: number;
+  repeated: boolean;
 }
 
 /** GET /qr/{hash} for a destination poster. */
@@ -292,12 +347,17 @@ export const passengerApi = {
         headers: { 'Idempotency-Key': idempotencyKey },
       })
       .then((r) => r.data),
-  booking: (id: string) => apiClient.get<{ booking: PassengerBooking; dispatch: DispatchSummary }>(`/passenger/bookings/${id}`).then((r) => r.data),
+  booking: (id: string) =>
+    apiClient.get<{ booking: PassengerBooking; dispatch: DispatchSummary; trip: PassengerTrip | null }>(`/passenger/bookings/${id}`).then((r) => r.data),
+  rate: (id: string, rating: number, feedback?: string) =>
+    apiClient.post<{ message: string; rating: number }>(`/passenger/bookings/${id}/rating`, { rating, feedback: feedback || undefined }).then((r) => r.data),
   resolveQr: (hash: string, from?: LatLng) => apiClient.get<QrResolution>(`/qr/${hash}`, { params: from }).then((r) => r.data),
 };
 
 // --- Safety ---------------------------------------------------------------------------
 
 export const safetyApi = {
-  sos: (at: LatLng, tripId?: string) => apiClient.post('/sos', { ...at, trip_id: tripId }).then((r) => r.data),
+  sos: (at: LatLng, tripId?: string) => apiClient.post<SosResult>('/sos', { ...at, trip_id: tripId }).then((r) => r.data),
+  /** The in-trip SOS slider (Task 9.4). */
+  tripSos: (tripId: string, at: LatLng) => apiClient.post<SosResult>(`/trips/${tripId}/sos`, at).then((r) => r.data),
 };

@@ -1,29 +1,20 @@
-import { useEffect, useRef } from 'react';
-import MapView, { Circle, Marker } from 'react-native-maps';
+import type { LatLng } from '@itrike/shared';
 
-import type { PickupMapProps } from './pickupMapTypes';
+import type { DeviceFix } from '../lib/useDeviceLocation';
+import { MapCanvas } from './map/MapCanvas';
 
-/** Phones: the native map (Google Maps on Android, Apple Maps on iOS). */
-export function PickupMap({ fix, dropoff, onSelectDropoff }: PickupMapProps) {
-  const map = useRef<MapView>(null);
-
-  // Keep both pins in view once a drop-off is chosen.
-  useEffect(() => {
-    if (!dropoff) return;
-    map.current?.fitToCoordinates([fix, dropoff], { edgePadding: { top: 60, right: 60, bottom: 60, left: 60 }, animated: true });
-  }, [dropoff, fix]);
-
+/** Booking map: the passenger's GPS fix (pickup) with its accuracy circle, and the chosen drop-off. */
+export function PickupMap({ fix, dropoff, onSelectDropoff }: { fix: DeviceFix; dropoff: LatLng | null; onSelectDropoff: (point: LatLng) => void }) {
   return (
-    <MapView
-      ref={map}
-      style={{ flex: 1 }}
-      initialRegion={{ latitude: fix.latitude, longitude: fix.longitude, latitudeDelta: 0.012, longitudeDelta: 0.012 }}
-      onPress={(e) => onSelectDropoff(e.nativeEvent.coordinate)}
+    <MapCanvas
       accessibilityLabel="Map. Tap a place to set your drop-off."
-    >
-      <Circle center={fix} radius={fix.accuracy} strokeColor="rgba(2,132,199,0.6)" fillColor="rgba(2,132,199,0.15)" />
-      <Marker coordinate={fix} title="Pickup" description="Your current location" pinColor="#0284C7" />
-      {dropoff && <Marker coordinate={dropoff} title="Drop-off" pinColor="#F59E0B" />}
-    </MapView>
+      circle={{ center: fix, radius: fix.accuracy }}
+      fit={dropoff ? [fix, dropoff] : [fix]}
+      onPress={onSelectDropoff}
+      markers={[
+        { key: 'pickup', point: fix, color: '#0284C7', label: 'Pickup: your current location' },
+        ...(dropoff ? [{ key: 'dropoff', point: dropoff, color: '#F59E0B', label: 'Drop-off' }] : []),
+      ]}
+    />
   );
 }
