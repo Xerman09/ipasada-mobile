@@ -5,7 +5,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 function fromPicker(asset: ImagePicker.ImagePickerAsset): PhotoSource {
   return { uri: asset.uri, name: asset.fileName ?? undefined, mimeType: asset.mimeType ?? undefined, file: asset.file };
@@ -90,7 +90,17 @@ export function LivenessCameraScreen() {
         ) : !permission.granted ? (
           <View className="gap-3 rounded-2xl border border-white/10 bg-brand-slate p-4">
             <Text className="text-sm text-slate-300">iTrike needs the camera for a live selfie. Photos from your gallery are not accepted for this step.</Text>
-            <PrimaryButton label="Allow camera" onPress={requestPermission} />
+            {/* expo-camera on web always says canAskAgain, but a denied browser prompt does not come back. */}
+            {permission.canAskAgain && !(Platform.OS === 'web' && permission.status === 'denied') ? (
+              <PrimaryButton label="Allow camera" onPress={requestPermission} />
+            ) : Platform.OS === 'web' ? (
+              <ErrorBox message="Camera access is blocked. Allow the camera for this site in your browser settings, then reload the page." />
+            ) : (
+              <>
+                <ErrorBox message="Camera access is turned off for iTrike Rider. Turn it on in your phone settings, then come back." />
+                <PrimaryButton label="Open settings" onPress={() => Linking.openSettings()} />
+              </>
+            )}
           </View>
         ) : (
           <View className="gap-3">

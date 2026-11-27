@@ -28,7 +28,7 @@ function RootNavigator() {
   const status = me.data?.driver_profile?.verification_status;
   const working = !!user && !!status && WORKING_STATUSES.includes(status);
   // Where this user belongs: each guard sends anyone else there.
-  const home = !user ? '/sign-in' : working ? '/' : '/status';
+  const home = !user ? '/sign-in' : working ? '/' : '/application';
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#1E3250' } }}>

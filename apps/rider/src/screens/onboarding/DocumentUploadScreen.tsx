@@ -110,7 +110,7 @@ export function DocumentUploadScreen() {
 
   return (
     <ScrollView className="flex-1 bg-brand-navy" contentContainerClassName="gap-4 p-5">
-      <Text className="text-sm text-slate-300">Clear photos of each document. They are stored encrypted, and only your TODA president and iTrike reviewers can open them.</Text>
+      <Text className="text-sm text-slate-300">Clear photos of each document. They are stored encrypted. Only iTrike reviewers can open them; your TODA president sees which documents you sent and when they expire.</Text>
       <View className="overflow-hidden rounded-2xl border border-white/10 bg-brand-slate">
         {DOCUMENTS.map((doc) => (
           <DocumentRow key={doc.type} doc={doc} uploadedOn={uploaded.get(doc.type)} onUploaded={() => queryClient.invalidateQueries({ queryKey: ['onboarding'] })} />

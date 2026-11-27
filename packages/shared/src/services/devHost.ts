@@ -7,7 +7,12 @@ import { Platform } from 'react-native';
  * which changes whenever the router hands out a new one.
  */
 export function devServerHost(): string | null {
-  if (Platform.OS === 'web') return globalThis.location?.hostname ?? null;
+  if (Platform.OS === 'web') {
+    const hostname = globalThis.location?.hostname ?? null;
+    // `php artisan serve` listens on IPv4 only; on Windows "localhost" tries IPv6 first and
+    // each request then stalls for seconds (long enough to time out uploads).
+    return hostname === 'localhost' ? '127.0.0.1' : hostname;
+  }
   const hostUri = Constants.expoConfig?.hostUri ?? Constants.expoGoConfig?.debuggerHost;
   return hostUri ? hostUri.split(':')[0] : null;
 }

@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { getConfig } from '../config';
 import { authErrorMessage, useAuthStore } from '../stores/authStore';
-import { AuthScaffold, ErrorBox, Field, PrimaryButton } from './AuthScaffold';
+import { AuthScaffold, ErrorBox, Field, PrimaryButton, TextLink } from './AuthScaffold';
 import { useSignupStore } from './signupStore';
 
 /** True for a real calendar date written YYYY-MM-DD that is after today. */
@@ -33,6 +33,7 @@ export function DetailsScreen() {
   const [expiry, setExpiry] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [accountExists, setAccountExists] = useState(false);
 
   const passwordOk = password === '' || password.length >= 8;
   const licenseOk = !driver || (/^[A-Za-z0-9-]{5,50}$/.test(license.trim()) && isFutureDate(expiry));
@@ -58,6 +59,8 @@ export function DetailsScreen() {
         router.dismissTo('/otp');
         return;
       }
+      // Number already registered (e.g. an earlier attempt went through but timed out): offer sign-in.
+      setAccountExists(!!errors?.phone_number);
       setError(authErrorMessage(e));
     } finally {
       setBusy(false);
@@ -105,7 +108,17 @@ export function DetailsScreen() {
       />
 
       <ErrorBox message={error} />
-      <PrimaryButton label="Create account" busyLabel="Creating account" onPress={submit} disabled={!canSubmit} busy={busy} />
+      {accountExists ? (
+        <TextLink
+          label="Go to sign in"
+          onPress={() => {
+            reset();
+            router.dismissTo('/sign-in');
+          }}
+        />
+      ) : (
+        <PrimaryButton label="Create account" busyLabel="Creating account" onPress={submit} disabled={!canSubmit} busy={busy} />
+      )}
     </AuthScaffold>
   );
 }

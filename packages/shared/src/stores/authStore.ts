@@ -25,13 +25,21 @@ export class WrongAppError extends Error {
 export function authErrorMessage(error: unknown): string {
   if (error instanceof WrongAppError) return error.message;
   if (isAxiosError(error)) {
+    // The request may still have gone through; the next attempt then says so (e.g. "already has an account").
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+      return 'The iTrike server took too long to answer. Check your connection, then try again.';
+    }
     if (!error.response) {
       return `Cannot reach the iTrike server at ${getConfig().apiUrl}. Check that your phone and PC are on the same Wi-Fi.`;
     }
     const errors = (error.response.data as { errors?: Record<string, string[]> })?.errors;
     const first = errors && Object.values(errors)[0]?.[0];
     if (first) return first;
-    if (error.response.status === 429) return 'Too many attempts. Wait a few minutes and try again.';
+    if (error.response.status === 429) {
+      // The OTP limiter says how long to wait ("Try again in 42 minutes."); the generic throttle does not.
+      const message = (error.response.data as { message?: string })?.message;
+      return message && /try again/i.test(message) ? message : 'Too many attempts. Wait a few minutes and try again.';
+    }
   }
   return 'Something went wrong. Try again.';
 }
