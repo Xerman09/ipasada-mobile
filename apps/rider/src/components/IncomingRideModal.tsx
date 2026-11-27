@@ -1,4 +1,4 @@
-import { type AcceptedRide, authErrorMessage, driverApi, ErrorBox, type QueueStatus, type RideOffer, useAuthStore, useChannel } from '@itrike/shared';
+import { authErrorMessage, driverApi, ErrorBox, type QueueStatus, type RideOffer, useAuthStore, useChannel } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -74,11 +74,11 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
 
   const accept = useMutation({
     mutationFn: () => driverApi.acceptOffer(offer!.offer_id),
-    onSuccess: (res: AcceptedRide) => {
-      queryClient.setQueryData(['accepted-ride'], res);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['current-trip'] });
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
       finish(null);
-      router.navigate('/'); // the dashboard shows where to go
+      router.navigate('/trip'); // pickup, navigation, PIN and drop-off (Task 9.6)
     },
   });
   const decline = useMutation({

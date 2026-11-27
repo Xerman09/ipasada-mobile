@@ -1,5 +1,4 @@
 import {
-  type AcceptedRide,
   authErrorMessage,
   driverApi,
   LiveBadge,
@@ -84,7 +83,7 @@ export function DriverDashboardScreen() {
 
   const wallet = useQuery({ queryKey: ['wallet'], queryFn: driverApi.wallet });
   const queue = useQuery({ queryKey: ['queue-status'], queryFn: driverApi.queueStatus, refetchInterval: 30_000 });
-  const accepted = useQuery<AcceptedRide | null>({ queryKey: ['accepted-ride'], queryFn: () => null, staleTime: Infinity, initialData: null });
+  const trip = useQuery({ queryKey: ['current-trip'], queryFn: driverApi.currentTrip, refetchInterval: 30_000 });
   const status = queue.data;
   // A driver already in a terminal queue is on shift, whatever the switch was left at.
   const onShift = shiftOn || !!status?.in_queue;
@@ -120,7 +119,8 @@ export function DriverDashboardScreen() {
   };
 
   const balance = wallet.data?.balance ?? 0;
-  const ride = accepted.data;
+  const ride = trip.data ?? null;
+  const nextStop = ride?.bookings.find((b) => b.status === 'ACCEPTED' || b.status === 'BOARDED');
 
   return (
     <ScrollView
@@ -171,13 +171,24 @@ export function DriverDashboardScreen() {
       )}
 
       {ride && (
-        <View className="gap-2 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-4" accessibilityRole="alert">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald">Ride accepted · ₱{ride.booking.fare.toFixed(2)}</Text>
-          <Text className="text-lg font-semibold text-white">Head to {ride.booking.pickup.address ?? 'the pickup point'}</Text>
-          <Text className="text-sm text-slate-300">Drop-off: {ride.booking.dropoff.address ?? 'pinned location'}</Text>
-          {ride.booking.has_baggage && <Text className="text-sm text-brand-amber">The passenger has bags that need space.</Text>}
-          <Text className="text-xs text-slate-400">Ask for the 4-digit boarding PIN when the passenger gets on.</Text>
-        </View>
+        <Pressable
+          onPress={() => router.push('/trip')}
+          accessibilityRole="button"
+          accessibilityLabel="Open your current trip"
+          className="gap-2 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-4"
+        >
+          <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald">
+            Trip in progress · {ride.bookings.length} passenger{ride.bookings.length === 1 ? '' : 's'}
+          </Text>
+          <Text className="text-lg font-semibold text-white">
+            {!nextStop
+              ? 'Everyone is dropped off. Finish the trip.'
+              : nextStop.status === 'BOARDED'
+                ? `Drop off ${nextStop.passenger.name} at ${nextStop.dropoff?.address ?? 'the pinned location'}`
+                : `Pick up ${nextStop.passenger.name} at ${nextStop.pickup?.address ?? 'the pinned location'}`}
+          </Text>
+          <Text className="text-sm font-semibold text-brand-emerald">Open trip ›</Text>
+        </Pressable>
       )}
 
       <View className="rounded-2xl border border-white/10 bg-brand-navy p-4">

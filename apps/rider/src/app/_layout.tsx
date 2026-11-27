@@ -9,6 +9,9 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { IncomingRideModal } from '../components/IncomingRideModal';
+// Defines the background location task at load, before anything renders.
+import { startTripTracking, stopTripTracking } from '../services/locationTask';
+import { startOfflineSync } from '../services/offlineQueue';
 
 /** Drivers who may use the main app. Everyone else is still applying (onboarding). */
 const WORKING_STATUSES = ['APPROVED', 'SUSPENDED', 'EXPIRED'];
@@ -27,6 +30,25 @@ function RideOffers() {
   return <IncomingRideModal inQueue={!!queue.data?.in_queue} />;
 }
 
+/**
+ * Task 9.6: shares the GPS while the driver has a trip (also after an app restart) and
+ * sends trip steps saved offline once the phone is back online.
+ */
+function TripServices() {
+  const trip = useQuery({ queryKey: ['current-trip'], queryFn: driverApi.currentTrip, refetchInterval: 30_000 });
+  const tripId = trip.data?.id ?? null;
+
+  useEffect(() => startOfflineSync(), []);
+
+  useEffect(() => {
+    if (trip.isLoading) return;
+    if (tripId) void startTripTracking();
+    else void stopTripTracking();
+  }, [tripId, trip.isLoading]);
+
+  return null;
+}
+
 function RootNavigator() {
   const user = useAuthStore((s) => s.user);
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me, enabled: !!user });
@@ -43,6 +65,17 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#1E3250' } }}>
         <Stack.Protected guard={working} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="trip"
+            options={{
+              headerShown: true,
+              title: 'Current trip',
+              headerStyle: { backgroundColor: '#0F1E36' },
+              headerTintColor: '#FFFFFF',
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+            }}
+          />
           <Stack.Screen
             name="queue"
             options={{
@@ -64,6 +97,7 @@ function RootNavigator() {
       </Stack>
       {/* Ride offers pop up over every screen while the driver works. */}
       {working && <RideOffers />}
+      {working && <TripServices />}
     </>
   );
 }

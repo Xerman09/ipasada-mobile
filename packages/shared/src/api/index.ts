@@ -156,6 +156,39 @@ export interface Wallet {
   transactions: { id: string; amount: string; type: string; description: string | null; created_at: string }[];
 }
 
+/** One passenger on the driver's current trip (GET /driver/trips/current, Task 9.6). */
+export interface DriverTripBooking {
+  id: string;
+  status: 'ACCEPTED' | 'BOARDED' | 'COMPLETED' | 'NO_SHOW';
+  trip_type: TripType;
+  fare: number;
+  has_baggage: boolean;
+  passenger: { name: string };
+  pickup: Place | null;
+  dropoff: Place | null;
+  driver_arrived_at: string | null;
+  wait_ends_at: string | null;
+  boarded_at: string | null;
+  dropped_off_at: string | null;
+}
+
+export interface DriverTrip {
+  id: string;
+  trip_type: TripType;
+  status: 'ASSIGNED' | 'DRIVER_ARRIVED' | 'IN_PROGRESS';
+  terminal: { id: string; name: string } | null;
+  started_at: string | null;
+  bookings: DriverTripBooking[];
+}
+
+export interface TripCompleted {
+  message: string;
+  passengers: number;
+  gross_fare: number;
+  commission: number;
+  wallet: { balance: number; is_locked: boolean } | null;
+}
+
 export interface DriverTripSummary {
   id: string;
   trip_type: TripType;
@@ -189,6 +222,14 @@ export const driverApi = {
   declineOffer: (offerId: string) => apiClient.post<{ message: string }>(`/driver/offers/${offerId}/decline`).then((r) => r.data),
   sendLocation: (fix: LatLng & { speed_kmh?: number | null; heading?: number | null; is_mock_gps: boolean }) =>
     apiClient.post('/driver/location', fix).then((r) => r.data),
+  currentTrip: () => apiClient.get<{ trip: DriverTrip | null }>('/driver/trips/current').then((r) => r.data.trip),
+  arrive: (tripId: string, bookingId: string) =>
+    apiClient.post<{ message: string; wait_ends_at: string }>(`/driver/trips/${tripId}/arrive`, { booking_id: bookingId }).then((r) => r.data),
+  pickup: (bookingId: string, pin: string) => apiClient.post<{ message: string }>(`/driver/bookings/${bookingId}/pickup`, { boarding_pin: pin }).then((r) => r.data),
+  dropoff: (bookingId: string) => apiClient.post<{ message: string; passengers_remaining: number }>(`/driver/bookings/${bookingId}/dropoff`).then((r) => r.data),
+  noShow: (bookingId: string, at: LatLng & { is_mock_gps: boolean }) =>
+    apiClient.post<{ message: string; queue_restored: boolean }>(`/driver/bookings/${bookingId}/no-show`, at).then((r) => r.data),
+  completeTrip: (tripId: string) => apiClient.post<TripCompleted>(`/driver/trips/${tripId}/complete`).then((r) => r.data),
 };
 
 // --- Driver onboarding (gates 1-4) ------------------------------------------------------

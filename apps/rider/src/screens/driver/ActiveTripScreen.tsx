@@ -1,0 +1,313 @@
+import { driverApi, type DriverTrip, type DriverTripBooking, type Place, type TripCompleted, useChannel } from '@itrike/shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+
+import { NoShowButton } from '../../components/NoShowButton';
+import { PinVerificationModal } from '../../components/PinVerificationModal';
+import { mmss, useNow } from '../../hooks/useNow';
+import { useTrackingStatus } from '../../services/locationTask';
+import { dismissFailure, flush, type QueuedStep, submit, useOfflineQueue } from '../../services/offlineQueue';
+
+type Step = 'to_pickup' | 'waiting' | 'on_board' | 'dropped_off' | 'no_show';
+
+interface Stop {
+  booking: DriverTripBooking;
+  step: Step;
+  /** This step was done offline and is still waiting to be sent. */
+  unsynced: boolean;
+}
+
+const peso = (n: number) => `${n < 0 ? '-' : ''}₱${Math.abs(n).toFixed(2)}`;
+
+/** Where each passenger is, counting steps saved offline as done. */
+function stopsOf(trip: DriverTrip, pending: QueuedStep[]): Stop[] {
+  const has = (kind: QueuedStep['kind'], id: string) => pending.some((s) => s.kind === kind && 'bookingId' in s && s.bookingId === id);
+  return trip.bookings.map((b) => {
+    if (b.status === 'NO_SHOW') return { booking: b, step: 'no_show', unsynced: false };
+    if (b.status === 'COMPLETED') return { booking: b, step: 'dropped_off', unsynced: false };
+    if (has('dropoff', b.id)) return { booking: b, step: 'dropped_off', unsynced: true };
+    if (b.status === 'BOARDED') return { booking: b, step: 'on_board', unsynced: false };
+    if (has('pickup', b.id)) return { booking: b, step: 'on_board', unsynced: true };
+    if (b.driver_arrived_at) return { booking: b, step: 'waiting', unsynced: false };
+    if (has('arrive', b.id)) return { booking: b, step: 'waiting', unsynced: true };
+    return { booking: b, step: 'to_pickup', unsynced: false };
+  });
+}
+
+/** Turn-by-turn directions in Google Maps (or the browser), with the tricycle as a car. */
+function navigate(place: Place) {
+  void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}&travelmode=driving`);
+}
+
+/** fill: share a row with another button. Off for a button on its own line, which would otherwise stretch down the screen. */
+function Button({ label, onPress, tone = 'primary', disabled, fill = true }: { label: string; onPress: () => void; tone?: 'primary' | 'ghost'; disabled?: boolean; fill?: boolean }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      className={`${fill ? 'flex-1' : ''} items-center rounded-xl py-3.5 ${tone === 'primary' ? (disabled ? 'bg-brand-amber/40' : 'bg-brand-amber') : 'border border-white/20'} active:opacity-80`}
+    >
+      <Text className={`text-base font-semibold ${tone === 'primary' ? 'text-brand-navy' : 'text-white'}`}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function WaitTimer({ endsAt }: { endsAt: string }) {
+  const now = useNow();
+  const left = Date.parse(endsAt) - now;
+  return (
+    <Text className={`text-sm font-medium ${left > 0 ? 'text-brand-amber' : 'text-red-200'}`}>
+      {left > 0 ? `Waiting · ${mmss(left)} left of the 5-minute wait` : 'The 5-minute wait is over.'}
+    </Text>
+  );
+}
+
+function StopCard({
+  stop,
+  current,
+  trip,
+  onPin,
+  onNote,
+}: {
+  stop: Stop;
+  current: boolean;
+  trip: DriverTrip;
+  onPin: (b: DriverTripBooking) => void;
+  onNote: (note: string) => void;
+}) {
+  const { booking: b, step, unsynced } = stop;
+  const [busy, setBusy] = useState(false);
+  const name = b.passenger.name;
+
+  const run = async (sent: string, offline: string, step: Parameters<typeof submit>[0]) => {
+    setBusy(true);
+    const r = await submit(step);
+    setBusy(false);
+    onNote(r.status === 'sent' ? sent : r.status === 'queued' ? `${offline} It will be sent when you are back online.` : r.message);
+  };
+
+  const done = step === 'dropped_off' || step === 'no_show';
+  const title =
+    step === 'to_pickup' ? `Pick up ${name}` : step === 'waiting' ? `Waiting for ${name}` : step === 'on_board' ? `Drop off ${name}` : step === 'no_show' ? `${name}: no-show` : `${name}: dropped off`;
+  const place = step === 'on_board' || step === 'dropped_off' ? b.dropoff : b.pickup;
+
+  return (
+    <View className={`gap-3 rounded-2xl border p-4 ${current ? 'border-brand-amber/60 bg-brand-navy' : 'border-white/10 bg-brand-navy/60'}`}>
+      <View className="flex-row items-start justify-between gap-2">
+        <View className="flex-1 gap-0.5">
+          <Text className={`text-lg font-semibold ${done ? 'text-slate-400' : 'text-white'}`}>{title}</Text>
+          {place && <Text className="text-sm text-slate-300">{place.address ?? 'Pinned location'}</Text>}
+        </View>
+        <Text className="text-base font-semibold text-white">{peso(b.fare)}</Text>
+      </View>
+
+      {unsynced && <Text className="text-xs font-medium text-brand-amber">Saved offline · not sent yet</Text>}
+      {b.has_baggage && !done && <Text className="text-sm text-brand-amber">Has bags that need space.</Text>}
+
+      {step === 'to_pickup' && b.pickup && (
+        <View className="flex-row gap-2">
+          <Button label="Navigate" tone="ghost" onPress={() => navigate(b.pickup!)} />
+          <Button label={busy ? 'Sending…' : "I've arrived"} disabled={busy} onPress={() => run(`Arrival sent. ${name} has 5 minutes to board.`, 'No connection: your arrival is saved on this phone.', { kind: 'arrive', tripId: trip.id, bookingId: b.id })} />
+        </View>
+      )}
+
+      {step === 'waiting' && (
+        <View className="gap-2">
+          {b.wait_ends_at && <WaitTimer endsAt={b.wait_ends_at} />}
+          <View className="flex-row gap-2">
+            <Button label="Enter boarding PIN" onPress={() => onPin(b)} />
+          </View>
+          <NoShowButton bookingId={b.id} passengerName={name} waitEndsAt={unsynced ? null : b.wait_ends_at} onDone={onNote} />
+        </View>
+      )}
+
+      {step === 'on_board' && b.dropoff && (
+        <View className="flex-row gap-2">
+          <Button label="Navigate" tone="ghost" onPress={() => navigate(b.dropoff!)} />
+          <Button label={busy ? 'Sending…' : 'Dropped off'} disabled={busy} onPress={() => run(`${name} dropped off. Collect ${peso(b.fare)}.`, `${name} dropped off. Collect ${peso(b.fare)}. No connection: saved on this phone.`, { kind: 'dropoff', tripId: trip.id, bookingId: b.id })} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function TrackingLine() {
+  const t = useTrackingStatus();
+  const now = useNow(t.lastSentAt !== null, 5000);
+  if (t.problem) return <Text className="text-sm text-red-200">{t.problem}</Text>;
+  if (t.mode === 'off') return <Text className="text-sm text-red-200">Location is off. Turn it on so your passenger can follow the trip.</Text>;
+  const ago = t.lastSentAt ? Math.round((now - t.lastSentAt) / 1000) : null;
+  return (
+    <Text className="text-xs text-slate-400">
+      {t.mode === 'background' ? 'Sharing your location, also with the app minimised.' : 'Sharing your location while the app is open.'}
+      {ago !== null ? ` Last sent ${ago < 10 ? 'just now' : `${ago}s ago`}.` : ''}
+    </Text>
+  );
+}
+
+/**
+ * Task 9.6: the driver's trip. Each passenger goes Pick up → Arrived (5-minute wait) →
+ * boarding PIN → Drop off; then Finish trip settles the commission. Steps work offline
+ * (offlineQueue) and the GPS is shared throughout (locationTask, started in the root layout).
+ */
+export function ActiveTripScreen() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const trip = useQuery({ queryKey: ['current-trip'], queryFn: driverApi.currentTrip, refetchInterval: 15_000 });
+  const { pending, failures } = useOfflineQueue();
+  const [pinFor, setPinFor] = useState<DriverTripBooking | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [finishing, setFinishing] = useState(false);
+  const [summary, setSummary] = useState<TripCompleted | 'queued' | null>(null);
+
+  // A note describes the last tap only; let it go after a while so it never outlives the step.
+  useEffect(() => {
+    if (!note) return;
+    const t = setTimeout(() => setNote(null), 8000);
+    return () => clearTimeout(t);
+  }, [note]);
+
+  const data = trip.data ?? null;
+  useChannel(data ? `trip.${data.id}` : null, 'TripStatusChanged', () => queryClient.invalidateQueries({ queryKey: ['current-trip'] }));
+
+  const back = () => router.navigate('/');
+
+  if (summary) {
+    return (
+      <ScrollView className="flex-1 bg-brand-slate" contentContainerClassName="gap-4 p-4">
+        <View className="gap-3 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-5">
+          <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald" accessibilityRole="header">
+            Trip finished
+          </Text>
+          {summary === 'queued' ? (
+            <Text className="text-base text-white">No connection. The trip will be finished and settled as soon as you are back online.</Text>
+          ) : (
+            <>
+              <Text className="text-3xl font-semibold text-white">{peso(summary.gross_fare)}</Text>
+              <Text className="text-sm text-slate-300">
+                {summary.passengers} passenger{summary.passengers === 1 ? '' : 's'} · commission {peso(summary.commission)}
+                {summary.wallet ? ` · wallet ${peso(summary.wallet.balance)}` : ''}
+              </Text>
+              <Text className={`text-sm ${summary.wallet?.is_locked ? 'text-red-200' : 'text-slate-300'}`}>{summary.message}</Text>
+            </>
+          )}
+        </View>
+        <Button label="Back to dashboard" onPress={back} fill={false} />
+      </ScrollView>
+    );
+  }
+
+  // Still loading, or refetching a cached "no trip" right after accepting a ride.
+  if (trip.isLoading || (!data && trip.isFetching)) {
+    return (
+      <View className="flex-1 items-center justify-center bg-brand-slate">
+        <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading your trip" />
+      </View>
+    );
+  }
+
+  if (!data) {
+    return (
+      <View className="flex-1 gap-4 bg-brand-slate p-4">
+        <View className="gap-2 rounded-2xl border border-white/10 bg-brand-navy p-5">
+          <Text className="text-lg font-semibold text-white">No trip right now</Text>
+          <Text className="text-sm text-slate-300">{note ?? 'Join a terminal queue from the dashboard to get your next ride.'}</Text>
+        </View>
+        <Button label="Back to dashboard" onPress={back} fill={false} />
+      </View>
+    );
+  }
+
+  const stops = stopsOf(data, pending);
+  const openStops = stops.filter((s) => s.step !== 'dropped_off' && s.step !== 'no_show');
+  const anyDroppedOff = stops.some((s) => s.step === 'dropped_off');
+  const finishPending = pending.some((s) => s.kind === 'complete' && s.tripId === data.id);
+  const canFinish = openStops.length === 0 && anyDroppedOff;
+
+  const finish = async () => {
+    setFinishing(true);
+    const r = await submit({ kind: 'complete', tripId: data.id });
+    setFinishing(false);
+    if (r.status === 'sent') setSummary(r.data as TripCompleted);
+    else if (r.status === 'queued') setSummary('queued');
+    else setNote(r.message);
+  };
+
+  const tripPending = pending.filter((s) => s.tripId === data.id);
+
+  return (
+    <ScrollView
+      className="flex-1 bg-brand-slate"
+      contentContainerClassName="gap-4 p-4"
+      refreshControl={<RefreshControl refreshing={trip.isRefetching} onRefresh={() => void trip.refetch()} tintColor="#F59E0B" />}
+    >
+      <View className="gap-1">
+        <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber">
+          {data.trip_type === 'IRIDE' ? 'iRide' : 'weRide'}
+          {data.terminal ? ` · from ${data.terminal.name}` : ''}
+        </Text>
+        <TrackingLine />
+      </View>
+
+      {tripPending.length > 0 && (
+        <View className="flex-row items-center gap-3 rounded-xl border border-brand-amber/50 bg-brand-amber/10 p-3" accessibilityRole="alert">
+          <Text className="flex-1 text-sm text-white">
+            Offline: {tripPending.length} step{tripPending.length === 1 ? '' : 's'} saved on this phone. They send by themselves when you are back online.
+          </Text>
+          <Pressable onPress={() => void flush()} accessibilityRole="button" className="rounded-lg bg-brand-amber px-3 py-2">
+            <Text className="text-sm font-semibold text-brand-navy">Send now</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {failures.map((f) => (
+        <Pressable
+          key={f.step.id}
+          onPress={() => dismissFailure(f.step.id)}
+          accessibilityRole="alert"
+          accessibilityHint="Tap to dismiss"
+          className="rounded-xl border border-brand-crimson/50 bg-brand-crimson/10 p-3"
+        >
+          <Text className="text-sm text-red-100">
+            {f.step.kind === 'pickup' ? 'A boarding PIN saved offline was refused: ' : 'A step saved offline was refused: '}
+            {f.message}
+          </Text>
+          <Text className="mt-1 text-xs text-red-200">Tap to dismiss</Text>
+        </Pressable>
+      ))}
+
+      {note && (
+        <Pressable onPress={() => setNote(null)} accessibilityRole="alert" className="rounded-xl bg-brand-navy p-3">
+          <Text className="text-sm text-white">{note}</Text>
+        </Pressable>
+      )}
+
+      {stops.map((s) => (
+        <StopCard key={s.booking.id} stop={s} current={s === openStops[0]} trip={data} onPin={setPinFor} onNote={setNote} />
+      ))}
+
+      {canFinish && (
+        <View className="gap-2 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-4">
+          <Text className="text-base font-semibold text-white">Everyone is dropped off.</Text>
+          <Text className="text-sm text-slate-300">Finish the trip to settle the 10% commission and free your tricycle for the next ride.</Text>
+          <Button label={finishing || finishPending ? 'Finishing…' : 'Finish trip'} disabled={finishing || finishPending} onPress={finish} fill={false} />
+        </View>
+      )}
+
+      {pinFor && (
+        <PinVerificationModal
+          passengerName={pinFor.passenger.name}
+          onSubmit={(pin) => submit({ kind: 'pickup', tripId: data.id, bookingId: pinFor.id, pin })}
+          onClose={() => setPinFor(null)}
+          onDone={(n) => {
+            setPinFor(null);
+            setNote(n);
+          }}
+        />
+      )}
+    </ScrollView>
+  );
+}
