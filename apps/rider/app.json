@@ -18,6 +18,7 @@
     },
     "android": {
       "package": "ph.itrike.rider",
+      "versionCode": 10000,
       "adaptiveIcon": {
         "backgroundColor": "#1E3250",
         "foregroundImage": "./assets/android-icon-foreground.png",

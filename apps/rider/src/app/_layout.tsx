@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { accountApi, driverApi, queryClient, useAuthStore } from '@itrike/shared';
+import { accountApi, AppUpdateModal, driverApi, queryClient, useAuthStore } from '@itrike/shared';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -116,6 +116,8 @@ export default function RootLayout() {
       <SafeAreaProvider>
         {isHydrated ? <RootNavigator /> : <Spinner />}
         <StatusBar style="light" />
+        {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
+        <AppUpdateModal app="rider" />
       </SafeAreaProvider>
     </QueryClientProvider>
   );

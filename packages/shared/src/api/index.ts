@@ -470,3 +470,22 @@ export const safetyApi = {
   /** The in-trip SOS slider (Task 9.4). */
   tripSos: (tripId: string, at: LatLng) => apiClient.post<SosResult>(`/trips/${tripId}/sos`, at).then((r) => r.data),
 };
+
+// --- In-app updates (Task 9.7) -----------------------------------------------------------
+
+export type AppName = 'customer' | 'rider';
+
+export interface VersionCheck {
+  app: AppName;
+  installed_version_code: number;
+  update_available: boolean;
+  /** The app must lock until this is installed (a critical security or compliance fix). */
+  force_update: boolean;
+  latest: { version_name: string; version_code: number; apk_download_url: string; release_notes: string | null; published_at: string | null } | null;
+}
+
+export const appUpdateApi = {
+  /** No sign-in needed, so a signed-out app can still be told to update. */
+  versionCheck: (app: AppName, versionCode: number) =>
+    apiClient.get<VersionCheck>('/app/version-check', { params: { app, version_code: versionCode }, timeout: 10000 }).then((r) => r.data),
+};

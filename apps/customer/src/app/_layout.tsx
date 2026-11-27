@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { queryClient, useAuthStore } from '@itrike/shared';
+import { AppUpdateModal, queryClient, useAuthStore } from '@itrike/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -48,6 +48,8 @@ export default function RootLayout() {
           </Stack.Protected>
         </Stack>
         <StatusBar style={user ? 'light' : 'dark'} />
+        {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
+        <AppUpdateModal app="customer" />
       </SafeAreaProvider>
     </QueryClientProvider>
   );
