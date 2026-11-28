@@ -62,7 +62,7 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView contentContainerClassName="grow px-6 pb-6 pt-10" keyboardShouldPersistTaps="handled">
           <View className="w-full max-w-[420px] flex-1 self-center">
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center justify-center gap-2">
               <View className="size-9 items-center justify-center rounded-[11px] bg-brand-amber">
                 <Text className="font-jakarta-extrabold text-[17px] tracking-[-0.5px] text-brand-navy">iP</Text>
               </View>
@@ -70,10 +70,10 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
               {badge && <Text className="font-jakarta-semibold text-[19px] tracking-[-0.2px] text-brand-amber">{badge}</Text>}
             </View>
 
-            <Text className={`mt-14 font-jakarta-extrabold text-[34px] leading-[40px] tracking-[-1px] ${dark ? 'text-white' : 'text-brand-navy'}`}>
+            <Text className={`mt-14 text-center font-jakarta-extrabold text-[34px] leading-[40px] tracking-[-1px] ${dark ? 'text-white' : 'text-brand-navy'}`}>
               {title}
             </Text>
-            <Text className="mt-2.5 font-jakarta text-[16px] leading-[24px]" style={{ color: muted }}>
+            <Text className="mt-2.5 text-center font-jakarta text-[16px] leading-[24px]" style={{ color: muted }}>
               {subtitle}
             </Text>
 
