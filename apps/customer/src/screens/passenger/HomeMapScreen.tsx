@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { type LatLng, useAuthStore, useDeviceLocation } from '@itrike/shared';
+import { type LatLng, placesApi, type SavedPlace, useAuthStore, useDeviceLocation } from '@itrike/shared';
+import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { type ReactNode, useCallback, useState } from 'react';
@@ -29,6 +30,75 @@ function Header({ name }: { name: string }) {
         {greetingFor(new Date())}, {name}
       </Text>
       <Text className="mt-0.5 font-jakarta-extrabold text-[26px] leading-8 tracking-[-0.6px] text-brand-navy">Where to today?</Text>
+    </View>
+  );
+}
+
+type DropoffPick = { point: LatLng; name: string | null; saved?: boolean };
+
+/**
+ * "Where to?" shortcuts, as in Grab: Home and Work, other saved places, then recent drop-offs.
+ * A missing Home or Work explains how to add it (drop a pin, then "Save place").
+ */
+function Shortcuts({ onPick }: { onPick: (p: DropoffPick) => void }) {
+  const places = useQuery({ queryKey: ['places'], queryFn: placesApi.list, staleTime: 60_000 });
+  const [hint, setHint] = useState<string | null>(null);
+  const saved = places.data?.saved ?? [];
+  const recent = (places.data?.recent ?? []).slice(0, 3);
+  const home = saved.find((p) => p.label === 'HOME');
+  const work = saved.find((p) => p.label === 'WORK');
+  const others = saved.filter((p) => p.label === 'OTHER').slice(0, 3);
+  const pickSaved = (p: SavedPlace) => onPick({ point: { latitude: p.latitude, longitude: p.longitude }, name: p.name, saved: true });
+
+  const shortcut = (label: string, icon: keyof typeof Ionicons.glyphMap, place: SavedPlace | undefined) => (
+    <Pressable
+      key={label}
+      onPress={() => (place ? pickSaved(place) : setHint(`Drop a pin on your ${label.toLowerCase()} on the map, then tap “Save place”.`))}
+      accessibilityRole="button"
+      accessibilityLabel={place ? `Go ${label === 'Home' ? 'home' : 'to work'}` : `Add ${label.toLowerCase()}`}
+      className="flex-1 flex-row items-center gap-2.5 rounded-2xl bg-slate-100 px-3.5 py-3 active:opacity-80"
+    >
+      <View className="size-8 items-center justify-center rounded-full bg-white">
+        <Ionicons name={icon} size={16} color="#0F1E36" />
+      </View>
+      <View className="flex-1">
+        <Text className="font-jakarta-bold text-[15px] text-brand-navy">{label}</Text>
+        <Text className="font-jakarta text-[12px] text-slate-500" numberOfLines={1}>
+          {place ? 'Tap to go' : 'Add'}
+        </Text>
+      </View>
+    </Pressable>
+  );
+
+  const row = (key: string, icon: keyof typeof Ionicons.glyphMap, title: string, onPress: () => void) => (
+    <Pressable key={key} onPress={onPress} accessibilityRole="button" className="flex-row items-center gap-3 py-2.5 active:opacity-70">
+      <View className="size-8 items-center justify-center rounded-full bg-slate-100">
+        <Ionicons name={icon} size={16} color="#64748B" />
+      </View>
+      <Text className="flex-1 font-jakarta-semibold text-[15px] text-brand-navy" numberOfLines={1}>
+        {title}
+      </Text>
+      <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />
+    </Pressable>
+  );
+
+  return (
+    <View className="gap-2">
+      <View className="flex-row gap-2.5">
+        {shortcut('Home', 'home', home)}
+        {shortcut('Work', 'briefcase', work)}
+      </View>
+      {hint && <Text className="font-jakarta text-[13px] leading-5 text-slate-500">{hint}</Text>}
+      {(others.length > 0 || recent.length > 0) && (
+        <View>
+          {others.map((p) => row(p.id, 'bookmark', p.name, () => pickSaved(p)))}
+          {recent.map((r) =>
+            row(`${r.latitude},${r.longitude}`, 'time-outline', r.name ?? 'Pinned spot', () =>
+              onPick({ point: { latitude: r.latitude, longitude: r.longitude }, name: r.name }),
+            ),
+          )}
+        </View>
+      )}
     </View>
   );
 }
@@ -79,7 +149,7 @@ function EmptyState({
 export function HomeMapScreen() {
   const user = useAuthStore((s) => s.user)!;
   const { state, retry } = useDeviceLocation();
-  const [dropoff, setDropoff] = useState<{ point: LatLng; name: string | null } | null>(null);
+  const [dropoff, setDropoff] = useState<DropoffPick | null>(null);
   const [scanning, setScanning] = useState(false);
 
   const name = user.first_name || user.full_name?.split(' ')[0] || 'there';
@@ -169,16 +239,14 @@ export function HomeMapScreen() {
           </View>
         </View>
       ) : dropoff ? (
-        <FareEstimateSheet fix={fix} dropoff={dropoff.point} dropoffName={dropoff.name} onCancel={() => setDropoff(null)} />
+        <FareEstimateSheet fix={fix} dropoff={dropoff.point} dropoffName={dropoff.name} saved={dropoff.saved} onCancel={() => setDropoff(null)} />
       ) : (
         <View className="gap-3 rounded-t-[28px] bg-white px-5 pb-6 pt-3 shadow-lg">
           <View className="h-1 w-10 self-center rounded-full bg-slate-200" />
-          <View className="flex-row items-center gap-3 rounded-2xl bg-slate-100 px-4 py-4">
-            <Ionicons name="location" size={20} color="#B45309" />
-            <View className="flex-1">
-              <Text className="font-jakarta-bold text-[16px] text-brand-navy">Set your drop-off</Text>
-              <Text className="font-jakarta text-[13px] text-slate-500">Tap the map to drop a pin</Text>
-            </View>
+          <Shortcuts onPick={setDropoff} />
+          <View className="flex-row items-center justify-center gap-1.5 py-1">
+            <Ionicons name="location-outline" size={14} color="#94A3B8" />
+            <Text className="font-jakarta text-[13px] text-slate-500">Or tap the map to drop a pin</Text>
           </View>
           <Pressable
             onPress={() => setScanning(true)}

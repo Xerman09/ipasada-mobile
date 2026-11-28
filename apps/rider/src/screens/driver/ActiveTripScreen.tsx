@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { driverApi, type DriverTrip, type DriverTripBooking, type Place, type TripCompleted, useChannel } from '@itrike/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -42,7 +43,19 @@ function navigate(place: Place) {
 }
 
 /** fill: share a row with another button. Off for a button on its own line, which would otherwise stretch down the screen. */
-function Button({ label, onPress, tone = 'primary', disabled, fill = true }: { label: string; onPress: () => void; tone?: 'primary' | 'ghost'; disabled?: boolean; fill?: boolean }) {
+function Button({
+  label,
+  onPress,
+  tone = 'primary',
+  disabled,
+  fill = true,
+}: {
+  label: string;
+  onPress: () => void;
+  tone?: 'primary' | 'ghost';
+  disabled?: boolean;
+  fill?: boolean;
+}) {
   return (
     <Pressable
       onPress={onPress}
@@ -91,7 +104,15 @@ function StopCard({
 
   const done = step === 'dropped_off' || step === 'no_show';
   const title =
-    step === 'to_pickup' ? `Pick up ${name}` : step === 'waiting' ? `Waiting for ${name}` : step === 'on_board' ? `Drop off ${name}` : step === 'no_show' ? `${name}: no-show` : `${name}: dropped off`;
+    step === 'to_pickup'
+      ? `Pick up ${name}`
+      : step === 'waiting'
+        ? `Waiting for ${name}`
+        : step === 'on_board'
+          ? `Drop off ${name}`
+          : step === 'no_show'
+            ? `${name}: no-show`
+            : `${name}: dropped off`;
   const place = step === 'on_board' || step === 'dropped_off' ? b.dropoff : b.pickup;
 
   return (
@@ -106,11 +127,27 @@ function StopCard({
 
       {unsynced && <Text className="text-xs font-medium text-brand-amber">Saved offline · not sent yet</Text>}
       {b.has_baggage && !done && <Text className="text-sm text-brand-amber">Has bags that need space.</Text>}
+      {b.pickup_note && step === 'to_pickup' && (
+        <View className="flex-row gap-2 rounded-xl bg-white/10 px-3 py-2" accessibilityLabel={`Passenger note: ${b.pickup_note}`}>
+          <Ionicons name="chatbox-ellipses-outline" size={16} color="#F59E0B" />
+          <Text className="flex-1 text-sm text-white">“{b.pickup_note}”</Text>
+        </View>
+      )}
 
       {step === 'to_pickup' && b.pickup && (
         <View className="flex-row gap-2">
           <Button label="Navigate" tone="ghost" onPress={() => navigate(b.pickup!)} />
-          <Button label={busy ? 'Sending…' : "I've arrived"} disabled={busy} onPress={() => run(`Arrival sent. ${name} has 5 minutes to board.`, 'No connection: your arrival is saved on this phone.', { kind: 'arrive', tripId: trip.id, bookingId: b.id })} />
+          <Button
+            label={busy ? 'Sending…' : "I've arrived"}
+            disabled={busy}
+            onPress={() =>
+              run(`Arrival sent. ${name} has 5 minutes to board.`, 'No connection: your arrival is saved on this phone.', {
+                kind: 'arrive',
+                tripId: trip.id,
+                bookingId: b.id,
+              })
+            }
+          />
         </View>
       )}
 
@@ -127,7 +164,17 @@ function StopCard({
       {step === 'on_board' && b.dropoff && (
         <View className="flex-row gap-2">
           <Button label="Navigate" tone="ghost" onPress={() => navigate(b.dropoff!)} />
-          <Button label={busy ? 'Sending…' : 'Dropped off'} disabled={busy} onPress={() => run(`${name} dropped off. Collect ${peso(b.fare)}.`, `${name} dropped off. Collect ${peso(b.fare)}. No connection: saved on this phone.`, { kind: 'dropoff', tripId: trip.id, bookingId: b.id })} />
+          <Button
+            label={busy ? 'Sending…' : 'Dropped off'}
+            disabled={busy}
+            onPress={() =>
+              run(`${name} dropped off. Collect ${peso(b.fare)}.`, `${name} dropped off. Collect ${peso(b.fare)}. No connection: saved on this phone.`, {
+                kind: 'dropoff',
+                tripId: trip.id,
+                bookingId: b.id,
+              })
+            }
+          />
         </View>
       )}
     </View>

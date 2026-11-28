@@ -7,6 +7,8 @@ import {
   newIdempotencyKey,
   passengerApi,
   type PaymentMethod,
+  type PlaceLabel,
+  placesApi,
   type PaymentUpgradeRequired,
   PrimaryButton,
 } from '@itrike/shared';
@@ -14,7 +16,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { isAxiosError } from 'axios';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 
 import { Tier2KycPromptModal } from '../../components/Tier2KycPromptModal';
 
@@ -65,12 +68,110 @@ function Breakdown({ quote }: { quote: FareQuote }) {
  * the baggage declaration and payment method, and books. A ride that needs Tier 2 or
  * pre-payment opens the upgrade prompt instead of failing.
  */
-export function FareEstimateSheet({ fix, dropoff, dropoffName, onCancel }: { fix: DeviceFix; dropoff: LatLng; dropoffName: string | null; onCancel: () => void }) {
+/**
+ * "Save place" under the drop-off, as in Grab: Home and Work in one tap (they replace the
+ * old one), or any other place with a name.
+ */
+function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName: string | null }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState(suggestedName ?? '');
+  const save = useMutation({
+    mutationFn: (label: PlaceLabel) =>
+      placesApi.save({
+        label,
+        name: label === 'HOME' ? 'Home' : label === 'WORK' ? 'Work' : name.trim(),
+        latitude: dropoff.latitude,
+        longitude: dropoff.longitude,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['places'] }),
+  });
+
+  if (save.isSuccess) {
+    return (
+      <View className="flex-row items-center gap-1.5">
+        <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+        <Text className="font-jakarta-semibold text-[13px] text-slate-600">Saved as {save.data.name}</Text>
+      </View>
+    );
+  }
+  if (!open) {
+    return (
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" hitSlop={8} className="flex-row items-center gap-1.5 self-start">
+        <Ionicons name="bookmark-outline" size={15} color="#B45309" />
+        <Text className="font-jakarta-semibold text-[13px] text-amber-700">Save place</Text>
+      </Pressable>
+    );
+  }
+
+  const chip = (label: string, icon: keyof typeof Ionicons.glyphMap, onPress: () => void, on = false) => (
+    <Pressable
+      key={label}
+      onPress={onPress}
+      disabled={save.isPending}
+      accessibilityRole="button"
+      className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-brand-amber bg-amber-50' : 'border-slate-200 bg-white'}`}
+    >
+      <Ionicons name={icon} size={14} color="#0F1E36" />
+      <Text className="font-jakarta-semibold text-[13px] text-brand-navy">{label}</Text>
+    </Pressable>
+  );
+
+  return (
+    <View className="gap-2">
+      <View className="flex-row flex-wrap gap-2">
+        {chip('Home', 'home-outline', () => save.mutate('HOME'))}
+        {chip('Work', 'briefcase-outline', () => save.mutate('WORK'))}
+        {chip('Other', 'bookmark-outline', () => setNaming(true), naming)}
+      </View>
+      {naming && (
+        <View className="flex-row items-center gap-2">
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Name this place, e.g. Lola's house"
+            placeholderTextColor="#94A3B8"
+            maxLength={80}
+            accessibilityLabel="Place name"
+            className="h-11 flex-1 rounded-xl bg-slate-100 px-3 font-jakarta-medium text-[15px] text-brand-navy"
+          />
+          <Pressable
+            onPress={() => save.mutate('OTHER')}
+            disabled={name.trim() === '' || save.isPending}
+            accessibilityRole="button"
+            className={`h-11 items-center justify-center rounded-xl px-4 ${name.trim() === '' ? 'bg-slate-100' : 'bg-brand-navy'}`}
+          >
+            <Text className={`font-jakarta-bold text-[14px] ${name.trim() === '' ? 'text-slate-400' : 'text-white'}`}>Save</Text>
+          </Pressable>
+        </View>
+      )}
+      {save.error && <Text className="font-jakarta text-[13px] text-brand-crimson">{authErrorMessage(save.error)}</Text>}
+    </View>
+  );
+}
+
+export function FareEstimateSheet({
+  fix,
+  dropoff,
+  dropoffName,
+  saved = false,
+  onCancel,
+}: {
+  fix: DeviceFix;
+  dropoff: LatLng;
+  dropoffName: string | null;
+  /** True when the drop-off came from a saved place, so there is nothing to save. */
+  saved?: boolean;
+  onCancel: () => void;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [service, setService] = useState<Service>('IRIDE');
   const [payment, setPayment] = useState<PaymentMethod>('CASH');
   const [baggage, setBaggage] = useState(false);
+  // A landmark for the driver, as in JoyRide's notes: "blue gate beside the sari-sari store".
+  const [note, setNote] = useState('');
   const [upgrade, setUpgrade] = useState<Pick<PaymentUpgradeRequired, 'triggers' | 'options'> | null>(null);
 
   // The fix changes every few meters; rounding it (about 11 m) keeps the estimate's query key
@@ -107,6 +208,7 @@ export function FareEstimateSheet({ fix, dropoff, dropoffName, onCancel }: { fix
         trip_type: option!.trip_type,
         payment_method: payment,
         has_baggage: baggage,
+        pickup_note: note.trim() || undefined,
         dropoff_address: dropoffName ?? undefined,
       };
       const signature = JSON.stringify(body);
@@ -133,10 +235,17 @@ export function FareEstimateSheet({ fix, dropoff, dropoffName, onCancel }: { fix
     book.mutate();
   };
 
-  const bookError = book.error && !(isAxiosError(book.error) && (book.error.response?.data as { reason?: string })?.reason === 'PAYMENT_UPGRADE_REQUIRED') ? authErrorMessage(book.error) : null;
+  const bookError =
+    book.error && !(isAxiosError(book.error) && (book.error.response?.data as { reason?: string })?.reason === 'PAYMENT_UPGRADE_REQUIRED')
+      ? authErrorMessage(book.error)
+      : null;
 
   return (
-    <ScrollView className="max-h-[70%] rounded-t-3xl border border-slate-200 bg-white" contentContainerClassName="gap-4 p-4 pb-6" keyboardShouldPersistTaps="handled">
+    <ScrollView
+      className="max-h-[70%] rounded-t-3xl border border-slate-200 bg-white"
+      contentContainerClassName="gap-4 p-4 pb-6"
+      keyboardShouldPersistTaps="handled"
+    >
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1">
           <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">Drop-off</Text>
@@ -147,6 +256,11 @@ export function FareEstimateSheet({ fix, dropoff, dropoffName, onCancel }: { fix
             <Text className="text-sm text-slate-500">
               {km(estimate.data.distance_meters)} straight line · {estimate.data.toda.name}
             </Text>
+          )}
+          {!saved && (
+            <View className="mt-2">
+              <SavePlace dropoff={dropoff} suggestedName={dropoffName} />
+            </View>
           )}
         </View>
         <Pressable onPress={onCancel} accessibilityRole="button" hitSlop={8}>
@@ -201,9 +315,31 @@ export function FareEstimateSheet({ fix, dropoff, dropoffName, onCancel }: { fix
           <View className="flex-row items-center gap-3">
             <View className="flex-1">
               <Text className="text-sm font-medium text-brand-navy">I have bags that need space</Text>
-              <Text className="text-xs text-slate-500">{service === 'WERIDE' ? 'On a shared ride, big bags may take a seat.' : 'Your driver sees this before accepting.'}</Text>
+              <Text className="text-xs text-slate-500">
+                {service === 'WERIDE' ? 'On a shared ride, big bags may take a seat.' : 'Your driver sees this before accepting.'}
+              </Text>
             </View>
-            <Switch value={baggage} onValueChange={setBaggage} accessibilityLabel="I have bags that need space" trackColor={{ true: '#F59E0B', false: '#CBD5E1' }} />
+            <Switch
+              value={baggage}
+              onValueChange={setBaggage}
+              accessibilityLabel="I have bags that need space"
+              trackColor={{ true: '#F59E0B', false: '#CBD5E1' }}
+            />
+          </View>
+
+          <View className="gap-1.5">
+            <Text className="text-sm font-medium text-brand-navy">Note for your driver (optional)</Text>
+            <TextInput
+              value={note}
+              onChangeText={setNote}
+              placeholder="Landmark, gate colour, where you're waiting"
+              placeholderTextColor="#94A3B8"
+              maxLength={200}
+              multiline
+              accessibilityLabel="Note for your driver"
+              className="min-h-12 rounded-xl bg-slate-100 px-3 py-3 font-jakarta-medium text-[15px] text-brand-navy"
+            />
+            <Text className="text-xs text-slate-500">Your driver sees this with your pickup.</Text>
           </View>
 
           <View className="gap-2">

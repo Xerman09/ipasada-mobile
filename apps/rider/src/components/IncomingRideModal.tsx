@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { authErrorMessage, driverApi, ErrorBox, type QueueStatus, type RideOffer, useAuthStore, useChannel } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -107,18 +108,36 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                 <Text className="text-base text-slate-300">{ride}</Text>
               </View>
 
-              <View accessible accessibilityRole="progressbar" accessibilityLabel={expired ? 'Offer expired' : `${seconds} seconds left to answer`} className="gap-1">
+              <View
+                accessible
+                accessibilityRole="progressbar"
+                accessibilityLabel={expired ? 'Offer expired' : `${seconds} seconds left to answer`}
+                className="gap-1"
+              >
                 <View className="h-3 overflow-hidden rounded-full bg-white/10">
-                  <View className={`h-full rounded-full ${seconds <= 5 ? 'bg-brand-crimson' : 'bg-brand-amber'}`} style={{ width: `${Math.round(progress * 100)}%` }} />
+                  <View
+                    className={`h-full rounded-full ${seconds <= 5 ? 'bg-brand-crimson' : 'bg-brand-amber'}`}
+                    style={{ width: `${Math.round(progress * 100)}%` }}
+                  />
                 </View>
-                <Text className={`text-right text-sm font-semibold ${seconds <= 5 ? 'text-red-300' : 'text-slate-300'}`}>{expired ? 'Time is up' : `${seconds}s to answer`}</Text>
+                <Text className={`text-right text-sm font-semibold ${seconds <= 5 ? 'text-red-300' : 'text-slate-300'}`}>
+                  {expired ? 'Time is up' : `${seconds}s to answer`}
+                </Text>
               </View>
 
               <View className="gap-3 rounded-2xl border border-white/10 bg-brand-slate p-4">
                 <View className="gap-0.5">
                   <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Pickup</Text>
                   <Text className="text-base font-medium text-white">{offer.pickup.address ?? 'Pinned location near your terminal'}</Text>
-                  {offer.pickup_distance_meters !== null && <Text className="text-sm text-brand-amber">{km(offer.pickup_distance_meters)} from your terminal</Text>}
+                  {offer.pickup_distance_meters !== null && (
+                    <Text className="text-sm text-brand-amber">{km(offer.pickup_distance_meters)} from your terminal</Text>
+                  )}
+                  {offer.pickup_note && (
+                    <View className="mt-1.5 flex-row gap-2 rounded-xl bg-white/10 px-3 py-2">
+                      <Ionicons name="chatbox-ellipses-outline" size={16} color="#F59E0B" />
+                      <Text className="flex-1 text-sm text-white">“{offer.pickup_note}”</Text>
+                    </View>
+                  )}
                 </View>
                 <View className="gap-0.5">
                   <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Drop-off</Text>
@@ -136,7 +155,11 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
 
               <View className="mt-auto gap-3">
                 {expired ? (
-                  <Pressable onPress={() => finish('The ride went to the next driver. You moved to the back of the queue.')} accessibilityRole="button" className="items-center rounded-2xl bg-white/10 py-4">
+                  <Pressable
+                    onPress={() => finish('The ride went to the next driver. You moved to the back of the queue.')}
+                    accessibilityRole="button"
+                    className="items-center rounded-2xl bg-white/10 py-4"
+                  >
                     <Text className="text-base font-semibold text-white">Close</Text>
                   </Pressable>
                 ) : (
@@ -150,7 +173,12 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                     >
                       <Text className="text-xl font-bold text-white">{accept.isPending ? 'Accepting…' : 'Accept'}</Text>
                     </Pressable>
-                    <Pressable onPress={() => decline.mutate()} disabled={busy} accessibilityRole="button" className="items-center rounded-2xl border border-white/20 py-4 active:opacity-80">
+                    <Pressable
+                      onPress={() => decline.mutate()}
+                      disabled={busy}
+                      accessibilityRole="button"
+                      className="items-center rounded-2xl border border-white/20 py-4 active:opacity-80"
+                    >
                       <Text className="text-base font-semibold text-slate-200">{decline.isPending ? 'Declining…' : 'Decline'}</Text>
                     </Pressable>
                     <Text className="text-center text-xs text-slate-400">Declining or not answering moves you to the back of the queue.</Text>

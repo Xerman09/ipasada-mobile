@@ -137,6 +137,8 @@ export interface RideOffer {
   dropoff: Place;
   fare: number;
   has_baggage: boolean;
+  /** The passenger's landmark or instruction for the pickup, if any. */
+  pickup_note: string | null;
   pickup_distance_meters: number | null;
   ride_distance_meters: number;
   expires_in: number;
@@ -146,7 +148,7 @@ export interface RideOffer {
 export interface AcceptedRide {
   message: string;
   trip: { id: string; status: string; trip_type: TripType };
-  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean };
+  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean; pickup_note: string | null };
 }
 
 export interface Wallet {
@@ -163,6 +165,7 @@ export interface DriverTripBooking {
   trip_type: TripType;
   fare: number;
   has_baggage: boolean;
+  pickup_note: string | null;
   passenger: { name: string };
   pickup: Place | null;
   dropoff: Place | null;
@@ -319,6 +322,8 @@ export interface BookingRequest extends BookerFix {
   dropoff_address?: string;
   payment_method: PaymentMethod;
   has_baggage?: boolean;
+  /** A landmark or instruction for the driver, up to 200 characters. */
+  pickup_note?: string;
 }
 
 export interface UpgradeOption {
@@ -374,6 +379,7 @@ export interface PassengerBooking {
   trip_type: TripType;
   trip_id: string | null;
   has_baggage: boolean;
+  pickup_note: string | null;
   boarding_pin: string;
   share_token: string;
   calculated_fare: number;
@@ -454,7 +460,7 @@ export function qrHashFrom(text: string): string | null {
 }
 
 export const passengerApi = {
-  fareEstimate: (body: Omit<BookingRequest, 'trip_type' | 'payment_method' | 'has_baggage'> & { payment_method?: PaymentMethod }) =>
+  fareEstimate: (body: Omit<BookingRequest, 'trip_type' | 'payment_method' | 'has_baggage' | 'pickup_note'> & { payment_method?: PaymentMethod }) =>
     apiClient.post<FareEstimate>('/passenger/fare-estimate', body).then((r) => r.data),
   /**
    * Pass the same idempotencyKey when retrying the same booking (for example after a
@@ -471,6 +477,24 @@ export const passengerApi = {
   rate: (id: string, rating: number, feedback?: string) =>
     apiClient.post<{ message: string; rating: number }>(`/passenger/bookings/${id}/rating`, { rating, feedback: feedback || undefined }).then((r) => r.data),
   resolveQr: (hash: string, from?: LatLng) => apiClient.get<QrResolution>(`/qr/${hash}`, { params: from }).then((r) => r.data),
+};
+
+export type PlaceLabel = 'HOME' | 'WORK' | 'OTHER';
+export interface SavedPlace extends LatLng {
+  id: string;
+  label: PlaceLabel;
+  name: string;
+}
+export interface RecentPlace extends LatLng {
+  name: string | null;
+  used_at: string;
+}
+
+/** "Where to?" shortcuts: saved places (one Home, one Work, up to 8 others) and recent drop-offs. */
+export const placesApi = {
+  list: () => apiClient.get<{ saved: SavedPlace[]; recent: RecentPlace[] }>('/passenger/places').then((r) => r.data),
+  save: (body: { label: PlaceLabel; name: string } & LatLng) => apiClient.post<SavedPlace>('/passenger/places', body).then((r) => r.data),
+  remove: (id: string) => apiClient.delete(`/passenger/places/${id}`).then((r) => r.data),
 };
 
 // --- Safety ---------------------------------------------------------------------------
