@@ -40,13 +40,13 @@ export function ConsentScreen() {
     'Your name and mobile number, to create and secure your account.',
     'Your location during trips, so your ride can be matched, tracked and kept safe. Detailed GPS tracks are deleted after 90 days unless an SOS was raised.',
     driver
-      ? 'Your selfie, driver’s license and tricycle papers, so your TODA and iTrike can verify you. They are stored encrypted and only reviewers can open them.'
+      ? 'Your selfie, driver’s license and tricycle papers, so your TODA and iPasada can verify you. They are stored encrypted and only reviewers can open them.'
       : 'A selfie and ID only if you choose to verify your identity for some rides.',
-    'You can ask to see, correct or delete your data at any time. Contact iTrike support.',
+    'You can ask to see, correct or delete your data at any time. Contact iPasada support.',
   ];
 
   return (
-    <AuthScaffold title="Your privacy" subtitle="Please read how iTrike uses your data (RA 10173, Data Privacy Act of 2012).">
+    <AuthScaffold title="Your privacy" subtitle="Please read how iPasada uses your data (RA 10173, Data Privacy Act of 2012).">
       <View className={`gap-2 rounded-2xl border p-4 ${t.dark ? 'border-white/10 bg-brand-slate' : 'border-slate-200 bg-white'}`}>
         {points.map((p) => (
           <View key={p} className="flex-row gap-2">
@@ -58,10 +58,10 @@ export function ConsentScreen() {
 
       <View className="gap-3">
         <Checkbox checked={privacyAccepted} onToggle={() => set({ privacyAccepted: !privacyAccepted })}>
-          I have read the privacy notice and agree to iTrike processing my personal data as described (RA 10173).
+          I have read the privacy notice and agree to iPasada processing my personal data as described (RA 10173).
         </Checkbox>
         <Checkbox checked={termsAccepted} onToggle={() => set({ termsAccepted: !termsAccepted })}>
-          I agree to the iTrike Terms of Service.
+          I agree to the iPasada Terms of Service.
         </Checkbox>
       </View>
 

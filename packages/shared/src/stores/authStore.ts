@@ -13,10 +13,10 @@ export class WrongAppError extends Error {
   constructor(public readonly role: AuthUser['role']) {
     super(
       role === 'DRIVER'
-        ? 'This is a driver account. Sign in with the iTrike Rider app.'
+        ? 'This is a driver account. Sign in with the iPasada Rider app.'
         : role === 'PASSENGER'
-          ? 'This is a passenger account. Sign in with the iTrike app.'
-          : 'Admin and TODA accounts sign in on the iTrike web portal.',
+          ? 'This is a passenger account. Sign in with the iPasada app.'
+          : 'Admin and TODA accounts sign in on the iPasada web portal.',
     );
   }
 }
@@ -27,10 +27,10 @@ export function authErrorMessage(error: unknown): string {
   if (isAxiosError(error)) {
     // The request may still have gone through; the next attempt then says so (e.g. "already has an account").
     if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-      return 'The iTrike server took too long to answer. Check your connection, then try again.';
+      return 'The iPasada server took too long to answer. Check your connection, then try again.';
     }
     if (!error.response) {
-      return `Cannot reach the iTrike server at ${getConfig().apiUrl}. Check that your phone and PC are on the same Wi-Fi.`;
+      return `Cannot reach the iPasada server at ${getConfig().apiUrl}. Check that your phone and PC are on the same Wi-Fi.`;
     }
     const errors = (error.response.data as { errors?: Record<string, string[]> })?.errors;
     const first = errors && Object.values(errors)[0]?.[0];

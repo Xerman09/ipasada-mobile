@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "iTrike",
+    "name": "iPasada",
     "slug": "itrike-customer",
     "scheme": "itrike",
     "version": "1.0.0",
@@ -35,24 +35,25 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "iTrike uses your location to set your pickup point and show nearby tricycles."
+          "locationWhenInUsePermission": "iPasada uses your location to set your pickup point and show nearby tricycles."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "iTrike uses the camera to scan destination QR posters and for identity verification.",
+          "cameraPermission": "iPasada uses the camera to scan destination QR posters and for identity verification.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "iTrike lets you choose a photo of your ID to verify your identity.",
-          "cameraPermission": "iTrike uses the camera to photograph your ID."
+          "photosPermission": "iPasada lets you choose a photo of your ID to verify your identity.",
+          "cameraPermission": "iPasada uses the camera to photograph your ID."
         }
       ],
-      "expo-router"
+      "expo-router",
+      "expo-font"
     ]
   }
 }

@@ -22,7 +22,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: '#94A3B8',
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'iTrike Rider', tabBarLabel: 'Dashboard', tabBarIcon: icon('speedometer-outline') }} />
+      <Tabs.Screen name="index" options={{ title: 'iPasada Rider', tabBarLabel: 'Dashboard', tabBarIcon: icon('speedometer-outline') }} />
       <Tabs.Screen name="trips" options={{ title: 'My trips', tabBarIcon: icon('time-outline') }} />
       <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>

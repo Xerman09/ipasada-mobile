@@ -15,7 +15,7 @@ export function ShareTripButton({ url, driverName, plate }: { url: string; drive
     return () => clearTimeout(t);
   }, [copied]);
 
-  const message = `I'm on an iTrike ride${driverName ? ` with ${driverName}` : ''}${plate ? ` (plate ${plate})` : ''}. Follow it live: ${url}`;
+  const message = `I'm on an iPasada ride${driverName ? ` with ${driverName}` : ''}${plate ? ` (plate ${plate})` : ''}. Follow it live: ${url}`;
 
   return (
     <View className="flex-row gap-2">

@@ -159,7 +159,7 @@ export function ActiveTripScreen({ booking, trip }: { booking: PassengerBooking;
           ) : (
             <>
               <SosSlider onTrigger={() => sos.mutate()} busy={sos.isPending} />
-              <Text className="text-center text-xs text-slate-500">Alerts the iTrike command center with your location and texts your emergency contacts.</Text>
+              <Text className="text-center text-xs text-slate-500">Alerts the iPasada command center with your location and texts your emergency contacts.</Text>
             </>
           )}
           <ErrorBox message={sos.error ? authErrorMessage(sos.error) : null} />

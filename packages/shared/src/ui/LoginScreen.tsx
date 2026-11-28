@@ -63,15 +63,17 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
         <ScrollView contentContainerClassName="grow px-6 pb-6 pt-10" keyboardShouldPersistTaps="handled">
           <View className="w-full max-w-[420px] flex-1 self-center">
             <View className="flex-row items-center gap-2">
-              <View className="size-9 items-center justify-center rounded-xl bg-brand-amber">
-                <Text className="text-base font-extrabold text-brand-navy">iT</Text>
+              <View className="size-9 items-center justify-center rounded-[11px] bg-brand-amber">
+                <Text className="font-jakarta-extrabold text-[17px] tracking-[-0.5px] text-brand-navy">iP</Text>
               </View>
-              <Text className={`text-lg font-bold ${dark ? 'text-white' : 'text-brand-navy'}`}>iTrike</Text>
-              {badge && <Text className="text-lg font-medium text-brand-amber">{badge}</Text>}
+              <Text className={`font-jakarta-extrabold text-[19px] tracking-[-0.4px] ${dark ? 'text-white' : 'text-brand-navy'}`}>iPasada</Text>
+              {badge && <Text className="font-jakarta-semibold text-[19px] tracking-[-0.2px] text-brand-amber">{badge}</Text>}
             </View>
 
-            <Text className={`mt-12 text-[28px] font-bold leading-9 ${dark ? 'text-white' : 'text-brand-navy'}`}>{title}</Text>
-            <Text className="mt-2 text-base leading-6" style={{ color: muted }}>
+            <Text className={`mt-14 font-jakarta-extrabold text-[34px] leading-[40px] tracking-[-1px] ${dark ? 'text-white' : 'text-brand-navy'}`}>
+              {title}
+            </Text>
+            <Text className="mt-2.5 font-jakarta text-[16px] leading-[24px]" style={{ color: muted }}>
               {subtitle}
             </Text>
 
@@ -120,7 +122,7 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
               />
 
               {error && (
-                <Text accessibilityRole="alert" className={`text-sm leading-5 ${dark ? 'text-red-300' : 'text-brand-crimson'}`}>
+                <Text accessibilityRole="alert" className={`font-jakarta-medium text-[14px] leading-5 ${dark ? 'text-red-300' : 'text-brand-crimson'}`}>
                   {error}
                 </Text>
               )}
@@ -139,7 +141,9 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
               }`}
             >
               {busy && <ActivityIndicator color={NAVY} />}
-              <Text className={`text-base font-semibold ${canSubmit || busy ? 'text-brand-navy' : dark ? 'text-slate-500' : 'text-slate-400'}`}>
+              <Text
+                className={`font-jakarta-bold text-[16px] tracking-[0.1px] ${canSubmit || busy ? 'text-brand-navy' : dark ? 'text-slate-500' : 'text-slate-400'}`}
+              >
                 {busy ? 'Signing in' : 'Sign in'}
               </Text>
             </Pressable>
@@ -171,7 +175,7 @@ function Field({ dark, id, label, prefix, trailing, ref, onFocus, onBlur, ...inp
         focused ? 'border-brand-amber' : 'border-transparent'
       }`}
     >
-      {prefix && <Text className={`mr-3 text-base font-semibold ${dark ? 'text-white' : 'text-brand-navy'}`}>{prefix}</Text>}
+      {prefix && <Text className={`mr-3 font-jakarta-semibold text-[17px] ${dark ? 'text-white' : 'text-brand-navy'}`}>{prefix}</Text>}
       <TextInput
         ref={ref}
         nativeID={id}
@@ -186,7 +190,7 @@ function Field({ dark, id, label, prefix, trailing, ref, onFocus, onBlur, ...inp
           setFocused(false);
           onBlur?.(e);
         }}
-        className={`h-full flex-1 text-base ${dark ? 'text-white' : 'text-brand-navy'}`}
+        className={`h-full flex-1 font-jakarta-medium text-[17px] ${dark ? 'text-white' : 'text-brand-navy'}`}
         style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
         {...input}
       />

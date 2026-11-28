@@ -16,6 +16,7 @@ export * from './auth';
 export { ID_TYPE_LABELS, IdentityCheckScreen } from './kyc/IdentityCheckScreen';
 export { type DeviceFix, type LocationState, useDeviceLocation } from './location/useDeviceLocation';
 export { LiveBadge } from './ui/LiveBadge';
+export { useBrandFonts } from './ui/fonts';
 export { LoginScreen, normalizePhone } from './ui/LoginScreen';
 
 export { AppUpdateModal } from './components/AppUpdateModal';

@@ -54,7 +54,7 @@ export function HomeMapScreen() {
       <View className="flex-1 bg-brand-canvas">
         {greeting}
         <Notice
-          title="iTrike needs your location"
+          title="iPasada needs your location"
           body={
             Platform.OS === 'web'
               ? 'Your pickup is where you are. Allow location for this site in your browser settings, then try again.'
@@ -77,7 +77,7 @@ export function HomeMapScreen() {
 
   const { fix } = state;
   const blocked = fix.mocked
-    ? { title: 'Mock location detected', body: 'Turn off any mock or fake location app, then come back. iTrike only books rides from your real location.' }
+    ? { title: 'Mock location detected', body: 'Turn off any mock or fake location app, then come back. iPasada only books rides from your real location.' }
     : fix.accuracy > MAX_ACCURACY_METERS
       ? {
           title: 'Waiting for a precise location',

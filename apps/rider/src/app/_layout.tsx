@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { accountApi, AppUpdateModal, driverApi, queryClient, useAuthStore } from '@itrike/shared';
+import { accountApi, AppUpdateModal, driverApi, queryClient, useAuthStore, useBrandFonts } from '@itrike/shared';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -88,9 +88,9 @@ function RootNavigator() {
             }}
           />
         </Stack.Protected>
-      <Stack.Protected guard={!!user && !working} redirectTo={home}>
-        <Stack.Screen name="(onboarding)" />
-      </Stack.Protected>
+        <Stack.Protected guard={!!user && !working} redirectTo={home}>
+          <Stack.Screen name="(onboarding)" />
+        </Stack.Protected>
         <Stack.Protected guard={!user} redirectTo={home}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
@@ -106,6 +106,7 @@ function RootNavigator() {
 export default function RootLayout() {
   const hydrate = useAuthStore((s) => s.hydrate);
   const isHydrated = useAuthStore((s) => s.isHydrated);
+  const fontsReady = useBrandFonts();
 
   useEffect(() => {
     hydrate();
@@ -114,7 +115,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
-        {isHydrated ? <RootNavigator /> : <Spinner />}
+        {isHydrated && fontsReady ? <RootNavigator /> : <Spinner />}
         <StatusBar style="light" />
         {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
         <AppUpdateModal app="rider" />

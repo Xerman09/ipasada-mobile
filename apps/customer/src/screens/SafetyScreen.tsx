@@ -36,7 +36,7 @@ export function SafetyScreen() {
       <View className="rounded-2xl border border-slate-200 bg-white p-4">
         <Text className="text-base font-semibold text-brand-navy">Emergency contacts</Text>
         <Text className="mt-1 text-sm text-slate-600">
-          If you press SOS during a ride, iTrike texts these people a live link to your trip. Add up to {MAX_CONTACTS}.
+          If you press SOS during a ride, iPasada texts these people a live link to your trip. Add up to {MAX_CONTACTS}.
         </Text>
 
         {contacts.isLoading ? (

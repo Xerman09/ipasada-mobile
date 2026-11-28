@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "iTrike Rider",
+    "name": "iPasada Rider",
     "slug": "itrike-rider",
     "scheme": "itrike-rider",
     "version": "1.0.0",
@@ -43,7 +43,7 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "iTrike Rider shares your location during shifts so passengers can track their trip and the terminal queue stays accurate.",
+          "locationAlwaysAndWhenInUsePermission": "iPasada Rider shares your location during shifts so passengers can track their trip and the terminal queue stays accurate.",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
         }
@@ -51,7 +51,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "iTrike Rider uses the camera for pre-shift selfies and terminal QR check-in.",
+          "cameraPermission": "iPasada Rider uses the camera for pre-shift selfies and terminal QR check-in.",
           "recordAudioAndroid": false
         }
       ],
@@ -59,10 +59,11 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "iTrike Rider lets you choose photos of your license, clearances and tricycle papers for your driver application.",
-          "cameraPermission": "iTrike Rider uses the camera to photograph your license and tricycle papers."
+          "photosPermission": "iPasada Rider lets you choose photos of your license, clearances and tricycle papers for your driver application.",
+          "cameraPermission": "iPasada Rider uses the camera to photograph your license and tricycle papers."
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

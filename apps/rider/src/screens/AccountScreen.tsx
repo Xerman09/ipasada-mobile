@@ -14,7 +14,7 @@ function Row({ label, value }: { label: string; value?: string | null }) {
 const STATUS_LABEL: Record<string, string> = {
   DRAFT: 'Application not sent',
   SUBMITTED: 'Waiting for your TODA',
-  ENDORSED_BY_TODA: 'Waiting for iTrike approval',
+  ENDORSED_BY_TODA: 'Waiting for iPasada approval',
   APPROVED: 'Approved',
   REJECTED: 'Sent back for changes',
   SUSPENDED: 'Suspended',

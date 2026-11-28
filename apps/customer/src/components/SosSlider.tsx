@@ -53,7 +53,7 @@ export function SosSlider({ onTrigger, busy }: { onTrigger: () => void; busy: bo
       accessible
       accessibilityRole="button"
       accessibilityLabel="Emergency SOS"
-      accessibilityHint="Sends your location to the iTrike command center and texts your emergency contacts."
+      accessibilityHint="Sends your location to the iPasada command center and texts your emergency contacts."
       accessibilityActions={[{ name: 'activate', label: 'Send SOS' }]}
       onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && send()}
     >

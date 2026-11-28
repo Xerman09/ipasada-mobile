@@ -67,7 +67,7 @@ export function BookingScreen() {
     body = 'Enjoy the ride. The live trip view is coming next.';
   } else if (booking.status === 'COMPLETED') {
     title = 'Trip completed';
-    body = 'Thanks for riding with iTrike.';
+    body = 'Thanks for riding with iPasada.';
   } else if (driver) {
     title = `${driver.full_name?.split(' ')[0] ?? 'Your driver'} is coming`;
     body = `Tricycle ${driver.plate_number ?? ''}${dispatch.passengers_on_trip && dispatch.passengers_on_trip > 1 ? ` · ${dispatch.passengers_on_trip} passengers on this ride` : ''}`.trim();

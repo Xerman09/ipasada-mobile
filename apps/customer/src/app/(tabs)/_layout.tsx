@@ -21,7 +21,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: '#94A3B8',
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'iTrike', tabBarLabel: 'Ride', tabBarIcon: icon('navigate-outline') }} />
+      <Tabs.Screen name="index" options={{ title: 'iPasada', tabBarLabel: 'Ride', tabBarIcon: icon('navigate-outline') }} />
       <Tabs.Screen name="safety" options={{ title: 'Safety', tabBarIcon: icon('shield-checkmark-outline') }} />
       <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>

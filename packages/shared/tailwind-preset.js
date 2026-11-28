@@ -5,6 +5,14 @@
 module.exports = {
   theme: {
     extend: {
+      // iPasada typeface (loaded by useBrandFonts). One family per weight.
+      fontFamily: {
+        jakarta: ['PlusJakartaSans_400Regular'],
+        'jakarta-medium': ['PlusJakartaSans_500Medium'],
+        'jakarta-semibold': ['PlusJakartaSans_600SemiBold'],
+        'jakarta-bold': ['PlusJakartaSans_700Bold'],
+        'jakarta-extrabold': ['PlusJakartaSans_800ExtraBold'],
+      },
       colors: {
         brand: {
           navy: '#0F1E36',

@@ -9,7 +9,7 @@ const STAGES: Record<string, { stage: string; title: string; body: string; tone:
   DRAFT: { stage: 'DRAFT', title: 'Finish your application', body: 'Complete the 4 steps below, then send your application to your TODA.', tone: 'bg-slate-500' },
   REJECTED: { stage: 'NEEDS_CHANGES', title: 'Your application needs changes', body: 'Fix what was asked below, then send it again.', tone: 'bg-brand-crimson' },
   SUBMITTED: { stage: 'PENDING_VETTING', title: 'Waiting for your TODA president', body: 'Your TODA president is reviewing your application. This page updates on its own.', tone: 'bg-brand-amber' },
-  ENDORSED_BY_TODA: { stage: 'TODA_ENDORSED', title: 'Endorsed by your TODA', body: 'An iTrike administrator gives the final approval. You can drive once approved.', tone: 'bg-brand-sky' },
+  ENDORSED_BY_TODA: { stage: 'TODA_ENDORSED', title: 'Endorsed by your TODA', body: 'An iPasada administrator gives the final approval. You can drive once approved.', tone: 'bg-brand-sky' },
   APPROVED: { stage: 'APPROVED_ACTIVE', title: 'You are approved', body: 'Opening your driver dashboard…', tone: 'bg-brand-emerald' },
 };
 

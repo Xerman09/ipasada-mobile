@@ -102,7 +102,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                       {cameraBlocked
                         ? Platform.OS === 'web'
                           ? 'Camera access is blocked. Allow it for this site in your browser settings, or paste the poster link below.'
-                          : 'Camera access is turned off for iTrike. Turn it on in settings, or paste the poster link below.'
+                          : 'Camera access is turned off for iPasada. Turn it on in settings, or paste the poster link below.'
                         : 'Point your camera at the QR code on a TODA destination poster.'}
                     </Text>
                     {!cameraBlocked ? (
@@ -119,7 +119,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                 )}
               </View>
 
-              <ErrorBox message={notOurs ? 'That is not an iTrike poster code.' : resolve.error ? authErrorMessage(resolve.error) : null} />
+              <ErrorBox message={notOurs ? 'That is not an iPasada poster code.' : resolve.error ? authErrorMessage(resolve.error) : null} />
 
               <View className="gap-2">
                 <Text className="text-sm font-medium text-brand-navy">No camera? Paste the poster link</Text>

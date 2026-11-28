@@ -94,7 +94,7 @@ export async function startTripTracking(): Promise<TrackingMode> {
             pausesUpdatesAutomatically: false,
             showsBackgroundLocationIndicator: true,
             foregroundService: {
-              notificationTitle: 'iTrike Rider: trip in progress',
+              notificationTitle: 'iPasada Rider: trip in progress',
               notificationBody: 'Sharing your location with your passenger until the trip ends.',
               notificationColor: '#F59E0B',
               killServiceOnDestroy: false,

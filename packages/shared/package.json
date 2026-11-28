@@ -27,6 +27,8 @@
     "react": "*",
     "react-native": "*",
     "react-native-safe-area-context": "*",
-    "@expo/vector-icons": "*"
+    "@expo/vector-icons": "*",
+    "@expo-google-fonts/plus-jakarta-sans": "*",
+    "expo-font": "*"
   }
 }

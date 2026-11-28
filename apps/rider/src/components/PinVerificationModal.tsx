@@ -61,7 +61,7 @@ export function PinVerificationModal({
                 Boarding PIN
               </Text>
               <Text className="text-2xl font-semibold text-white">Ask {passengerName} for their PIN</Text>
-              <Text className="text-sm text-slate-300">It is the 4-digit code on their iTrike screen. Do not start the trip without it.</Text>
+              <Text className="text-sm text-slate-300">It is the 4-digit code on their iPasada screen. Do not start the trip without it.</Text>
             </View>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" className="rounded-xl border border-white/20 px-3 py-2">
               <Text className="text-sm font-semibold text-white">Close</Text>

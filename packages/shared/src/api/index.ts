@@ -1,5 +1,5 @@
 /**
- * Typed calls to the iTrike Laravel API (/api/v1). Screens use these instead of raw URLs,
+ * Typed calls to the iPasada Laravel API (/api/v1). Screens use these instead of raw URLs,
  * so a changed endpoint is fixed in one place. Shapes mirror the backend responses.
  */
 import { Platform } from 'react-native';

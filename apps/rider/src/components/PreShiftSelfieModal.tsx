@@ -70,10 +70,10 @@ export function PreShiftSelfieModal({
               <View className="items-center gap-3 p-6">
                 <Text className="text-center text-sm text-slate-200">
                   {!blocked
-                    ? 'iTrike Rider needs the camera for your pre-shift selfie.'
+                    ? 'iPasada Rider needs the camera for your pre-shift selfie.'
                     : Platform.OS === 'web'
                       ? 'Camera access is blocked. Allow the camera for this site in your browser settings, then reload the page.'
-                      : 'Camera access is turned off for iTrike Rider. Turn it on in settings, then come back.'}
+                      : 'Camera access is turned off for iPasada Rider. Turn it on in settings, then come back.'}
                 </Text>
                 {!blocked ? (
                   <PrimaryButton label="Allow camera" onPress={requestPermission} />

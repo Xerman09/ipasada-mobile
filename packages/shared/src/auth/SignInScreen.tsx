@@ -25,11 +25,13 @@ export function SignInScreen() {
       footer={
         <View className="items-center gap-4">
           <Pressable onPress={() => open('signin')} accessibilityRole="button" hitSlop={8}>
-            <Text className={`text-sm font-semibold ${rider ? 'text-white' : 'text-brand-navy'}`}>Sign in with a texted code</Text>
+            <Text className={`font-jakarta-semibold text-[15px] ${rider ? 'text-white' : 'text-brand-navy'}`}>Sign in with a texted code</Text>
           </Pressable>
           <Pressable onPress={() => open('signup')} accessibilityRole="link" hitSlop={8} className="flex-row">
-            <Text className={`text-sm ${rider ? 'text-slate-400' : 'text-slate-500'}`}>{rider ? 'New driver? ' : 'New to iTrike? '}</Text>
-            <Text className="text-sm font-semibold text-brand-amber">{rider ? 'Apply to drive' : 'Create an account'}</Text>
+            <Text className={`font-jakarta text-[15px] ${rider ? 'text-slate-400' : 'text-slate-500'}`}>{rider ? 'New driver? ' : 'New to iPasada? '}</Text>
+            <Text className={`font-jakarta-bold text-[15px] ${rider ? 'text-brand-amber' : 'text-amber-700'}`}>
+              {rider ? 'Apply to drive' : 'Create an account'}
+            </Text>
           </Pressable>
         </View>
       }

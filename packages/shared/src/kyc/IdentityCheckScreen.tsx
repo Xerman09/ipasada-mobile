@@ -110,14 +110,14 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
           <ActivityIndicator color="#F59E0B" />
         ) : !permission.granted ? (
           <View className={`gap-3 rounded-2xl border p-4 ${card}`}>
-            <Text className={`text-sm ${t.body}`}>iTrike needs the camera for a live selfie. Photos from your gallery are not accepted for this step.</Text>
+            <Text className={`text-sm ${t.body}`}>iPasada needs the camera for a live selfie. Photos from your gallery are not accepted for this step.</Text>
             {!cameraBlocked ? (
               <PrimaryButton label="Allow camera" onPress={requestPermission} />
             ) : Platform.OS === 'web' ? (
               <ErrorBox message="Camera access is blocked. Allow the camera for this site in your browser settings, then reload the page." />
             ) : (
               <>
-                <ErrorBox message="Camera access is turned off for iTrike. Turn it on in your phone settings, then come back." />
+                <ErrorBox message="Camera access is turned off for iPasada. Turn it on in your phone settings, then come back." />
                 <PrimaryButton label="Open settings" onPress={() => Linking.openSettings()} />
               </>
             )}

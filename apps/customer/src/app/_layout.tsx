@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { AppUpdateModal, queryClient, useAuthStore } from '@itrike/shared';
+import { AppUpdateModal, queryClient, useAuthStore, useBrandFonts } from '@itrike/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -21,12 +21,13 @@ export default function RootLayout() {
   const hydrate = useAuthStore((s) => s.hydrate);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const user = useAuthStore((s) => s.user);
+  const fontsReady = useBrandFonts();
 
   useEffect(() => {
     hydrate();
   }, [hydrate]);
 
-  if (!isHydrated) {
+  if (!isHydrated || !fontsReady) {
     return (
       <View className="flex-1 items-center justify-center bg-brand-canvas">
         <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading" />
