@@ -26,6 +26,7 @@
     "expo-secure-store": "*",
     "react": "*",
     "react-native": "*",
-    "react-native-safe-area-context": "*"
+    "react-native-safe-area-context": "*",
+    "@expo/vector-icons": "*"
   }
 }
