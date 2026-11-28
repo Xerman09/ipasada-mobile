@@ -53,8 +53,12 @@ interface AuthState {
   /** Throws WrongAppError when the account's role does not belong in this app. */
   setSession: (token: string, user: AuthUser) => Promise<void>;
   clearSession: () => Promise<void>;
-  /** Phone + password sign-in. Throws on failure; use authErrorMessage() to show it. */
-  signIn: (phoneNumber: string, password: string) => Promise<void>;
+  /**
+   * Phone + password sign-in. On a phone the account has not used, the server texts a code
+   * first: this returns 'code-required', and the caller signs in again with deviceCode.
+   * Throws on failure; use authErrorMessage() to show it.
+   */
+  signIn: (phoneNumber: string, password: string, deviceCode?: string) => Promise<SignInResult>;
   /** Phone + one-time code sign-in (no password needed). */
   signInWithCode: (phoneNumber: string, otp: string) => Promise<void>;
   /** Creates the account for this app's role and signs in. The OTP is checked by the server. */
@@ -63,11 +67,30 @@ interface AuthState {
   hydrate: () => Promise<void>;
 }
 
+export type SignInResult = { status: 'signed-in' } | { status: 'code-required'; message: string; mockCode?: string };
+
 export interface RegistrationDetails {
   phone_number: string;
   otp: string;
-  full_name: string;
-  password?: string;
+  first_name: string;
+  middle_name?: string;
+  last_name: string;
+  password: string;
+  password_confirmation: string;
+  /** Passengers only, YYYY-MM-DD. */
+  birth_date?: string;
+  /** Passengers only. */
+  sex?: 'MALE' | 'FEMALE';
+  /** Passengers only, optional. */
+  email?: string;
+  /** Passengers only: home address (street optional). */
+  address_street?: string;
+  address_barangay?: string;
+  address_city?: string;
+  /** Passengers only: one emergency contact, +639XXXXXXXXX. */
+  emergency_contact_name?: string;
+  emergency_contact_relationship?: string;
+  emergency_contact_phone?: string;
   /** Drivers only. */
   license_number?: string;
   /** Drivers only, YYYY-MM-DD. */
@@ -96,15 +119,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     queryClient.clear(); // so the next account never sees this one's cached data
     set({ user: null });
   },
-  signIn: async (phoneNumber, password) => {
+  signIn: async (phoneNumber, password, deviceCode) => {
     const { app } = getConfig();
-    const { data } = await apiClient.post<{ token: string; user: AuthUser }>('/auth/login', {
+    const { data } = await apiClient.post<
+      { token: string; user: AuthUser; otp_required?: undefined } | { otp_required: true; message: string; mock_code?: string }
+    >('/auth/login', {
       phone_number: phoneNumber,
       password,
       app,
       device_name: `itrike-${app}`,
+      ...(deviceCode ? { device_code: deviceCode } : {}),
     });
+    if (data.otp_required) return { status: 'code-required', message: data.message, mockCode: data.mock_code };
     await get().setSession(data.token, data.user);
+    return { status: 'signed-in' };
   },
   signInWithCode: async (phoneNumber, otp) => {
     const { app } = getConfig();

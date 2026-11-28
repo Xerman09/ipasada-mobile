@@ -37,7 +37,10 @@ export function ConsentScreen() {
   const driver = getConfig().allowedRole === 'DRIVER';
 
   const points = [
-    'Your name and mobile number, to create and secure your account.',
+    driver
+      ? 'Your name and mobile number, to create and secure your account.'
+      : 'Your name, mobile number, birthday, sex and email (if you give one), to create and secure your account.',
+    ...(driver ? [] : ['Your home address and one emergency contact. If you press SOS, that contact gets a text with a live link to your ride.']),
     'Your location during trips, so your ride can be matched, tracked and kept safe. Detailed GPS tracks are deleted after 90 days unless an SOS was raised.',
     driver
       ? 'Your selfie, driver’s license and tricycle papers, so your TODA and iPasada can verify you. They are stored encrypted and only reviewers can open them.'

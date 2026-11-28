@@ -1,8 +1,16 @@
-import { accountApi, authErrorMessage, ErrorBox, Field, isFutureDate, onboardingApi, PrimaryButton, useAuthStore } from '@itrike/shared';
+import { accountApi, type AuthUser, authErrorMessage, ErrorBox, Field, isFutureDate, onboardingApi, PrimaryButton, useAuthStore } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+
+/** Name parts saved at sign-up; older accounts only have a full name, split at the last space. */
+function nameParts(user: AuthUser): { first: string; middle: string; last: string } {
+  if (user.first_name || user.last_name) return { first: user.first_name ?? '', middle: user.middle_name ?? '', last: user.last_name ?? '' };
+  const full = (user.full_name ?? '').trim();
+  const cut = full.lastIndexOf(' ');
+  return cut > 0 ? { first: full.slice(0, cut), middle: '', last: full.slice(cut + 1) } : { first: full, middle: '', last: '' };
+}
 
 /** Step 1: personal details, LTO license, and the TODA the driver is applying to. */
 export function ProfileScreen() {
@@ -24,7 +32,7 @@ export function ProfileScreen() {
     <ProfileForm
       todas={todas.data}
       initial={{
-        name: user.full_name ?? '',
+        ...nameParts(user),
         license: me.data.driver_profile?.license_number ?? '',
         expiry: me.data.driver_profile?.license_expiration_date?.slice(0, 10) ?? '',
         todaId: progress.data.toda?.toda_id ?? null,
@@ -36,14 +44,16 @@ export function ProfileScreen() {
 
 interface ProfileFormProps {
   todas: { id: string; name: string; code: string; lgu_municipality: string }[];
-  initial: { name: string; license: string; expiry: string; todaId: string | null; body: string };
+  initial: { first: string; middle: string; last: string; license: string; expiry: string; todaId: string | null; body: string };
 }
 
 function ProfileForm({ todas, initial }: ProfileFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [name, setName] = useState(initial.name);
+  const [first, setFirst] = useState(initial.first);
+  const [middle, setMiddle] = useState(initial.middle);
+  const [last, setLast] = useState(initial.last);
   const [email, setEmail] = useState('');
   const [license, setLicense] = useState(initial.license);
   const [expiry, setExpiry] = useState(initial.expiry);
@@ -53,7 +63,9 @@ function ProfileForm({ todas, initial }: ProfileFormProps) {
   const save = useMutation({
     mutationFn: () =>
       onboardingApi.saveProfile({
-        full_name: name.trim(),
+        first_name: first.trim(),
+        middle_name: middle.trim() || undefined,
+        last_name: last.trim(),
         email: email.trim() || undefined,
         license_number: license.trim().toUpperCase(),
         license_expiration_date: expiry,
@@ -68,14 +80,34 @@ function ProfileForm({ todas, initial }: ProfileFormProps) {
   });
 
   const valid =
-    name.trim().length >= 2 && /^[A-Za-z0-9-]{5,50}$/.test(license.trim()) && isFutureDate(expiry) && !!todaId && /^[A-Za-z0-9_-]{1,30}$/.test(body.trim());
+    first.trim() !== '' &&
+    last.trim() !== '' &&
+    /^[A-Za-z0-9-]{5,50}$/.test(license.trim()) &&
+    isFutureDate(expiry) &&
+    !!todaId &&
+    /^[A-Za-z0-9_-]{1,30}$/.test(body.trim());
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-brand-navy" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
-        <Field label="Full name" value={name} onChangeText={setName} autoComplete="name" />
-        <Field label="Email (optional)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="you@example.com" />
-        <Field label="Driver’s license number" value={license} onChangeText={(v) => setLicense(v.toUpperCase())} autoCapitalize="characters" placeholder="N01-23-456789" />
+        <Field label="First name" value={first} onChangeText={setFirst} autoComplete="given-name" textContentType="givenName" />
+        <Field label="Middle name (optional)" value={middle} onChangeText={setMiddle} autoComplete="additional-name" textContentType="middleName" />
+        <Field label="Last name" value={last} onChangeText={setLast} autoComplete="family-name" textContentType="familyName" />
+        <Field
+          label="Email (optional)"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          placeholder="you@example.com"
+        />
+        <Field
+          label="Driver’s license number"
+          value={license}
+          onChangeText={(v) => setLicense(v.toUpperCase())}
+          autoCapitalize="characters"
+          placeholder="N01-23-456789"
+        />
         <Field
           label="License expiry date"
           value={expiry}

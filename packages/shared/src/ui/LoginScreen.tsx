@@ -37,24 +37,47 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Second step on a new phone: the server texted a code (null until it asks).
+  const [codeStep, setCodeStep] = useState<{ message: string; mockCode?: string } | null>(null);
+  const [code, setCode] = useState('');
   const passwordRef = useRef<TextInputHandle>(null);
 
   const dark = tone === 'dark';
   const phoneValid = /^\+639\d{9}$/.test(normalizePhone(phone));
-  const canSubmit = phoneValid && password.length > 0 && !busy;
+  const codeValid = /^\d{6}$/.test(code);
+  const canSubmit = phoneValid && password.length > 0 && (!codeStep || codeValid) && !busy;
   const muted = dark ? '#94A3B8' : '#64748B';
 
-  const submit = async () => {
-    if (!canSubmit) return;
+  // Changing the number or password starts over.
+  const editPhone = (v: string) => {
+    setPhone(v);
+    setCodeStep(null);
+    setCode('');
+  };
+  const editPassword = (v: string) => {
+    setPassword(v);
+    setCodeStep(null);
+    setCode('');
+  };
+
+  const run = async (deviceCode?: string) => {
     setBusy(true);
     setError(null);
     try {
-      await signIn(normalizePhone(phone), password);
+      const result = await signIn(normalizePhone(phone), password, deviceCode);
+      if (result.status === 'code-required') {
+        setCodeStep({ message: result.message, mockCode: result.mockCode });
+        setCode('');
+      }
     } catch (e) {
       setError(authErrorMessage(e));
     } finally {
       setBusy(false);
     }
+  };
+
+  const submit = () => {
+    if (canSubmit) void run(codeStep ? code : undefined);
   };
 
   return (
@@ -84,7 +107,7 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
                 label="Mobile number"
                 prefix="+63"
                 value={phone}
-                onChangeText={setPhone}
+                onChangeText={editPhone}
                 placeholder="917 123 4567"
                 keyboardType="phone-pad"
                 autoComplete="tel"
@@ -100,7 +123,7 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
                 ref={passwordRef}
                 label="Password"
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={editPassword}
                 placeholder="Password"
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
@@ -120,6 +143,38 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
                   </Pressable>
                 }
               />
+
+              {codeStep && (
+                <View className="gap-3">
+                  <View className="flex-row gap-2.5">
+                    <Ionicons name="shield-checkmark-outline" size={18} color={dark ? '#F59E0B' : '#B45309'} />
+                    <Text className={`flex-1 font-jakarta text-[14px] leading-5 ${dark ? 'text-slate-300' : 'text-slate-600'}`}>{codeStep.message}</Text>
+                  </View>
+                  <Field
+                    dark={dark}
+                    id="device-code"
+                    label="6-digit code"
+                    value={code}
+                    onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
+                    placeholder="6-digit code"
+                    keyboardType="number-pad"
+                    autoComplete="one-time-code"
+                    textContentType="oneTimeCode"
+                    maxLength={6}
+                    autoFocus
+                    returnKeyType="go"
+                    onSubmitEditing={submit}
+                  />
+                  {codeStep.mockCode && (
+                    <Text className={`font-jakarta text-[13px] ${dark ? 'text-sky-300' : 'text-brand-sky'}`}>
+                      Local test server: the code is {codeStep.mockCode}. Real phones get it by SMS.
+                    </Text>
+                  )}
+                  <Pressable onPress={() => void run()} disabled={busy} accessibilityRole="button" hitSlop={8} className="self-start">
+                    <Text className={`font-jakarta-semibold text-[14px] ${dark ? 'text-white' : 'text-brand-navy'}`}>Send a new code</Text>
+                  </Pressable>
+                </View>
+              )}
 
               {error && (
                 <Text accessibilityRole="alert" className={`font-jakarta-medium text-[14px] leading-5 ${dark ? 'text-red-300' : 'text-brand-crimson'}`}>
@@ -144,7 +199,7 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
               <Text
                 className={`font-jakarta-bold text-[16px] tracking-[0.1px] ${canSubmit || busy ? 'text-brand-navy' : dark ? 'text-slate-500' : 'text-slate-400'}`}
               >
-                {busy ? 'Signing in' : 'Sign in'}
+                {busy ? 'Signing in' : codeStep ? 'Verify and sign in' : 'Sign in'}
               </Text>
             </Pressable>
 

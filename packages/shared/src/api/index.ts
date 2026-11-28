@@ -225,8 +225,10 @@ export const driverApi = {
   currentTrip: () => apiClient.get<{ trip: DriverTrip | null }>('/driver/trips/current').then((r) => r.data.trip),
   arrive: (tripId: string, bookingId: string) =>
     apiClient.post<{ message: string; wait_ends_at: string }>(`/driver/trips/${tripId}/arrive`, { booking_id: bookingId }).then((r) => r.data),
-  pickup: (bookingId: string, pin: string) => apiClient.post<{ message: string }>(`/driver/bookings/${bookingId}/pickup`, { boarding_pin: pin }).then((r) => r.data),
-  dropoff: (bookingId: string) => apiClient.post<{ message: string; passengers_remaining: number }>(`/driver/bookings/${bookingId}/dropoff`).then((r) => r.data),
+  pickup: (bookingId: string, pin: string) =>
+    apiClient.post<{ message: string }>(`/driver/bookings/${bookingId}/pickup`, { boarding_pin: pin }).then((r) => r.data),
+  dropoff: (bookingId: string) =>
+    apiClient.post<{ message: string; passengers_remaining: number }>(`/driver/bookings/${bookingId}/dropoff`).then((r) => r.data),
   noShow: (bookingId: string, at: LatLng & { is_mock_gps: boolean }) =>
     apiClient.post<{ message: string; queue_restored: boolean }>(`/driver/bookings/${bookingId}/no-show`, at).then((r) => r.data),
   completeTrip: (tripId: string) => apiClient.post<TripCompleted>(`/driver/trips/${tripId}/complete`).then((r) => r.data),
@@ -261,7 +263,9 @@ export const onboardingApi = {
   progress: () => apiClient.get<OnboardingProgress>('/driver/onboarding').then((r) => r.data),
   todas: () => apiClient.get<{ id: string; name: string; code: string; lgu_municipality: string }[]>('/driver/todas').then((r) => r.data),
   saveProfile: (body: {
-    full_name: string;
+    first_name: string;
+    middle_name?: string;
+    last_name: string;
     email?: string;
     license_number: string;
     license_expiration_date: string;
@@ -275,8 +279,14 @@ export const onboardingApi = {
     if (expirationDate) form.append('expiration_date', expirationDate);
     return apiClient.post('/driver/documents', form, multipart).then((r) => r.data);
   },
-  saveVehicle: (body: { plate_number: string; mtop_number: string; mtop_expiration_date: string; make_model?: string; chassis_number: string; engine_number: string }) =>
-    apiClient.post('/driver/vehicle', body).then((r) => r.data),
+  saveVehicle: (body: {
+    plate_number: string;
+    mtop_number: string;
+    mtop_expiration_date: string;
+    make_model?: string;
+    chassis_number: string;
+    engine_number: string;
+  }) => apiClient.post('/driver/vehicle', body).then((r) => r.data),
   submit: () => apiClient.post<OnboardingProgress & { message: string }>('/driver/submit').then((r) => r.data),
   kycStatus: () => apiClient.get<KycResult>('/kyc/status').then((r) => r.data),
   /** Selfie liveness + license photo check (Task 2.4). Rejections come back as 422 with reasons. */
