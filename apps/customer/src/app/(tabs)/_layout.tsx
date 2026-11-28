@@ -2,9 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
-function icon(name: keyof typeof Ionicons.glyphMap) {
-  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Ionicons name={name} color={color as string} size={size} />;
+/** Outline icon, filled while the tab is open. */
+function icon(name: keyof typeof Ionicons.glyphMap, active: keyof typeof Ionicons.glyphMap) {
+  return function TabIcon({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) {
+    return <Ionicons name={focused ? active : name} color={color as string} size={size} />;
   };
 }
 
@@ -16,14 +17,16 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: '#0F1E36' },
         headerTintColor: '#FFFFFF',
         headerShadowVisible: false,
-        tabBarStyle: { backgroundColor: '#FFFFFF', borderTopColor: '#E2E8F0' },
-        tabBarActiveTintColor: '#0F1E36',
+        headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
+        tabBarStyle: { backgroundColor: '#FFFFFF', borderTopColor: '#F1F5F9' },
+        tabBarLabelStyle: { fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 11 },
         tabBarInactiveTintColor: '#94A3B8',
+        tabBarActiveTintColor: '#B45309',
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'iPasada', tabBarLabel: 'Ride', tabBarIcon: icon('navigate-outline') }} />
-      <Tabs.Screen name="safety" options={{ title: 'Safety', tabBarIcon: icon('shield-checkmark-outline') }} />
-      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('person-circle-outline') }} />
+      <Tabs.Screen name="index" options={{ title: 'iPasada', headerShown: false, tabBarLabel: 'Ride', tabBarIcon: icon('navigate-outline', 'navigate') }} />
+      <Tabs.Screen name="safety" options={{ title: 'Safety', tabBarIcon: icon('shield-checkmark-outline', 'shield-checkmark') }} />
+      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('person-circle-outline', 'person-circle') }} />
     </Tabs>
   );
 }
