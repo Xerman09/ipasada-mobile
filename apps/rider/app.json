@@ -63,7 +63,15 @@
           "cameraPermission": "iPasada Rider uses the camera to photograph your license and tricycle papers."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ]
   }
 }
