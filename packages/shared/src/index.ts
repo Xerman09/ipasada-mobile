@@ -22,4 +22,5 @@ export { useBrandFonts } from './ui/fonts';
 export { LoginScreen, normalizePhone } from './ui/LoginScreen';
 
 export { AppUpdateModal } from './components/AppUpdateModal';
+export { SosSlider } from './components/SosSlider';
 export { installedVersionCode, useAppUpdateCheck } from './hooks/useAppUpdateCheck';

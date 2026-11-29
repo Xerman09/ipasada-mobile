@@ -14,8 +14,18 @@ function buzz(kind: 'grab' | 'fire') {
 /**
  * Emergency SOS (Task 9.4): slide the knob all the way to send, so it is hard to press by
  * accident in a pocket. Screen readers get a "Send SOS" action instead of the drag.
+ * Used on the passenger's and the driver's trip screens.
  */
-export function SosSlider({ onTrigger, busy }: { onTrigger: () => void; busy: boolean }) {
+export function SosSlider({
+  onTrigger,
+  busy,
+  hint = 'Sends your location to the iPasada command center and texts your emergency contacts.',
+}: {
+  onTrigger: () => void;
+  busy: boolean;
+  /** What sending does, read out by screen readers. */
+  hint?: string;
+}) {
   const [x] = useState(() => new Animated.Value(0));
   const [width, setWidth] = useState(0);
   const travel = Math.max(0, width - KNOB - PAD * 2);
@@ -53,7 +63,7 @@ export function SosSlider({ onTrigger, busy }: { onTrigger: () => void; busy: bo
       accessible
       accessibilityRole="button"
       accessibilityLabel="Emergency SOS"
-      accessibilityHint="Sends your location to the iPasada command center and texts your emergency contacts."
+      accessibilityHint={hint}
       accessibilityActions={[{ name: 'activate', label: 'Send SOS' }]}
       onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && send()}
     >

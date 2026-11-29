@@ -25,7 +25,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'What should I do in an emergency?',
-    a: 'If anyone is in danger, call 911 first. Then tell iPasada support with “Safety concern” under Contact support, so we can follow up with your TODA.',
+    a: 'During a trip, slide SOS on the trip screen. It alerts the iPasada command center with your location and texts your emergency contacts (add them under Account → Emergency contacts). If anyone is in danger, also call 911.',
   },
 ];
 

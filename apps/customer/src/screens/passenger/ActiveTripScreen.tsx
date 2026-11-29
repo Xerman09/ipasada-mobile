@@ -8,6 +8,7 @@ import {
   type PassengerTrip,
   safetyApi,
   type SosResult,
+  SosSlider,
   type TripStop,
   useChannel,
 } from '@itrike/shared';
@@ -19,7 +20,6 @@ import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { BoardingPinCard } from '../../components/BoardingPinCard';
 import { MapCanvas } from '../../components/map/MapCanvas';
 import { ShareTripButton } from '../../components/ShareTripButton';
-import { SosSlider } from '../../components/SosSlider';
 
 /** Ticks once a second while mounted. */
 function useNow() {

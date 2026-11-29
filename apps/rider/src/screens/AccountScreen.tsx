@@ -38,6 +38,7 @@ export function AccountScreen() {
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   const ratings = useQuery({ queryKey: ['driver-ratings'], queryFn: driverApi.ratings });
   const week = useQuery({ queryKey: ['driver-earnings', 7], queryFn: () => driverApi.earnings(7) });
+  const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
   const [confirmOut, setConfirmOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const go = (href: Href) => () => router.push(href);
@@ -98,6 +99,16 @@ export function AccountScreen() {
         />
         <Row icon="stats-chart-outline" title="Earnings" subtitle={week.data ? `This week: ${peso(week.data.totals.kept)} kept from ${week.data.totals.passengers} passengers` : null} onPress={go('/me/earnings')} />
         <Row icon="document-text-outline" title="Documents and tricycle" subtitle={toda ? `${toda.toda_code ?? toda.toda_name} · body no. ${toda.body_number}` : null} onPress={go('/me/documents')} last />
+      </Section>
+
+      <Section title="Safety">
+        <Row
+          icon="people-outline"
+          title="Emergency contacts"
+          subtitle={contacts.data ? (contacts.data.length ? `${contacts.data.length} of 3 · texted if you slide SOS` : 'Add someone to text if you slide SOS') : null}
+          onPress={go('/me/emergency-contacts')}
+          last
+        />
       </Section>
 
       <Section title="Support">

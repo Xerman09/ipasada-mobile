@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { DriverSosCard } from '../../components/DriverSosCard';
 import { NoShowButton } from '../../components/NoShowButton';
 import { PinVerificationModal } from '../../components/PinVerificationModal';
 import { mmss, useNow } from '../../hooks/useNow';
@@ -343,6 +344,9 @@ export function ActiveTripScreen() {
           <Button label={finishing || finishPending ? 'Finishing…' : 'Finish trip'} disabled={finishing || finishPending} onPress={finish} fill={false} />
         </View>
       )}
+
+      {/* Fallback position: the first passenger's pickup, if the phone has no fix. */}
+      <DriverSosCard tripId={data.id} fallback={data.bookings.find((b) => b.pickup)?.pickup ?? null} />
 
       {pinFor && (
         <PinVerificationModal

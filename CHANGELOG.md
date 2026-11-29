@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **SOS for drivers**: the rider app's trip screen now has the same slide-to-send SOS as the
+  passenger app. It alerts the iPasada command center with the driver's location (or the first
+  pickup if the phone has no fix) and texts their emergency contacts the trip link, then offers
+  "Call 911" and "Send my location again". Drivers can add up to 3 emergency contacts under
+  Account → Emergency contacts. The SOS slider moved to the shared package so both apps use the
+  same one; `expo-haptics` was added to the rider app for its vibration.
 - **Rider app Account tab rebuilt**: a profile header (driver code, status, rating), warnings when the
   license or MTOP expires within 30 days or has expired, and new screens: My ratings (average, star
   breakdown, anonymous comments), Earnings (last 7 or 30 days: fares, commission, what you kept, per

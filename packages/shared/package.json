@@ -20,6 +20,7 @@
     "expo-camera": "*",
     "expo-constants": "*",
     "expo-device": "*",
+    "expo-haptics": "*",
     "expo-image-picker": "*",
     "expo-location": "*",
     "expo-router": "*",
