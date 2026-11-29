@@ -5,6 +5,9 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **Edit your details**: My information now shows birthday, sex, email and home address, and
+  "Edit details" opens a form to change them (name and birthday are locked once you are verified).
+  Emergency contacts on the Safety tab can have a relationship, shown next to the name.
 - **First-launch intro and a clearer Terms/Privacy step**: a new passenger now sees four short
   slides (what iPasada does, safety, how to book, how to pay) with Skip and Next/Get started, once
   per device (the "seen" flag is stored on the phone; anyone who has signed in skips it). The

@@ -3,12 +3,22 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { AccountPage, Avatar, Badge, PillButton, Row, Section, SoonNote } from '../../components/account/AccountUI';
+import { AccountPage, Avatar, Badge, PillButton, Row, Section } from '../../components/account/AccountUI';
 import { DISCOUNT_LABEL, isVerified, TIER_LABEL } from '../../components/account/labels';
+
+const SEX_LABEL = { MALE: 'Male', FEMALE: 'Female' } as const;
+
+/** 1995-08-21 => Aug 21, 1995 (read as a calendar date, not a UTC instant). */
+function formatBirthday(value: string | null | undefined): string {
+  const m = value ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
+  if (!m) return '—';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
+}
 
 /**
  * Personal details from GET /auth/me and the latest identity check from GET /kyc/status.
- * Editing waits for a profile-update endpoint; until then the button explains why it is off.
+ * "Edit details" opens /me/edit (PATCH /me/profile).
  */
 export function MyInformationScreen() {
   const router = useRouter();
@@ -21,6 +31,7 @@ export function MyInformationScreen() {
   const tier = profile?.kyc_tier ?? kyc.data?.kyc_tier;
   const verified = isVerified(tier);
   const check = kyc.data;
+  const address = [profile?.address_street, profile?.address_barangay, profile?.address_city].filter(Boolean).join(', ');
 
   const kycValue = !check
     ? null
@@ -48,7 +59,14 @@ export function MyInformationScreen() {
         <Row title="First name" value={data.first_name || '—'} />
         {data.middle_name ? <Row title="Middle name" value={data.middle_name} /> : null}
         <Row title="Last name" value={data.last_name || '—'} />
-        <Row title="Mobile number" value={data.phone_number} last />
+        <Row title="Mobile number" value={data.phone_number} />
+        <Row title="Birthday" value={formatBirthday(me.data?.birth_date)} />
+        <Row title="Sex" value={me.data?.sex ? SEX_LABEL[me.data.sex] : '—'} />
+        <Row title="Email" value={me.data?.email || '—'} last />
+      </Section>
+
+      <Section title="Home address">
+        <Row title={address || '—'} last />
       </Section>
 
       <Section title="Fares">
@@ -98,13 +116,7 @@ export function MyInformationScreen() {
 
       {!verified && <PillButton label={check?.status === 'REJECTED' ? 'Try verifying again' : 'Verify my identity'} onPress={() => router.push('/verify-identity')} />}
 
-      <View className="gap-3">
-        <PillButton label="Edit details" onPress={() => {}} variant="secondary" disabled />
-        <SoonNote>
-          Editing your name and details from the app is coming soon. Your birthday, sex, email and home address from sign-up are saved, and will show here
-          once the app can load them.
-        </SoonNote>
-      </View>
+      <PillButton label="Edit details" onPress={() => router.push('/me/edit')} variant="secondary" disabled={!me.data} />
     </AccountPage>
   );
 }

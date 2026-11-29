@@ -57,12 +57,20 @@ export interface Me extends AuthUser {
   } | null;
   toda_membership?: { toda_id: string; toda_name: string | null; toda_code: string | null; body_number: string } | null;
   active_vehicle?: { id: string; plate_number: string; make_model: string | null } | null;
+  /** Passengers only (sign-up details). */
+  email?: string | null;
+  /** Passengers only, YYYY-MM-DD. */
+  birth_date?: string | null;
+  sex?: 'MALE' | 'FEMALE' | null;
   passenger_profile?: {
     kyc_tier: string;
     discount_type: string;
     discount_id_verified: boolean;
     no_show_strike_count: number;
     is_suspended: boolean;
+    address_street: string | null;
+    address_barangay: string | null;
+    address_city: string | null;
   } | null;
 }
 
@@ -85,7 +93,22 @@ export interface FareQuote {
 export interface EmergencyContact {
   id: string;
   contact_name: string;
+  /** Mother, spouse, friend… (optional). */
+  relationship: string | null;
   contact_phone: string;
+}
+
+/** PATCH /me/profile. Name and birthday are locked once identity is verified (Tier 2). */
+export interface ProfileUpdate {
+  first_name: string;
+  middle_name?: string;
+  last_name: string;
+  birth_date: string;
+  sex: 'MALE' | 'FEMALE';
+  email?: string | null;
+  address_street?: string;
+  address_barangay: string;
+  address_city: string;
 }
 
 export const accountApi = {
@@ -93,8 +116,9 @@ export const accountApi = {
   /** Latest identity check (Tier 2 KYC); NOT_SUBMITTED when there is none. */
   kycStatus: () => apiClient.get<KycResult>('/kyc/status').then((r) => r.data),
   emergencyContacts: () => apiClient.get<EmergencyContact[]>('/me/emergency-contacts').then((r) => r.data),
-  addEmergencyContact: (contact_name: string, contact_phone: string) =>
-    apiClient.post('/me/emergency-contacts', { contact_name, contact_phone }).then((r) => r.data),
+  addEmergencyContact: (contact_name: string, contact_phone: string, relationship?: string) =>
+    apiClient.post<EmergencyContact>('/me/emergency-contacts', { contact_name, contact_phone, relationship: relationship || undefined }).then((r) => r.data),
+  updateProfile: (body: ProfileUpdate) => apiClient.patch<Me & { message: string }>('/me/profile', body).then((r) => r.data),
   removeEmergencyContact: (id: string) => apiClient.delete(`/me/emergency-contacts/${id}`),
 };
 

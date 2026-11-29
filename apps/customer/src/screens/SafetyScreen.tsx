@@ -13,14 +13,16 @@ export function SafetyScreen() {
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [relationship, setRelationship] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['emergency-contacts'] });
   const add = useMutation({
-    mutationFn: () => accountApi.addEmergencyContact(name.trim(), normalizePhone(phone)),
+    mutationFn: () => accountApi.addEmergencyContact(name.trim(), normalizePhone(phone), relationship.trim()),
     onSuccess: () => {
       setName('');
       setPhone('');
+      setRelationship('');
       setError(null);
       refresh();
     },
@@ -47,7 +49,10 @@ export function SafetyScreen() {
           list.map((c) => (
             <View key={c.id} className="mt-3 flex-row items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
               <View>
-                <Text className="text-sm font-medium text-brand-navy">{c.contact_name}</Text>
+                <Text className="text-sm font-medium text-brand-navy">
+                  {c.contact_name}
+                  {c.relationship ? <Text className="font-normal text-slate-500"> · {c.relationship}</Text> : null}
+                </Text>
                 <Text className="text-sm text-slate-500">{c.contact_phone}</Text>
               </View>
               <Pressable onPress={() => remove.mutate(c.id)} accessibilityRole="button" accessibilityLabel={`Remove ${c.contact_name}`} hitSlop={8}>
@@ -67,6 +72,15 @@ export function SafetyScreen() {
             placeholder="Name, e.g. Nanay"
             placeholderTextColor="#94A3B8"
             accessibilityLabel="Contact name"
+            className="rounded-xl border border-slate-300 px-3 py-3 text-base text-brand-navy"
+          />
+          <TextInput
+            value={relationship}
+            onChangeText={setRelationship}
+            placeholder="Relationship (optional), e.g. Mother"
+            placeholderTextColor="#94A3B8"
+            accessibilityLabel="Relationship"
+            maxLength={50}
             className="rounded-xl border border-slate-300 px-3 py-3 text-base text-brand-navy"
           />
           <TextInput

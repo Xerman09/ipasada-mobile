@@ -26,6 +26,7 @@ const accountHeader = {
 
 const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/info', 'My information'],
+  ['me/edit', 'Edit details'],
   ['me/places', 'Saved places'],
   ['me/payments', 'Payment methods'],
   ['me/rides', 'Ride history'],
