@@ -70,6 +70,8 @@ export interface Me extends AuthUser {
     discount_id_verified: boolean;
     no_show_strike_count: number;
     is_suspended: boolean;
+    /** YYYY-MM-DD; the discount stops after this day (student IDs). */
+    discount_expires_on?: string | null;
     address_street: string | null;
     address_barangay: string | null;
     address_city: string | null;
@@ -145,6 +147,40 @@ export const accountApi = {
   /** Erases the account (password needed). Sign out locally afterwards. */
   deleteAccount: (password: string) => apiClient.delete<{ message: string }>('/me', { data: { password } }).then((r) => r.data),
   removeEmergencyContact: (id: string) => apiClient.delete(`/me/emergency-contacts/${id}`),
+};
+
+// --- Fare discount (senior, PWD, student) -------------------------------------------------
+
+export type DiscountType = 'SENIOR' | 'PWD' | 'STUDENT';
+
+export interface DiscountApplication {
+  id: string;
+  discount_type: DiscountType;
+  id_number_last4: string;
+  id_expires_on: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejection_reason: string | null;
+  submitted_at: string;
+  reviewed_at: string | null;
+}
+
+export interface DiscountStatus {
+  /** The discount the fare calculator applies now, if any. */
+  active: { discount_type: DiscountType; expires_on: string | null } | null;
+  latest_application: DiscountApplication | null;
+}
+
+/** GET/POST /me/discount: send an ID photo; an admin approves it in the portal. */
+export const discountApi = {
+  status: () => apiClient.get<DiscountStatus>('/me/discount').then((r) => r.data),
+  apply: async (body: { discount_type: DiscountType; id_number: string; id_expires_on?: string }, idImage: PhotoSource) => {
+    const form = new FormData();
+    form.append('discount_type', body.discount_type);
+    form.append('id_number', body.id_number);
+    if (body.id_expires_on) form.append('id_expires_on', body.id_expires_on);
+    form.append('id_image', (await photoPart(idImage, 'discount-id')) as any);
+    return apiClient.post<DiscountStatus & { message: string }>('/me/discount', form, { ...multipart, timeout: 30000 }).then((r) => r.data);
+  },
 };
 
 // --- Support (Help center) ----------------------------------------------------------------

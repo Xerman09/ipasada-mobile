@@ -105,6 +105,12 @@ export function AccountScreen() {
           value={contactCount === undefined ? null : t('account.contacts.count', { n: contactCount, max: MAX_CONTACTS })}
           onPress={go('/safety')}
         />
+        <Row
+          icon="pricetag-outline"
+          title={t('account.discount')}
+          subtitle={profile && profile.discount_id_verified && profile.discount_type !== 'NONE' ? t('account.fare', { discount: DISCOUNT_LABEL[profile.discount_type] ?? profile.discount_type }) : t('account.discount.sub')}
+          onPress={go('/me/discount')}
+        />
         <Row icon="wallet-outline" title={t('account.payments')} subtitle={PAYMENT_LABEL[me.data?.preferences?.default_payment_method ?? 'CASH']} onPress={go('/me/payments')} last />
       </Section>
 

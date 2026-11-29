@@ -5,6 +5,9 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **Fare discount**: Account → Fare discount (also from My information) lets a senior citizen, PWD
+  or student send a photo of their ID for checking. The screen shows when it is being checked, why
+  it was not approved (to fix and send again), or that 20% is off every ride and until when.
 - **Contact support and default payment**: Help center now has "Report a problem with a ride",
   "Contact support" (pick a topic, optionally one of your recent rides, and describe it) and "My
   requests", which shows each request's status and iPasada's reply. Payment methods lets you choose

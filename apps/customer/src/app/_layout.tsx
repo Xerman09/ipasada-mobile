@@ -31,6 +31,7 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/edit', 'Edit details'],
   ['me/places', 'Saved places'],
   ['me/payments', 'Payment methods'],
+  ['me/discount', 'Fare discount'],
   ['me/rides', 'Ride history'],
   ['me/settings', 'Settings'],
   ['me/privacy', 'Privacy and data'],

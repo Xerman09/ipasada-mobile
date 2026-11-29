@@ -72,6 +72,7 @@ export function MyInformationScreen() {
       <Section title="Fares">
         <Row
           title="Fare discount"
+          onPress={() => router.push('/me/discount')}
           value={profile ? (DISCOUNT_LABEL[profile.discount_type] ?? profile.discount_type) : '—'}
           right={profile && profile.discount_type !== 'NONE' && !profile.discount_id_verified ? <Badge label="ID not checked" tone="amber" /> : null}
           last={!profile?.no_show_strike_count}
