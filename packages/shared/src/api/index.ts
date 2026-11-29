@@ -57,7 +57,13 @@ export interface Me extends AuthUser {
   } | null;
   toda_membership?: { toda_id: string; toda_name: string | null; toda_code: string | null; body_number: string } | null;
   active_vehicle?: { id: string; plate_number: string; make_model: string | null } | null;
-  passenger_profile?: { kyc_tier: string; discount_type: string; is_suspended: boolean } | null;
+  passenger_profile?: {
+    kyc_tier: string;
+    discount_type: string;
+    discount_id_verified: boolean;
+    no_show_strike_count: number;
+    is_suspended: boolean;
+  } | null;
 }
 
 export interface FareQuote {
@@ -76,9 +82,17 @@ export interface FareQuote {
 
 // --- Account --------------------------------------------------------------------------
 
+export interface EmergencyContact {
+  id: string;
+  contact_name: string;
+  contact_phone: string;
+}
+
 export const accountApi = {
   me: () => apiClient.get<Me>('/auth/me').then((r) => r.data),
-  emergencyContacts: () => apiClient.get<{ id: string; contact_name: string; contact_phone: string }[]>('/me/emergency-contacts').then((r) => r.data),
+  /** Latest identity check (Tier 2 KYC); NOT_SUBMITTED when there is none. */
+  kycStatus: () => apiClient.get<KycResult>('/kyc/status').then((r) => r.data),
+  emergencyContacts: () => apiClient.get<EmergencyContact[]>('/me/emergency-contacts').then((r) => r.data),
   addEmergencyContact: (contact_name: string, contact_phone: string) =>
     apiClient.post('/me/emergency-contacts', { contact_name, contact_phone }).then((r) => r.data),
   removeEmergencyContact: (id: string) => apiClient.delete(`/me/emergency-contacts/${id}`),
@@ -260,6 +274,10 @@ export interface KycResult {
   status: 'VERIFIED' | 'REJECTED' | 'NOT_SUBMITTED';
   liveness_score?: number;
   reasons?: string[];
+  /** GET /kyc/status also returns these. */
+  id_type?: IdType;
+  kyc_tier?: string | null;
+  submitted_at?: string;
 }
 
 export const onboardingApi = {

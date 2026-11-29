@@ -26,7 +26,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'iPasada', headerShown: false, tabBarLabel: 'Ride', tabBarIcon: icon('navigate-outline', 'navigate') }} />
       <Tabs.Screen name="safety" options={{ title: 'Safety', tabBarIcon: icon('shield-checkmark-outline', 'shield-checkmark') }} />
-      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('person-circle-outline', 'person-circle') }} />
+      <Tabs.Screen name="account" options={{ title: 'Account', headerShown: false, tabBarIcon: icon('person-circle-outline', 'person-circle') }} />
     </Tabs>
   );
 }

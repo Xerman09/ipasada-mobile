@@ -26,17 +26,9 @@ function Checkbox({ checked, onToggle, children }: { checked: boolean; onToggle:
   );
 }
 
-/**
- * Explicit, separate consent to the RA 10173 (Data Privacy Act) notice and the Terms of
- * Service. Neither box is pre-ticked; both are required to continue.
- */
-export function ConsentScreen() {
-  const router = useRouter();
-  const t = useAuthTone();
-  const { privacyAccepted, termsAccepted, set } = useSignupStore();
-  const driver = getConfig().allowedRole === 'DRIVER';
-
-  const points = [
+/** The privacy notice the user agrees to at sign-up (also shown again under Account). */
+export function privacyNoticePoints(driver: boolean): string[] {
+  return [
     driver
       ? 'Your name and mobile number, to create and secure your account.'
       : 'Your name, mobile number, birthday, sex and email (if you give one), to create and secure your account.',
@@ -47,6 +39,19 @@ export function ConsentScreen() {
       : 'A selfie and ID only if you choose to verify your identity for some rides.',
     'You can ask to see, correct or delete your data at any time. Contact iPasada support.',
   ];
+}
+
+/**
+ * Explicit, separate consent to the RA 10173 (Data Privacy Act) notice and the Terms of
+ * Service. Neither box is pre-ticked; both are required to continue.
+ */
+export function ConsentScreen() {
+  const router = useRouter();
+  const t = useAuthTone();
+  const { privacyAccepted, termsAccepted, set } = useSignupStore();
+  const driver = getConfig().allowedRole === 'DRIVER';
+
+  const points = privacyNoticePoints(driver);
 
   return (
     <AuthScaffold title="Your privacy" subtitle="Please read how iPasada uses your data (RA 10173, Data Privacy Act of 2012).">
