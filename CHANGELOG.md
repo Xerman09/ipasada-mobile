@@ -5,6 +5,10 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **Settings that work, and Filipino**: Settings now saves "Promos and news" (off by default; ride
+  updates stay on) and the app language to your account. Choosing Filipino translates the tab bar,
+  the Account tab and Settings; other screens are still in English and say so. Added `zustand` to
+  the customer app's own dependencies (it was only reachable through the shared package).
 - **Privacy and data, working**: the Privacy screen lists the Terms and Privacy versions you agreed
   to and when, "Get a copy of my data" downloads a .json file (share sheet on a phone), "Correct my
   details" opens the edit form, and Delete account now works: it explains what is erased and kept,

@@ -62,6 +62,8 @@ export interface Me extends AuthUser {
   /** Passengers only, YYYY-MM-DD. */
   birth_date?: string | null;
   sex?: 'MALE' | 'FEMALE' | null;
+  /** Passengers only: app language and notification choices. */
+  preferences?: Preferences;
   passenger_profile?: {
     kyc_tier: string;
     discount_type: string;
@@ -98,6 +100,13 @@ export interface EmergencyContact {
   contact_phone: string;
 }
 
+/** PATCH /me/preferences. Ride updates are always on. */
+export interface Preferences {
+  locale: 'en' | 'fil';
+  notify_ride_updates: true;
+  notify_promos: boolean;
+}
+
 export interface Consent {
   consent_type: 'PRIVACY_POLICY' | 'TERMS_OF_SERVICE' | string;
   policy_version: string | null;
@@ -125,6 +134,8 @@ export const accountApi = {
   addEmergencyContact: (contact_name: string, contact_phone: string, relationship?: string) =>
     apiClient.post<EmergencyContact>('/me/emergency-contacts', { contact_name, contact_phone, relationship: relationship || undefined }).then((r) => r.data),
   updateProfile: (body: ProfileUpdate) => apiClient.patch<Me & { message: string }>('/me/profile', body).then((r) => r.data),
+  updatePreferences: (body: Partial<Pick<Preferences, 'locale' | 'notify_promos'>>) =>
+    apiClient.patch<Preferences>('/me/preferences', body).then((r) => r.data),
   /** What the user agreed to at sign-up: PRIVACY_POLICY and TERMS_OF_SERVICE, with versions. */
   consents: () => apiClient.get<Consent[]>('/me/consents').then((r) => r.data),
   /** A copy of the passenger's personal data (RA 10173 right of access), as JSON. */

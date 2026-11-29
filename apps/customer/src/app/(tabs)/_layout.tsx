@@ -2,6 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
+import { useT } from '../../i18n';
+
 /** Outline icon, filled while the tab is open. */
 function icon(name: keyof typeof Ionicons.glyphMap, active: keyof typeof Ionicons.glyphMap) {
   return function TabIcon({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) {
@@ -11,6 +13,8 @@ function icon(name: keyof typeof Ionicons.glyphMap, active: keyof typeof Ionicon
 
 /** Signed-in passenger app: Ride, Safety, Account. */
 export default function TabsLayout() {
+  const t = useT();
+
   return (
     <Tabs
       screenOptions={{
@@ -24,9 +28,9 @@ export default function TabsLayout() {
         tabBarActiveTintColor: '#B45309',
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'iPasada', headerShown: false, tabBarLabel: 'Ride', tabBarIcon: icon('navigate-outline', 'navigate') }} />
-      <Tabs.Screen name="safety" options={{ title: 'Safety', tabBarIcon: icon('shield-checkmark-outline', 'shield-checkmark') }} />
-      <Tabs.Screen name="account" options={{ title: 'Account', headerShown: false, tabBarIcon: icon('person-circle-outline', 'person-circle') }} />
+      <Tabs.Screen name="index" options={{ title: 'iPasada', headerShown: false, tabBarLabel: t('tab.ride'), tabBarIcon: icon('navigate-outline', 'navigate') }} />
+      <Tabs.Screen name="safety" options={{ title: t('tab.safety'), tabBarIcon: icon('shield-checkmark-outline', 'shield-checkmark') }} />
+      <Tabs.Screen name="account" options={{ title: t('tab.account'), headerShown: false, tabBarIcon: icon('person-circle-outline', 'person-circle') }} />
     </Tabs>
   );
 }

@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { AccountPage, Avatar, Badge, ConfirmSheet, Row, Section } from '../components/account/AccountUI';
-import { appVersionLabel, DISCOUNT_LABEL, isVerified, TIER_LABEL } from '../components/account/labels';
+import { appVersionLabel, DISCOUNT_LABEL, isVerified } from '../components/account/labels';
+import { useT } from '../i18n';
 
 const MAX_CONTACTS = 3;
 
@@ -17,6 +18,7 @@ const MAX_CONTACTS = 3;
  */
 export function AccountScreen() {
   const router = useRouter();
+  const t = useT();
   const user = useAuthStore((s) => s.user)!;
   const signOut = useAuthStore((s) => s.signOut);
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
@@ -33,10 +35,9 @@ export function AccountScreen() {
   const saved = places.data?.saved ?? [];
   const hasHome = saved.some((p) => p.label === 'HOME');
   const hasWork = saved.some((p) => p.label === 'WORK');
-  const placesSubtitle = places.isLoading
-    ? null
-    : [hasHome ? 'Home' : null, hasWork ? 'Work' : null].filter(Boolean).join(' · ') || 'Add Home and Work for one-tap booking';
   const otherCount = saved.filter((p) => p.label === 'OTHER').length;
+  const placeNames = [hasHome ? 'Home' : null, hasWork ? 'Work' : null, otherCount > 0 ? t('account.places.more', { n: otherCount }) : null].filter(Boolean);
+  const placesSubtitle = places.isLoading ? null : placeNames.join(' · ') || t('account.places.empty');
   const contactCount = contacts.data?.length;
 
   const logOut = async () => {
@@ -47,7 +48,7 @@ export function AccountScreen() {
   return (
     <AccountPage edges>
       {/* Profile header */}
-      <Pressable onPress={go('/me/info')} accessibilityRole="button" accessibilityLabel="My information" className="flex-row items-center gap-4 px-1 active:opacity-80">
+      <Pressable onPress={go('/me/info')} accessibilityRole="button" accessibilityLabel={t('account.info')} className="flex-row items-center gap-4 px-1 active:opacity-80">
         <Avatar name={name} />
         <View className="flex-1 gap-1">
           <Text className="font-jakarta-extrabold text-[22px] tracking-[-0.4px] text-brand-navy" numberOfLines={1}>
@@ -57,13 +58,13 @@ export function AccountScreen() {
           <View className="mt-1 flex-row flex-wrap gap-1.5">
             {profile && (
               <Badge
-                label={verified ? 'Verified' : `${TIER_LABEL[profile.kyc_tier] ?? profile.kyc_tier} account`}
+                label={verified ? t('account.verified') : t('account.basic')}
                 tone={verified ? 'emerald' : 'neutral'}
                 icon={verified ? 'shield-checkmark' : 'person-outline'}
               />
             )}
             {profile && profile.discount_type !== 'NONE' && (
-              <Badge label={`${DISCOUNT_LABEL[profile.discount_type] ?? profile.discount_type} fare`} tone="sky" icon="pricetag-outline" />
+              <Badge label={t('account.fare', { discount: DISCOUNT_LABEL[profile.discount_type] ?? profile.discount_type })} tone="sky" icon="pricetag-outline" />
             )}
           </View>
         </View>
@@ -74,10 +75,8 @@ export function AccountScreen() {
         <View className="flex-row items-start gap-3 rounded-2xl bg-red-50 p-4">
           <Ionicons name="alert-circle" size={20} color="#DC2626" />
           <View className="flex-1">
-            <Text className="font-jakarta-bold text-[15px] text-brand-crimson">Booking is paused</Text>
-            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-red-700">
-              Your account can’t book rides right now. Contact iPasada support to have it reviewed.
-            </Text>
+            <Text className="font-jakarta-bold text-[15px] text-brand-crimson">{t('account.paused.title')}</Text>
+            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-red-700">{t('account.paused.body')}</Text>
           </View>
         </View>
       )}
@@ -88,63 +87,59 @@ export function AccountScreen() {
             <Ionicons name="shield-checkmark-outline" size={20} color="#B45309" />
           </View>
           <View className="flex-1">
-            <Text className="font-jakarta-bold text-[15px] text-brand-navy">Verify your identity</Text>
-            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-600">A selfie and one valid ID. Some cash rides need it, like rides between 9 PM and 5 AM.</Text>
+            <Text className="font-jakarta-bold text-[15px] text-brand-navy">{t('account.verify.title')}</Text>
+            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-600">{t('account.verify.body')}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#B45309" />
         </Pressable>
       )}
 
-      <Section title="Account">
-        <Row icon="person-outline" title="My information" subtitle="Name, mobile number, ID verification" onPress={go('/me/info')} />
-        <Row
-          icon="bookmark-outline"
-          title="Saved places"
-          subtitle={otherCount > 0 && placesSubtitle ? `${placesSubtitle} · ${otherCount} more` : placesSubtitle}
-          onPress={go('/me/places')}
-        />
+      <Section title={t('account.section.account')}>
+        <Row icon="person-outline" title={t('account.info')} subtitle={t('account.info.sub')} onPress={go('/me/info')} />
+        <Row icon="bookmark-outline" title={t('account.places')} subtitle={placesSubtitle} onPress={go('/me/places')} />
         <Row
           icon="people-outline"
-          title="Emergency contacts"
-          subtitle="Texted a live link to your ride if you press SOS"
-          value={contactCount === undefined ? null : `${contactCount} of ${MAX_CONTACTS}`}
+          title={t('account.contacts')}
+          subtitle={t('account.contacts.sub')}
+          value={contactCount === undefined ? null : t('account.contacts.count', { n: contactCount, max: MAX_CONTACTS })}
           onPress={go('/safety')}
         />
-        <Row icon="wallet-outline" title="Payment methods" subtitle="Cash" onPress={go('/me/payments')} last />
+        <Row icon="wallet-outline" title={t('account.payments')} subtitle={t('common.cash')} onPress={go('/me/payments')} last />
       </Section>
 
-      <Section title="Activity">
-        <Row icon="time-outline" title="Ride history" subtitle="Past trips, fares and your ratings" onPress={go('/me/rides')} last />
+      <Section title={t('account.section.activity')}>
+        <Row icon="time-outline" title={t('account.rides')} subtitle={t('account.rides.sub')} onPress={go('/me/rides')} last />
       </Section>
 
-      <Section title="Preferences">
-        <Row icon="settings-outline" title="Settings" subtitle="Notifications, language, app version" onPress={go('/me/settings')} />
-        <Row icon="lock-closed-outline" title="Privacy and data" subtitle="Your consent and how iPasada uses your data" onPress={go('/me/privacy')} last />
+      <Section title={t('account.section.preferences')}>
+        <Row icon="settings-outline" title={t('account.settings')} subtitle={t('account.settings.sub')} onPress={go('/me/settings')} />
+        <Row icon="lock-closed-outline" title={t('account.privacy')} subtitle={t('account.privacy.sub')} onPress={go('/me/privacy')} last />
       </Section>
 
-      <Section title="Support">
-        <Row icon="help-buoy-outline" title="Help center" onPress={go('/me/help')} />
-        <Row icon="shield-outline" title="Safety" subtitle="SOS and emergency contacts" onPress={go('/safety')} />
-        <Row icon="document-text-outline" title="Terms of Service" onPress={go({ pathname: '/me/legal', params: { doc: 'terms' } })} />
-        <Row icon="finger-print-outline" title="Privacy notice" onPress={go({ pathname: '/me/legal', params: { doc: 'privacy' } })} last />
+      <Section title={t('account.section.support')}>
+        <Row icon="help-buoy-outline" title={t('account.help')} onPress={go('/me/help')} />
+        <Row icon="shield-outline" title={t('account.safety')} subtitle={t('account.safety.sub')} onPress={go('/safety')} />
+        <Row icon="document-text-outline" title={t('account.terms')} onPress={go({ pathname: '/me/legal', params: { doc: 'terms' } })} />
+        <Row icon="finger-print-outline" title={t('account.privacyNotice')} onPress={go({ pathname: '/me/legal', params: { doc: 'privacy' } })} last />
       </Section>
 
       <Section>
-        <Row icon="log-out-outline" title="Log out" destructive onPress={() => setConfirmLogout(true)} last />
+        <Row icon="log-out-outline" title={t('account.logout')} destructive onPress={() => setConfirmLogout(true)} last />
       </Section>
 
       <View className="items-center gap-3">
         <Pressable onPress={go('/me/delete')} accessibilityRole="button" hitSlop={8}>
-          <Text className="font-jakarta-semibold text-[14px] text-slate-500 underline">Delete account</Text>
+          <Text className="font-jakarta-semibold text-[14px] text-slate-500 underline">{t('account.delete')}</Text>
         </Pressable>
         <Text className="font-jakarta text-[12px] text-slate-400">iPasada {appVersionLabel()}</Text>
       </View>
 
       <ConfirmSheet
         visible={confirmLogout}
-        title="Log out of iPasada?"
-        body="You’ll need to sign in again to book a ride."
-        confirmLabel="Log out"
+        title={t('account.logout.title')}
+        body={t('account.logout.body')}
+        confirmLabel={t('account.logout')}
+        cancelLabel={t('common.cancel')}
         destructive
         busy={signingOut}
         onConfirm={logOut}

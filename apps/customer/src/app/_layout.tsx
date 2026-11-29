@@ -8,6 +8,8 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { LocaleSync } from '../i18n';
+
 const header = {
   headerShown: true,
   headerStyle: { backgroundColor: '#0F1E36' },
@@ -67,6 +69,7 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <LocaleSync />
       <SafeAreaProvider>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F8FAFC' } }}>
           {/* A first launch shows the intro slides (welcome) before sign-in. */}

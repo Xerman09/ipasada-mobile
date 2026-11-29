@@ -193,6 +193,7 @@ export function ConfirmSheet({
   title,
   body,
   confirmLabel,
+  cancelLabel = 'Cancel',
   destructive,
   busy,
   onConfirm,
@@ -202,6 +203,7 @@ export function ConfirmSheet({
   title: string;
   body?: string;
   confirmLabel: string;
+  cancelLabel?: string;
   destructive?: boolean;
   busy?: boolean;
   onConfirm: () => void;
@@ -219,7 +221,7 @@ export function ConfirmSheet({
           <Text className="font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-brand-navy">{title}</Text>
           {body && <Text className="font-jakarta text-[15px] leading-[22px] text-slate-500">{body}</Text>}
           <PillButton label={busy ? 'Please wait…' : confirmLabel} onPress={onConfirm} disabled={busy} variant={destructive ? 'danger' : 'primary'} className="mt-3" />
-          <PillButton label="Cancel" onPress={onCancel} variant="secondary" />
+          <PillButton label={cancelLabel} onPress={onCancel} variant="secondary" />
         </Pressable>
       </Pressable>
     </Modal>
