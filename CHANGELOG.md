@@ -5,6 +5,10 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **Privacy and data, working**: the Privacy screen lists the Terms and Privacy versions you agreed
+  to and when, "Get a copy of my data" downloads a .json file (share sheet on a phone), "Correct my
+  details" opens the edit form, and Delete account now works: it explains what is erased and kept,
+  asks for your password and a final confirmation, then signs you out.
 - **Ride history**: Account → Ride history now lists your past rides (date, route, fare, status,
   driver and your rating), loads more as you scroll, and opens a ride when tapped.
 - **Edit your details**: My information now shows birthday, sex, email and home address, and

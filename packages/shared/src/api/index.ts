@@ -98,6 +98,12 @@ export interface EmergencyContact {
   contact_phone: string;
 }
 
+export interface Consent {
+  consent_type: 'PRIVACY_POLICY' | 'TERMS_OF_SERVICE' | string;
+  policy_version: string | null;
+  consented_at: string;
+}
+
 /** PATCH /me/profile. Name and birthday are locked once identity is verified (Tier 2). */
 export interface ProfileUpdate {
   first_name: string;
@@ -119,6 +125,12 @@ export const accountApi = {
   addEmergencyContact: (contact_name: string, contact_phone: string, relationship?: string) =>
     apiClient.post<EmergencyContact>('/me/emergency-contacts', { contact_name, contact_phone, relationship: relationship || undefined }).then((r) => r.data),
   updateProfile: (body: ProfileUpdate) => apiClient.patch<Me & { message: string }>('/me/profile', body).then((r) => r.data),
+  /** What the user agreed to at sign-up: PRIVACY_POLICY and TERMS_OF_SERVICE, with versions. */
+  consents: () => apiClient.get<Consent[]>('/me/consents').then((r) => r.data),
+  /** A copy of the passenger's personal data (RA 10173 right of access), as JSON. */
+  dataExport: () => apiClient.get<Record<string, unknown>>('/me/data-export', { timeout: 30000 }).then((r) => r.data),
+  /** Erases the account (password needed). Sign out locally afterwards. */
+  deleteAccount: (password: string) => apiClient.delete<{ message: string }>('/me', { data: { password } }).then((r) => r.data),
   removeEmergencyContact: (id: string) => apiClient.delete(`/me/emergency-contacts/${id}`),
 };
 
