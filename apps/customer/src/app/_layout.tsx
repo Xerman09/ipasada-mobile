@@ -35,6 +35,8 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/settings', 'Settings'],
   ['me/privacy', 'Privacy and data'],
   ['me/help', 'Help center'],
+  ['me/support/index', 'My requests'],
+  ['me/support/new', 'Contact support'],
   ['me/legal', ''],
   ['me/delete', 'Delete account'],
 ];

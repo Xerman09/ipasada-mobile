@@ -3,6 +3,7 @@ import {
   type DeviceFix,
   ErrorBox,
   type FareQuote,
+  type Me,
   type LatLng,
   newIdempotencyKey,
   passengerApi,
@@ -168,7 +169,8 @@ export function FareEstimateSheet({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [service, setService] = useState<Service>('IRIDE');
-  const [payment, setPayment] = useState<PaymentMethod>('CASH');
+  // Start with the passenger's default (Account → Payment methods).
+  const [payment, setPayment] = useState<PaymentMethod>(() => queryClient.getQueryData<Me>(['me'])?.preferences?.default_payment_method ?? 'CASH');
   const [baggage, setBaggage] = useState(false);
   // A landmark for the driver, as in JoyRide's notes: "blue gate beside the sari-sari store".
   const [note, setNote] = useState('');

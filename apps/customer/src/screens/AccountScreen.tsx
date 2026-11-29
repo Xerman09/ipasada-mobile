@@ -10,6 +10,7 @@ import { appVersionLabel, DISCOUNT_LABEL, isVerified } from '../components/accou
 import { useT } from '../i18n';
 
 const MAX_CONTACTS = 3;
+const PAYMENT_LABEL = { CASH: 'Cash', GCASH: 'GCash', MAYA: 'Maya' } as const;
 
 /**
  * The Account tab, laid out like Grab / Angkas / JoyRide: a profile header with the
@@ -104,7 +105,7 @@ export function AccountScreen() {
           value={contactCount === undefined ? null : t('account.contacts.count', { n: contactCount, max: MAX_CONTACTS })}
           onPress={go('/safety')}
         />
-        <Row icon="wallet-outline" title={t('account.payments')} subtitle={t('common.cash')} onPress={go('/me/payments')} last />
+        <Row icon="wallet-outline" title={t('account.payments')} subtitle={PAYMENT_LABEL[me.data?.preferences?.default_payment_method ?? 'CASH']} onPress={go('/me/payments')} last />
       </Section>
 
       <Section title={t('account.section.activity')}>

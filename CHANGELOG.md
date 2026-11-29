@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **Contact support and default payment**: Help center now has "Report a problem with a ride",
+  "Contact support" (pick a topic, optionally one of your recent rides, and describe it) and "My
+  requests", which shows each request's status and iPasada's reply. Payment methods lets you choose
+  Cash, GCash or Maya as your default; the fare screen starts with it. Linking a GCash or Maya
+  account is still marked coming soon.
 - **Settings that work, and Filipino**: Settings now saves "Promos and news" (off by default; ride
   updates stay on) and the app language to your account. Choosing Filipino translates the tab bar,
   the Account tab and Settings; other screens are still in English and say so. Added `zustand` to

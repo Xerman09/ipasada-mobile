@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { AccountPage, ComingSoon, Row, Section } from '../../components/account/AccountUI';
+import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 
 /** Answers describe how the app works today; keep them in step with the ride flow. */
 const FAQ: { q: string; a: string }[] = [
@@ -59,8 +59,9 @@ export function HelpScreen() {
 
       <Section title="Still need help?" footer="For an emergency during a ride, use the SOS button on your ride screen.">
         <Row icon="shield-outline" title="Safety" subtitle="SOS and emergency contacts" onPress={() => router.navigate('/safety')} />
-        <Row icon="chatbubble-ellipses-outline" title="Chat with support" disabled right={<ComingSoon />} />
-        <Row icon="flag-outline" title="Report a problem with a ride" disabled right={<ComingSoon />} last />
+        <Row icon="flag-outline" title="Report a problem with a ride" subtitle="Lost item, fare, driver or route" onPress={() => router.push({ pathname: '/me/support/new', params: { category: 'RIDE_ISSUE' } })} />
+        <Row icon="chatbubble-ellipses-outline" title="Contact support" subtitle="Anything else, including your account" onPress={() => router.push('/me/support/new')} />
+        <Row icon="file-tray-outline" title="My requests" subtitle="See replies from iPasada support" onPress={() => router.push('/me/support')} last />
       </Section>
     </AccountPage>
   );

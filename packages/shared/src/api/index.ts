@@ -105,6 +105,8 @@ export interface Preferences {
   locale: 'en' | 'fil';
   notify_ride_updates: true;
   notify_promos: boolean;
+  /** Picked first on the fare screen. */
+  default_payment_method: Exclude<PaymentMethod, 'WALLET_CREDIT'>;
 }
 
 export interface Consent {
@@ -134,7 +136,7 @@ export const accountApi = {
   addEmergencyContact: (contact_name: string, contact_phone: string, relationship?: string) =>
     apiClient.post<EmergencyContact>('/me/emergency-contacts', { contact_name, contact_phone, relationship: relationship || undefined }).then((r) => r.data),
   updateProfile: (body: ProfileUpdate) => apiClient.patch<Me & { message: string }>('/me/profile', body).then((r) => r.data),
-  updatePreferences: (body: Partial<Pick<Preferences, 'locale' | 'notify_promos'>>) =>
+  updatePreferences: (body: Partial<Pick<Preferences, 'locale' | 'notify_promos' | 'default_payment_method'>>) =>
     apiClient.patch<Preferences>('/me/preferences', body).then((r) => r.data),
   /** What the user agreed to at sign-up: PRIVACY_POLICY and TERMS_OF_SERVICE, with versions. */
   consents: () => apiClient.get<Consent[]>('/me/consents').then((r) => r.data),
@@ -143,6 +145,28 @@ export const accountApi = {
   /** Erases the account (password needed). Sign out locally afterwards. */
   deleteAccount: (password: string) => apiClient.delete<{ message: string }>('/me', { data: { password } }).then((r) => r.data),
   removeEmergencyContact: (id: string) => apiClient.delete(`/me/emergency-contacts/${id}`),
+};
+
+// --- Support (Help center) ----------------------------------------------------------------
+
+export type SupportCategory = 'RIDE_ISSUE' | 'LOST_ITEM' | 'PAYMENT' | 'SAFETY' | 'ACCOUNT' | 'OTHER';
+
+export interface SupportTicket {
+  id: string;
+  category: SupportCategory;
+  message: string;
+  booking_id: string | null;
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+  reply: string | null;
+  replied_at: string | null;
+  created_at: string;
+}
+
+/** Requests to iPasada support; staff answer in the portal's Support inbox. */
+export const supportApi = {
+  list: () => apiClient.get<SupportTicket[]>('/me/support-tickets').then((r) => r.data),
+  create: (body: { category: SupportCategory; message: string; booking_id?: string }) =>
+    apiClient.post<{ message: string; ticket: SupportTicket }>('/me/support-tickets', body).then((r) => r.data),
 };
 
 // --- Driver ---------------------------------------------------------------------------

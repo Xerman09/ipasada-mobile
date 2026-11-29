@@ -1,19 +1,59 @@
-import { AccountPage, Badge, Row, Section, SoonNote } from '../../components/account/AccountUI';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { accountApi, type Me, type Preferences } from '@itrike/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Text } from 'react-native';
+
+import { AccountPage, type IconName, Row, Section, SoonNote } from '../../components/account/AccountUI';
+
+type Method = Preferences['default_payment_method'];
+
+const METHODS: { id: Method; title: string; subtitle: string; icon: IconName }[] = [
+  { id: 'CASH', title: 'Cash', subtitle: 'Pay your driver when you arrive', icon: 'cash-outline' },
+  { id: 'GCASH', title: 'GCash', subtitle: 'Prepay when you book', icon: 'phone-portrait-outline' },
+  { id: 'MAYA', title: 'Maya', subtitle: 'Prepay when you book', icon: 'card-outline' },
+];
 
 /**
- * Cash, GCash and Maya are picked per ride on the fare sheet (BookingRequest.payment_method).
- * There is no saved wallet or default method on the backend yet, so nothing here is editable.
+ * The default way to pay (users.default_payment_method), picked first on the fare screen.
+ * It can still be changed for each ride. Linking a GCash or Maya account needs a payment gateway.
  */
 export function PaymentMethodsScreen() {
+  const queryClient = useQueryClient();
+  const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
+  const current = me.data?.preferences?.default_payment_method ?? 'CASH';
+  const [error, setError] = useState(false);
+
+  const save = useMutation({
+    mutationFn: (method: Method) => accountApi.updatePreferences({ default_payment_method: method }),
+    onMutate: () => setError(false),
+    onSuccess: (prefs) => {
+      const before = queryClient.getQueryData<Me>(['me']);
+      if (before) queryClient.setQueryData<Me>(['me'], { ...before, preferences: prefs });
+    },
+    onError: () => setError(true),
+  });
+  const shown = save.isPending ? save.variables : current;
+
   return (
     <AccountPage>
-      <Section title="Pay for rides with" footer="Choose how to pay each time you book, on the fare screen.">
-        <Row icon="cash-outline" title="Cash" subtitle="Pay your driver when you arrive" right={<Badge label="Default" tone="emerald" />} />
-        <Row icon="phone-portrait-outline" title="GCash" subtitle="Prepay when you book" />
-        <Row icon="card-outline" title="Maya" subtitle="Prepay when you book" last />
+      <Section title="Default for new rides" footer="You can still choose another way to pay on the fare screen for each ride.">
+        {METHODS.map((m, i) => (
+          <Row
+            key={m.id}
+            icon={m.icon}
+            title={m.title}
+            subtitle={m.subtitle}
+            onPress={m.id === shown ? undefined : () => save.mutate(m.id)}
+            right={m.id === shown ? <Ionicons name="checkmark-circle" size={22} color="#B45309" /> : null}
+            last={i === METHODS.length - 1}
+          />
+        ))}
       </Section>
 
-      <SoonNote>Linking your GCash or Maya account and choosing a default payment method are coming soon.</SoonNote>
+      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson">Couldn’t save. Check your connection and try again.</Text>}
+
+      <SoonNote>Linking your GCash or Maya account to iPasada is coming soon.</SoonNote>
     </AccountPage>
   );
 }
