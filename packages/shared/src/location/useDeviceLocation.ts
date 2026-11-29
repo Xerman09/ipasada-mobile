@@ -60,6 +60,18 @@ export function useDeviceLocation(): { state: LocationState; retry: () => void; 
       if (Platform.OS === 'web') {
         const code = await probeBrowser();
         if (cancelled) return;
+        if (code === 1 && typeof window !== 'undefined' && !window.isSecureContext) {
+          // Browsers refuse location on plain-http pages other than localhost (e.g. a LAN IP) and
+          // report it as "denied", so the site setting cannot help: the address must change.
+          const local = `http://localhost${window.location.port ? `:${window.location.port}` : ''}`;
+          return setState({
+            status: 'unavailable',
+            message:
+              `Browsers only share location on secure (HTTPS) pages, and ${window.location.host} is not one. ` +
+              `On this computer, open ${local} instead. On an Android phone, open chrome://flags, enable ` +
+              `"Insecure origins treated as secure", add ${window.location.origin}, then relaunch Chrome.`,
+          });
+        }
         if (code === 1) return setState({ status: 'denied', canAskAgain: false, blocked: true });
         if (code === 2) {
           return setState({
