@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **How-to tour for new passengers**: after a passenger signs in for the first time on a phone, the
+  Ride tab shows an 8-step guided tour once the map is up. It dims the screen around the map (drop a
+  pin), Home/Work shortcuts, the destination QR button, and the Safety and Account tabs, and has cards
+  for the fare screen and the boarding PIN. Skip, Back and Next; shown once per account on each phone
+  (and in Filipino when that language is chosen). Help center → "How to use iPasada" replays it.
 - **Fare discount**: Account → Fare discount (also from My information) lets a senior citizen, PWD
   or student send a photo of their ID for checking. The screen shows when it is being checked, why
   it was not approved (to fix and send again), or that 20% is off every ride and until when.

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { AccountPage, Row, Section } from '../../components/account/AccountUI';
+import { useTourStore } from '../../tour/tourStore';
 
 /** Answers describe how the app works today; keep them in step with the ride flow. */
 const FAQ: { q: string; a: string }[] = [
@@ -51,6 +52,19 @@ export function HelpScreen() {
   const router = useRouter();
   return (
     <AccountPage>
+      <Section>
+        <Row
+          icon="play-circle-outline"
+          title="How to use iPasada"
+          subtitle="A 1-minute tour of booking, your PIN and safety"
+          onPress={() => {
+            router.navigate('/');
+            useTourStore.getState().start();
+          }}
+          last
+        />
+      </Section>
+
       <Section title="Common questions">
         {FAQ.map((f, i) => (
           <Faq key={f.q} {...f} last={i === FAQ.length - 1} />

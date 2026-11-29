@@ -7,6 +7,7 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TourAutoStart, useTourTarget } from '../../tour/AppTour';
 import { DestinationQRScannerModal } from '../../components/DestinationQRScannerModal';
 import { PickupMap } from '../../components/PickupMap';
 import { FareEstimateSheet } from './FareEstimateSheet';
@@ -165,6 +166,9 @@ export function HomeMapScreen() {
   const { state, retry, startTestLocation } = useDeviceLocation();
   const [dropoff, setDropoff] = useState<DropoffPick | null>(null);
   const [scanning, setScanning] = useState(false);
+  const mapTarget = useTourTarget('map');
+  const shortcutsTarget = useTourTarget('shortcuts');
+  const qrTarget = useTourTarget('qr');
 
   const name = user.first_name || user.full_name?.split(' ')[0] || 'there';
 
@@ -265,7 +269,8 @@ export function HomeMapScreen() {
 
   return screen(
     <>
-      <View className="flex-1">
+      <TourAutoStart />
+      <View className="flex-1" {...mapTarget}>
         {/* While blocked, taps on the map do nothing: a drop-off cannot be booked from here. */}
         <PickupMap fix={fix} dropoff={dropoff?.point ?? null} onSelectDropoff={(point) => !blocked && setDropoff({ point, name: null })} />
         <View pointerEvents="none" className="absolute left-3 top-3 flex-row items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-sm">
@@ -292,19 +297,23 @@ export function HomeMapScreen() {
       ) : (
         <View className="gap-3 rounded-t-[28px] bg-white px-5 pb-6 pt-3 shadow-lg">
           <View className="h-1 w-10 self-center rounded-full bg-slate-200" />
-          <Shortcuts onPick={setDropoff} />
+          <View {...shortcutsTarget}>
+            <Shortcuts onPick={setDropoff} />
+          </View>
           <View className="flex-row items-center justify-center gap-1.5 py-1">
             <Ionicons name="location-outline" size={14} color="#94A3B8" />
             <Text className="font-jakarta text-[13px] text-slate-500">Or tap the map to drop a pin</Text>
           </View>
-          <Pressable
-            onPress={() => setScanning(true)}
-            accessibilityRole="button"
-            className="h-14 flex-row items-center justify-center gap-2 rounded-full bg-brand-navy active:opacity-90"
-          >
-            <Ionicons name="qr-code-outline" size={18} color="#FFFFFF" />
-            <Text className="font-jakarta-bold text-[16px] text-white">Scan destination QR</Text>
-          </Pressable>
+          <View {...qrTarget}>
+            <Pressable
+              onPress={() => setScanning(true)}
+              accessibilityRole="button"
+              className="h-14 flex-row items-center justify-center gap-2 rounded-full bg-brand-navy active:opacity-90"
+            >
+              <Ionicons name="qr-code-outline" size={18} color="#FFFFFF" />
+              <Text className="font-jakarta-bold text-[16px] text-white">Scan destination QR</Text>
+            </Pressable>
+          </View>
         </View>
       )}
 
