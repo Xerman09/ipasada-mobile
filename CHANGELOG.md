@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **Rider app Account tab rebuilt**: a profile header (driver code, status, rating), warnings when the
+  license or MTOP expires within 30 days or has expired, and new screens: My ratings (average, star
+  breakdown, anonymous comments), Earnings (last 7 or 30 days: fares, commission, what you kept, per
+  day), Documents and tricycle (license, TODA, MTOP and papers on file with expiry badges), Help
+  center for drivers, Contact support and My requests, Terms and Privacy, and sign-out with a
+  confirmation.
 - **How-to tour for new passengers**: after a passenger signs in for the first time on a phone, the
   Ride tab shows an 8-step guided tour once the map is up. It dims the screen around the map (drop a
   pin), Home/Work shortcuts, the destination QR button, and the Safety and Account tabs, and has cards

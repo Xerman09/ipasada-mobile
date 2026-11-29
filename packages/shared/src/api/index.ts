@@ -56,7 +56,7 @@ export interface Me extends AuthUser {
     total_trips: number;
   } | null;
   toda_membership?: { toda_id: string; toda_name: string | null; toda_code: string | null; body_number: string } | null;
-  active_vehicle?: { id: string; plate_number: string; make_model: string | null } | null;
+  active_vehicle?: { id: string; plate_number: string; make_model: string | null; mtop_number?: string | null; mtop_expiration_date?: string | null } | null;
   /** Passengers only (sign-up details). */
   email?: string | null;
   /** Passengers only, YYYY-MM-DD. */
@@ -323,7 +323,24 @@ export interface DriverTripSummary {
   bookings: { id: string; status: string; fare: number; anonymised: boolean; passenger: { name: string } }[];
 }
 
+/** GET /driver/ratings: passengers stay anonymous. */
+export interface DriverRatings {
+  average: number | null;
+  total: number;
+  breakdown: Record<'5' | '4' | '3' | '2' | '1', number>;
+  recent: { rating: number; comment: string | null; created_at: string }[];
+}
+
+/** GET /driver/earnings?days=7|30: per Philippine day, newest first. */
+export interface DriverEarnings {
+  days: 7 | 30;
+  totals: { passengers: number; fares: number; commission: number; kept: number };
+  by_day: { day: string; passengers: number; fares: number; commission: number; kept: number }[];
+}
+
 export const driverApi = {
+  ratings: () => apiClient.get<DriverRatings>('/driver/ratings').then((r) => r.data),
+  earnings: (days: 7 | 30 = 7) => apiClient.get<DriverEarnings>('/driver/earnings', { params: { days } }).then((r) => r.data),
   wallet: () => apiClient.get<Wallet>('/driver/wallet').then((r) => r.data),
   queueStatus: () => apiClient.get<QueueStatus>('/driver/queue/status').then((r) => r.data),
   trips: (page = 1) =>

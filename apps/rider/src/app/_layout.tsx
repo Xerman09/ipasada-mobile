@@ -13,6 +13,25 @@ import { IncomingRideModal } from '../components/IncomingRideModal';
 import { startTripTracking, stopTripTracking } from '../services/locationTask';
 import { startOfflineSync } from '../services/offlineQueue';
 
+const header = {
+  headerShown: true,
+  headerStyle: { backgroundColor: '#0F1E36' },
+  headerTintColor: '#FFFFFF',
+  headerShadowVisible: false,
+  headerBackButtonDisplayMode: 'minimal',
+} as const;
+
+/** Account tab screens. */
+const ACCOUNT_SCREENS: [name: string, title: string][] = [
+  ['me/ratings', 'My ratings'],
+  ['me/earnings', 'Earnings'],
+  ['me/documents', 'Documents and tricycle'],
+  ['me/help', 'Help center'],
+  ['me/support/index', 'My requests'],
+  ['me/support/new', 'Contact support'],
+  ['me/legal', ''],
+];
+
 /** Drivers who may use the main app. Everyone else is still applying (onboarding). */
 const WORKING_STATUSES = ['APPROVED', 'SUSPENDED', 'EXPIRED'];
 
@@ -87,6 +106,9 @@ function RootNavigator() {
               headerBackButtonDisplayMode: 'minimal',
             }}
           />
+          {ACCOUNT_SCREENS.map(([name, title]) => (
+            <Stack.Screen key={name} name={name} options={{ ...header, title }} />
+          ))}
         </Stack.Protected>
         <Stack.Protected guard={!!user && !working} redirectTo={home}>
           <Stack.Screen name="(onboarding)" />
