@@ -110,12 +110,15 @@ function EmptyState({
   body,
   action,
   note,
+  onTestLocation,
 }: {
   icon: IconName;
   title: string;
   body: string;
   action?: { label: string; onPress: () => void };
   note?: ReactNode;
+  /** Development only: try the app with a fixed test pickup. */
+  onTestLocation?: () => void;
 }) {
   return (
     <View className="flex-1 items-center justify-center px-8 pb-10">
@@ -136,6 +139,17 @@ function EmptyState({
         </Pressable>
       )}
       {note}
+      {onTestLocation && (
+        <Pressable
+          onPress={onTestLocation}
+          accessibilityRole="button"
+          hitSlop={8}
+          className="mt-6 flex-row items-center gap-1.5 rounded-full border border-dashed border-slate-300 px-4 py-2.5"
+        >
+          <Ionicons name="construct-outline" size={14} color="#64748B" />
+          <Text className="font-jakarta-semibold text-[13px] text-slate-600">Use test location (development only)</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -148,7 +162,7 @@ function EmptyState({
  */
 export function HomeMapScreen() {
   const user = useAuthStore((s) => s.user)!;
-  const { state, retry } = useDeviceLocation();
+  const { state, retry, startTestLocation } = useDeviceLocation();
   const [dropoff, setDropoff] = useState<DropoffPick | null>(null);
   const [scanning, setScanning] = useState(false);
 
@@ -182,12 +196,13 @@ export function HomeMapScreen() {
     return screen(
       <EmptyState
         icon="location"
-        title="Turn on location"
+        title={state.blocked ? 'Location is blocked' : 'Turn on location'}
         body={
-          Platform.OS === 'web'
-            ? 'Your pickup is where you are. Allow location for this site in your browser settings, then try again.'
+          state.blocked
+            ? 'Your browser is blocking location for this site. Click the icon at the left of the address bar, set Location to Allow, then tap Try again.'
             : 'Your pickup is where you are, so your driver can find you.'
         }
+        onTestLocation={startTestLocation}
         action={
           state.canAskAgain
             ? { label: 'Allow location', onPress: retry }
@@ -206,7 +221,15 @@ export function HomeMapScreen() {
   }
 
   if (state.status === 'unavailable') {
-    return screen(<EmptyState icon="navigate-circle-outline" title="Location is off" body={state.message} action={{ label: 'Try again', onPress: retry }} />);
+    return screen(
+      <EmptyState
+        icon="navigate-circle-outline"
+        title="Location is off"
+        body={state.message}
+        action={{ label: 'Try again', onPress: retry }}
+        onTestLocation={startTestLocation}
+      />,
+    );
   }
 
   const { fix } = state;
@@ -225,9 +248,14 @@ export function HomeMapScreen() {
         {/* While blocked, taps on the map do nothing: a drop-off cannot be booked from here. */}
         <PickupMap fix={fix} dropoff={dropoff?.point ?? null} onSelectDropoff={(point) => !blocked && setDropoff({ point, name: null })} />
         <View pointerEvents="none" className="absolute left-3 top-3 flex-row items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-sm">
-          <View className="size-2 rounded-full bg-brand-emerald" />
-          <Text className="font-jakarta-semibold text-xs text-slate-700">GPS ±{Math.round(fix.accuracy)} m</Text>
+          <View className={`size-2 rounded-full ${state.test ? 'bg-brand-amber' : 'bg-brand-emerald'}`} />
+          <Text className="font-jakarta-semibold text-xs text-slate-700">{state.test ? 'Test location' : `GPS ±${Math.round(fix.accuracy)} m`}</Text>
         </View>
+        {state.test && (
+          <Pressable onPress={retry} accessibilityRole="button" className="absolute left-3 top-12 rounded-full bg-white px-3 py-1.5 shadow-sm">
+            <Text className="font-jakarta-semibold text-xs text-brand-navy">Use real GPS</Text>
+          </Pressable>
+        )}
       </View>
 
       {blocked ? (

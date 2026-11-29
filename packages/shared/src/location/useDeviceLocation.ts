@@ -13,29 +13,68 @@ export interface DeviceFix {
 
 export type LocationState =
   | { status: 'loading' }
-  | { status: 'denied'; canAskAgain: boolean }
+  /** blocked: the browser blocks location for this site (web only); it will not ask again. */
+  | { status: 'denied'; canAskAgain: boolean; blocked?: boolean }
   | { status: 'unavailable'; message: string }
-  | { status: 'ready'; fix: DeviceFix };
+  | { status: 'ready'; fix: DeviceFix; test?: boolean };
+
+/**
+ * Development only: a pickup in Poblacion, inside Sample Poblacion TODA's area, about 400 m
+ * from the market terminal. Lets the passenger app be tried in a desktop browser, which
+ * usually has no GPS and is often less precise than the 50 m a booking needs.
+ */
+export const DEV_TEST_LOCATION = { latitude: 14.0731, longitude: 121.3253 };
+
+/** Why the browser gave no position: 1 blocked, 2 unavailable, 3 timeout (GeolocationPositionError codes). */
+function probeBrowser(): Promise<0 | 1 | 2 | 3> {
+  return new Promise((resolve) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return resolve(2);
+    navigator.geolocation.getCurrentPosition(
+      () => resolve(0),
+      (e) => resolve(e.code === 1 || e.code === 3 ? e.code : 2),
+      { timeout: 15000, maximumAge: 60000 },
+    );
+  });
+}
 
 /**
  * Watches the passenger's position while the screen is open. The booking origin check
  * (Task 5.3) uses this fix: the backend refuses mock locations and accuracy worse than 50 m.
  */
-export function useDeviceLocation(): { state: LocationState; retry: () => void } {
+export function useDeviceLocation(): { state: LocationState; retry: () => void; startTestLocation?: () => void } {
   const [state, setState] = useState<LocationState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [testMode, setTestMode] = useState(false);
 
   useEffect(() => {
+    if (testMode) {
+      setState({ status: 'ready', fix: { ...DEV_TEST_LOCATION, accuracy: 10, mocked: false }, test: true });
+      return;
+    }
     let sub: Location.LocationSubscription | null = null;
     let cancelled = false;
 
     (async () => {
-      const permission = await Location.requestForegroundPermissionsAsync();
-      if (cancelled) return;
-      if (!permission.granted) {
-        setState({ status: 'denied', canAskAgain: permission.canAskAgain && Platform.OS !== 'web' });
-        return;
+      // On the web, expo-location reports every failure as "denied". Ask the browser directly
+      // so a blocked site, location turned off on the computer and a timeout each get their own help.
+      if (Platform.OS === 'web') {
+        const code = await probeBrowser();
+        if (cancelled) return;
+        if (code === 1) return setState({ status: 'denied', canAskAgain: false, blocked: true });
+        if (code === 2) {
+          return setState({
+            status: 'unavailable',
+            message:
+              'This computer could not find its location. Turn on location services (on Windows: Settings › Privacy & security › Location), then try again.',
+          });
+        }
+        if (code === 3) return setState({ status: 'unavailable', message: 'Finding your location took too long. Check your connection, then try again.' });
+      } else {
+        const permission = await Location.requestForegroundPermissionsAsync();
+        if (cancelled) return;
+        if (!permission.granted) return setState({ status: 'denied', canAskAgain: permission.canAskAgain });
       }
+
       try {
         sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 5, timeInterval: 5000 }, (loc) => {
           if (cancelled) return;
@@ -58,12 +97,16 @@ export function useDeviceLocation(): { state: LocationState; retry: () => void }
       cancelled = true;
       sub?.remove();
     };
-  }, [attempt]);
+  }, [attempt, testMode]);
 
   const retry = useCallback(() => {
+    setTestMode(false);
     setState({ status: 'loading' });
     setAttempt((a) => a + 1);
   }, []);
 
-  return { state, retry };
+  const startTestLocation = useCallback(() => setTestMode(true), []);
+
+  // Never in a release build: a real booking must come from the phone's own GPS.
+  return { state, retry, startTestLocation: __DEV__ ? startTestLocation : undefined };
 }
