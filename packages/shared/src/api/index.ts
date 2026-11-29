@@ -501,7 +501,27 @@ export function qrHashFrom(text: string): string | null {
   return m ? m[1].toLowerCase() : null;
 }
 
+/** One row of GET /passenger/bookings (ride history). No boarding PIN. */
+export interface RideHistoryItem {
+  id: string;
+  status: PassengerBooking['status'];
+  trip_type: TripType;
+  pickup: Place;
+  dropoff: Place;
+  fare: number;
+  discount_amount_applied: number;
+  rating: number | null;
+  driver: { first_name: string | null; plate_number: string | null } | null;
+  created_at: string;
+  dropped_off_at: string | null;
+}
+
 export const passengerApi = {
+  /** Ride history, newest first. */
+  history: (page = 1) =>
+    apiClient
+      .get<{ data: RideHistoryItem[]; meta: { current_page: number; last_page: number; total: number } }>('/passenger/bookings', { params: { page } })
+      .then((r) => r.data),
   fareEstimate: (body: Omit<BookingRequest, 'trip_type' | 'payment_method' | 'has_baggage' | 'pickup_note'> & { payment_method?: PaymentMethod }) =>
     apiClient.post<FareEstimate>('/passenger/fare-estimate', body).then((r) => r.data),
   /**

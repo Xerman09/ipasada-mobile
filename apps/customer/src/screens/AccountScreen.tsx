@@ -5,7 +5,7 @@ import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { AccountPage, Avatar, Badge, ComingSoon, ConfirmSheet, Row, Section } from '../components/account/AccountUI';
+import { AccountPage, Avatar, Badge, ConfirmSheet, Row, Section } from '../components/account/AccountUI';
 import { appVersionLabel, DISCOUNT_LABEL, isVerified, TIER_LABEL } from '../components/account/labels';
 
 const MAX_CONTACTS = 3;
@@ -114,7 +114,7 @@ export function AccountScreen() {
       </Section>
 
       <Section title="Activity">
-        <Row icon="time-outline" title="Ride history" right={<ComingSoon />} onPress={go('/me/rides')} last />
+        <Row icon="time-outline" title="Ride history" subtitle="Past trips, fares and your ratings" onPress={go('/me/rides')} last />
       </Section>
 
       <Section title="Preferences">

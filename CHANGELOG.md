@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **Ride history**: Account → Ride history now lists your past rides (date, route, fare, status,
+  driver and your rating), loads more as you scroll, and opens a ride when tapped.
 - **Edit your details**: My information now shows birthday, sex, email and home address, and
   "Edit details" opens a form to change them (name and birthday are locked once you are verified).
   Emergency contacts on the Safety tab can have a relationship, shown next to the name.
