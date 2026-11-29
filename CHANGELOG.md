@@ -5,6 +5,14 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-11-29
 
+- **First-launch intro and a clearer Terms/Privacy step**: a new passenger now sees four short
+  slides (what iPasada does, safety, how to book, how to pay) with Skip and Next/Get started, once
+  per device (the "seen" flag is stored on the phone; anyone who has signed in skips it). The
+  sign-up consent step is now "Review and accept": plain summaries of the Terms of Service and the
+  RA 10173 Privacy Policy, links to the full documents (readable before sign-up at `/legal`, and
+  under Account), two separate unticked boxes, and "Agree and continue" stays off until both are
+  ticked. The full Terms replace the old "coming soon" note. Works in both apps; the backend now
+  records the Terms consent too.
 - **Precise location required** (`2bccf19`): if the phone shares only an approximate location, the
   customer app stops and asks for precise location (re-asks on Android, opens Settings on iOS).
   Location is watched at the highest accuracy, and Android may prompt to turn on Google Location

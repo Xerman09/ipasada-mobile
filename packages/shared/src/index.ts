@@ -11,7 +11,9 @@ export { queryClient } from './services/queryClient';
 export { tokenStorage } from './services/tokenStorage';
 
 export { authErrorMessage, type RegistrationDetails, sendOtp, useAuthStore, WrongAppError } from './stores/authStore';
+export { useIntroStore } from './stores/introStore';
 export * from './auth';
+export * from './legal';
 
 export { ID_TYPE_LABELS, IdentityCheckScreen } from './kyc/IdentityCheckScreen';
 export { type DeviceFix, type LocationState, useDeviceLocation } from './location/useDeviceLocation';

@@ -1,7 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { getConfig } from '../config';
+import { type LegalDocId, PRIVACY_VERSION, TERMS_VERSION, termsSummaryPoints } from '../legal/documents';
 import { AuthScaffold, PrimaryButton, useAuthTone } from './AuthScaffold';
 import { useSignupStore } from './signupStore';
 
@@ -14,14 +16,17 @@ function Checkbox({ checked, onToggle, children }: { checked: boolean; onToggle:
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       aria-checked={checked}
-      className="flex-row items-start gap-3 py-1 active:opacity-80"
+      accessibilityLabel={children}
+      className={`flex-row items-start gap-3 rounded-2xl border p-4 active:opacity-80 ${
+        checked ? 'border-brand-amber bg-brand-amber/10' : t.dark ? 'border-white/10 bg-brand-slate' : 'border-slate-200 bg-white'
+      }`}
     >
       <View
         className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border-2 ${checked ? 'border-brand-amber bg-brand-amber' : t.dark ? 'border-slate-400' : 'border-slate-400 bg-white'}`}
       >
-        {checked && <Text className="text-sm font-bold text-brand-navy">✓</Text>}
+        {checked && <Ionicons name="checkmark" size={16} color="#0F1E36" />}
       </View>
-      <Text className={`flex-1 text-base ${t.label}`}>{children}</Text>
+      <Text className={`flex-1 font-jakarta-medium text-[15px] leading-[22px] ${t.label}`}>{children}</Text>
     </Pressable>
   );
 }
@@ -41,39 +46,81 @@ export function privacyNoticePoints(driver: boolean): string[] {
   ];
 }
 
+/** One document's plain-language summary, with a link to the full text. */
+function SummaryCard({ doc, icon, title, tag, points }: { doc: LegalDocId; icon: keyof typeof Ionicons.glyphMap; title: string; tag: string; points: string[] }) {
+  const router = useRouter();
+  const t = useAuthTone();
+
+  return (
+    <View className={`overflow-hidden rounded-2xl border ${t.dark ? 'border-white/10 bg-brand-slate' : 'border-slate-200 bg-white'}`}>
+      <View className="gap-3 p-4">
+        <View className="flex-row items-center gap-3">
+          <View className={`h-10 w-10 items-center justify-center rounded-full ${t.dark ? 'bg-brand-amber/15' : 'bg-amber-50'}`}>
+            <Ionicons name={icon} size={20} color="#F59E0B" />
+          </View>
+          <View className="flex-1">
+            <Text className={`font-jakarta-bold text-base ${t.title}`}>{title}</Text>
+            <Text className="font-jakarta-medium text-xs text-slate-400">{tag}</Text>
+          </View>
+        </View>
+        {points.map((p) => (
+          <View key={p} className="flex-row gap-2.5">
+            <View className="rounded-full bg-brand-amber" style={{ width: 5, height: 5, marginTop: 8 }} />
+            <Text className={`flex-1 font-jakarta text-sm leading-[21px] ${t.body}`}>{p}</Text>
+          </View>
+        ))}
+      </View>
+      <Pressable
+        onPress={() => router.push({ pathname: '/legal', params: { doc } })}
+        accessibilityRole="link"
+        accessibilityLabel={`Read the full ${title}`}
+        className={`flex-row items-center justify-between border-t px-4 py-3.5 active:opacity-70 ${t.dark ? 'border-white/10' : 'border-slate-100'}`}
+      >
+        <Text className={`font-jakarta-semibold text-sm ${t.link}`}>Read the full {title}</Text>
+        <Ionicons name="chevron-forward" size={16} color={t.dark ? '#F59E0B' : '#B45309'} />
+      </Pressable>
+    </View>
+  );
+}
+
 /**
- * Explicit, separate consent to the RA 10173 (Data Privacy Act) notice and the Terms of
- * Service. Neither box is pre-ticked; both are required to continue.
+ * Review and accept: plain summaries of the Terms of Service and the RA 10173 (Data Privacy Act)
+ * Privacy Policy, links to both in full, and two separate boxes. Neither box is pre-ticked; both
+ * are required to continue. The server records both consents with their versions at sign-up.
  */
 export function ConsentScreen() {
   const router = useRouter();
   const t = useAuthTone();
   const { privacyAccepted, termsAccepted, set } = useSignupStore();
   const driver = getConfig().allowedRole === 'DRIVER';
-
-  const points = privacyNoticePoints(driver);
+  const ready = privacyAccepted && termsAccepted;
 
   return (
-    <AuthScaffold title="Your privacy" subtitle="Please read how iPasada uses your data (RA 10173, Data Privacy Act of 2012).">
-      <View className={`gap-2 rounded-2xl border p-4 ${t.dark ? 'border-white/10 bg-brand-slate' : 'border-slate-200 bg-white'}`}>
-        {points.map((p) => (
-          <View key={p} className="flex-row gap-2">
-            <Text className={`text-sm ${t.body}`}>•</Text>
-            <Text className={`flex-1 text-sm ${t.body}`}>{p}</Text>
-          </View>
-        ))}
-      </View>
+    <AuthScaffold title="Review and accept" subtitle="Before you ride, please read how iPasada works and how we protect your personal data.">
+      <SummaryCard doc="terms" icon="document-text-outline" title="Terms of Service" tag={`Version ${TERMS_VERSION}`} points={termsSummaryPoints(driver)} />
+      <SummaryCard
+        doc="privacy"
+        icon="shield-checkmark-outline"
+        title="Privacy Policy"
+        tag={`Version ${PRIVACY_VERSION} · RA 10173, Data Privacy Act of 2012`}
+        points={privacyNoticePoints(driver)}
+      />
 
       <View className="gap-3">
-        <Checkbox checked={privacyAccepted} onToggle={() => set({ privacyAccepted: !privacyAccepted })}>
-          I have read the privacy notice and agree to iPasada processing my personal data as described (RA 10173).
-        </Checkbox>
         <Checkbox checked={termsAccepted} onToggle={() => set({ termsAccepted: !termsAccepted })}>
-          I agree to the iPasada Terms of Service.
+          I have read and agree to the iPasada Terms of Service.
+        </Checkbox>
+        <Checkbox checked={privacyAccepted} onToggle={() => set({ privacyAccepted: !privacyAccepted })}>
+          I have read the Privacy Policy and consent to iPasada collecting and processing my personal data as described, under RA 10173.
         </Checkbox>
       </View>
 
-      <PrimaryButton label="Continue" onPress={() => router.push('/details')} disabled={!privacyAccepted || !termsAccepted} />
+      <View className="gap-2">
+        <PrimaryButton label="Agree and continue" onPress={() => router.push('/details')} disabled={!ready} />
+        <Text className={`text-center font-jakarta text-xs leading-4 ${t.body}`}>
+          {ready ? 'You can read both documents again anytime under Account.' : 'Tick both boxes to continue.'}
+        </Text>
+      </View>
     </AuthScaffold>
   );
 }

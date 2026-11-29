@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { AppUpdateModal, queryClient, useAuthStore, useBrandFonts } from '@itrike/shared';
+import { AppUpdateModal, queryClient, useAuthStore, useBrandFonts, useIntroStore } from '@itrike/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -36,18 +36,27 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/delete', 'Delete account'],
 ];
 
-/** Signed-out users only reach (auth); signed-in passengers reach (tabs) and the ride screens. */
+/** Signed-out users only reach (auth), starting with the intro on first launch; signed-in passengers reach (tabs) and the ride screens. */
 export default function RootLayout() {
   const hydrate = useAuthStore((s) => s.hydrate);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const user = useAuthStore((s) => s.user);
   const fontsReady = useBrandFonts();
+  const introSeen = useIntroStore((s) => s.seen);
+  const hydrateIntro = useIntroStore((s) => s.hydrate);
+  const markIntroSeen = useIntroStore((s) => s.markSeen);
 
   useEffect(() => {
     hydrate();
-  }, [hydrate]);
+    hydrateIntro();
+  }, [hydrate, hydrateIntro]);
 
-  if (!isHydrated || !fontsReady) {
+  // Someone who has signed in on this device does not need the intro after signing out.
+  useEffect(() => {
+    if (user && introSeen === false) void markIntroSeen();
+  }, [user, introSeen, markIntroSeen]);
+
+  if (!isHydrated || !fontsReady || introSeen === null) {
     return (
       <View className="flex-1 items-center justify-center bg-brand-canvas">
         <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading" />
@@ -59,7 +68,8 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F8FAFC' } }}>
-          <Stack.Protected guard={!!user} redirectTo="/sign-in">
+          {/* A first launch shows the intro slides (welcome) before sign-in. */}
+          <Stack.Protected guard={!!user} redirectTo={introSeen ? '/sign-in' : '/welcome'}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="booking/[id]" options={{ ...header, title: 'Your ride' }} />
             <Stack.Screen name="verify-identity" options={{ ...header, title: 'Verify your identity' }} />
