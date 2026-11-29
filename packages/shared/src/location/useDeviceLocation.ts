@@ -13,8 +13,11 @@ export interface DeviceFix {
 
 export type LocationState =
   | { status: 'loading' }
-  /** blocked: the browser blocks location for this site (web only); it will not ask again. */
-  | { status: 'denied'; canAskAgain: boolean; blocked?: boolean }
+  /**
+   * blocked: the browser blocks location for this site (web only); it will not ask again.
+   * approximate: the phone shared only an approximate area, which cannot place a pickup.
+   */
+  | { status: 'denied'; canAskAgain: boolean; blocked?: boolean; approximate?: boolean }
   | { status: 'unavailable'; message: string }
   | { status: 'ready'; fix: DeviceFix; test?: boolean };
 
@@ -85,21 +88,33 @@ export function useDeviceLocation(): { state: LocationState; retry: () => void; 
         const permission = await Location.requestForegroundPermissionsAsync();
         if (cancelled) return;
         if (!permission.granted) return setState({ status: 'denied', canAskAgain: permission.canAskAgain });
+
+        // Android 12+ and iOS 14+ always let the person pick "Approximate" in the system dialog
+        // (an app cannot hide that choice; Precise is preselected). An approximate area is off by
+        // up to ~3 km, so a pickup is impossible: ask again for precise instead of carrying on.
+        // Android shows an "upgrade to precise" dialog on a second request; iOS only in Settings.
+        if (permission.android?.accuracy === 'coarse' || permission.ios?.accuracy === 'reduced') {
+          return setState({ status: 'denied', canAskAgain: Platform.OS === 'android' && permission.canAskAgain, approximate: true });
+        }
       }
 
       try {
-        sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 5, timeInterval: 5000 }, (loc) => {
-          if (cancelled) return;
-          setState({
-            status: 'ready',
-            fix: {
-              latitude: loc.coords.latitude,
-              longitude: loc.coords.longitude,
-              accuracy: loc.coords.accuracy ?? 9999,
-              mocked: loc.mocked === true,
-            },
-          });
-        });
+        sub = await Location.watchPositionAsync(
+          // Highest = GPS-grade fix; on Android, also asks to turn on Google Location Accuracy if it is off.
+          { accuracy: Location.Accuracy.Highest, distanceInterval: 5, timeInterval: 5000, mayShowUserSettingsDialog: true },
+          (loc) => {
+            if (cancelled) return;
+            setState({
+              status: 'ready',
+              fix: {
+                latitude: loc.coords.latitude,
+                longitude: loc.coords.longitude,
+                accuracy: loc.coords.accuracy ?? 9999,
+                mocked: loc.mocked === true,
+              },
+            });
+          },
+        );
       } catch {
         if (!cancelled) setState({ status: 'unavailable', message: 'Could not get your location. Turn on location services, then try again.' });
       }

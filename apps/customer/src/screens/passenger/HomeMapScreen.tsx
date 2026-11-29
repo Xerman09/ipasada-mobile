@@ -192,6 +192,24 @@ export function HomeMapScreen() {
     );
   }
 
+  if (state.status === 'denied' && state.approximate) {
+    return screen(
+      <EmptyState
+        icon="locate"
+        title="Turn on precise location"
+        body={
+          state.canAskAgain
+            ? 'iPasada needs your exact spot so your driver can find you. Tap below and choose “Precise”.'
+            : Platform.OS === 'ios'
+              ? 'iPasada needs your exact spot so your driver can find you. In Settings › Location, turn on “Precise Location”.'
+              : 'iPasada needs your exact spot so your driver can find you. In Settings › Permissions › Location, turn on “Use precise location”.'
+        }
+        onTestLocation={startTestLocation}
+        action={state.canAskAgain ? { label: 'Use precise location', onPress: retry } : { label: 'Open settings', onPress: () => Linking.openSettings() }}
+      />,
+    );
+  }
+
   if (state.status === 'denied') {
     return screen(
       <EmptyState
@@ -238,7 +256,10 @@ export function HomeMapScreen() {
     : fix.accuracy > MAX_ACCURACY_METERS
       ? {
           title: 'Waiting for a precise location',
-          body: `Your location is only accurate to about ${Math.round(fix.accuracy)} m. Move to an open area or turn on precise location (needs ${MAX_ACCURACY_METERS} m or better).`,
+          body:
+            fix.accuracy > 1000
+              ? `Your phone is sharing only an approximate area (about ${Math.round(fix.accuracy / 1000)} km). Turn on precise location for this app or site in your phone's location settings.`
+              : `Your location is only accurate to about ${Math.round(fix.accuracy)} m. Move to an open area or turn on precise location (needs ${MAX_ACCURACY_METERS} m or better).`,
         }
       : null;
 
