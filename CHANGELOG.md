@@ -1,0 +1,29 @@
+# Changelog — iTrikeMobile
+
+Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
+commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
+
+## 2026-11-29
+
+- **Precise location required** (`2bccf19`): if the phone shares only an approximate location, the
+  customer app stops and asks for precise location (re-asks on Android, opens Settings on iOS).
+  Location is watched at the highest accuracy, and Android may prompt to turn on Google Location
+  Accuracy. The system "Precise / Approximate" choice itself cannot be hidden by apps.
+- **Account tab redesign** (`191465a`): profile header plus My information, Saved places, Payment
+  methods, Ride history, Settings, Privacy, Help, Legal and Delete account screens.
+- **Location on a Wi-Fi address** (`5add2de`): opened from `http://<LAN IP>:8081`, the app explains
+  that browsers only share location on secure pages and how to fix it, instead of "Location is blocked".
+- **Android release builds** (`a9b14e3`): allow http in release APKs and fix empty Reverb settings.
+- **Browser location help and dev test location** (`d063c70`): says why the browser has no location,
+  and adds a development-only test location.
+- **"Where to?" shortcuts** (`9698b88`): Home/Work, saved places, recent drop-offs and a pickup note
+  for the driver.
+- **Minimal passenger home screen** (`ee8c390`).
+- **Sign-up details** (`4083f1c`): split name, strong password, passenger details, new-phone code.
+- **Sign-in layout** (`15ba8d4`): centered logo, heading and subtitle.
+- **Rename to iPasada** (`ef2fed6`): app names and a typeface.
+
+## 2026-11-28
+
+- **Minimal sign-in screen** in the style of Grab (`2274161`).
+- **Premium sign-in screen** for both apps (`8a4ec96`).
