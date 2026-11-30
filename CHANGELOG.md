@@ -3,6 +3,14 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-11-30
+
+- **Driver and Passenger APK portfolio and LinkedIn showcase kits**: added 14 Driver App (`iTrike
+  Rider`) mobile screenshots under `portfolio_assets/driver_apk/` and 19 Passenger App (`iTrike`)
+  mobile screenshots under `portfolio_assets/passenger_apk/`, along with separate kits
+  `PORTFOLIO_AND_LINKEDIN_SUMMARY_driver_apk.md` and
+  `PORTFOLIO_AND_LINKEDIN_SUMMARY_passenger_apk.md`.
+
 ## 2026-11-29
 
 - **SOS for drivers**: the rider app's trip screen now has the same slide-to-send SOS as the
