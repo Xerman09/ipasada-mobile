@@ -11,6 +11,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
   `PORTFOLIO_AND_LINKEDIN_SUMMARY_driver_apk.md` and
   `PORTFOLIO_AND_LINKEDIN_SUMMARY_passenger_apk.md`.
 
+## 2026-12-01
+
+- **Renew a paper (Phase 1)**: rider app → Account → Documents now has "Renew a paper" for the
+  driver's license, MTOP franchise and NBI clearance. Drivers enter the new valid-until date, take or
+  choose a photo, and send it; the screen shows when it is being checked, or why it wasn't accepted.
+  Once an admin approves it, an account on hold because of that paper becomes active again.
 ## 2026-11-29
 
 - **SOS for drivers**: the rider app's trip screen now has the same slide-to-send SOS as the

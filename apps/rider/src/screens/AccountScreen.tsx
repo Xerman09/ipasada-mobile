@@ -84,7 +84,7 @@ export function AccountScreen() {
               {e.days < 0 ? `Your ${e.what.toLowerCase()} has expired` : `Your ${e.what.toLowerCase()} expires in ${e.days} day${e.days === 1 ? '' : 's'}`}
             </Text>
             <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-300">
-              {e.days < 0 ? 'Your account is on hold until it’s renewed. Renew it, then contact iPasada support.' : 'Renew it early so you can keep driving without a break.'}
+              {e.days < 0 ? 'Your account is on hold until it’s renewed. Renew it, then send a photo from Documents.' : 'Renew it early so you can keep driving without a break.'}
             </Text>
           </View>
         </Pressable>

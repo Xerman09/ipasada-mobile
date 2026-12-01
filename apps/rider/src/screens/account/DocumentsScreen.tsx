@@ -1,9 +1,10 @@
-import { accountApi, type DocumentType, onboardingApi } from '@itrike/shared';
+import { accountApi, type DocumentType, driverApi, onboardingApi } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Badge, daysUntil, Page, Row, Section, shortDate } from '../../components/account/RiderUI';
+import { RENEWABLE_LABEL } from './RenewScreen';
 
 const DOC_LABEL: Record<DocumentType, string> = {
   LTO_LICENSE: 'LTO professional license',
@@ -25,13 +26,14 @@ function Expiry({ date }: { date: string | null | undefined }) {
 
 /**
  * The driver's license, TODA membership, tricycle and uploaded papers with their expiry dates,
- * from GET /auth/me and GET /driver/onboarding. Changes go through support, since an admin
- * re-checks them.
+ * from GET /auth/me and GET /driver/onboarding, plus Renew a paper (GET /driver/renewals): a
+ * renewed license, MTOP or NBI clearance counts once an admin checks it.
  */
 export function DocumentsScreen() {
   const router = useRouter();
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   const progress = useQuery({ queryKey: ['onboarding-progress'], queryFn: onboardingApi.progress });
+  const renewals = useQuery({ queryKey: ['renewals'], queryFn: driverApi.renewals });
 
   if (me.isLoading || progress.isLoading) {
     return (
@@ -72,7 +74,7 @@ export function DocumentsScreen() {
         />
       </Section>
 
-      <Section title="Papers on file" footer="Renewed your license, MTOP or another paper? Tell iPasada support. They’ll tell you how to send the new copy, and an admin checks it before it counts.">
+      <Section title="Papers on file" footer="Papers from your application, with their expiry dates. Renew them below.">
         {docs.length === 0 ? (
           <Row title="No papers on file" last />
         ) : (
@@ -89,8 +91,29 @@ export function DocumentsScreen() {
         )}
       </Section>
 
-      <Section>
-        <Row icon="chatbubble-ellipses-outline" title="Update my papers" subtitle="Tell iPasada support about a renewed paper" onPress={() => router.push({ pathname: '/me/support/new', params: { category: 'ACCOUNT' } })} last />
+      <Section title="Renew a paper" footer="Renewed your license, MTOP or NBI clearance? Send a photo here. It counts once an admin checks it, usually within a day.">
+        {(renewals.data?.papers ?? []).map((p, i, all) => {
+          const latest = renewals.data?.renewals.find((r) => r.document_type === p.document_type);
+          return (
+            <Row
+              key={p.document_type}
+              icon="cloud-upload-outline"
+              title={RENEWABLE_LABEL[p.document_type]}
+              subtitle={
+                latest?.status === 'PENDING'
+                  ? 'Renewal being checked'
+                  : latest?.status === 'REJECTED'
+                    ? 'Last renewal not accepted: tap to see why'
+                    : p.expires_on
+                      ? `Valid until ${shortDate(p.expires_on)}`
+                      : 'No expiry date on file'
+              }
+              right={latest?.status === 'PENDING' ? <Badge label="Checking" tone="amber" /> : latest?.status === 'REJECTED' ? <Badge label="Not accepted" tone="crimson" /> : <Expiry date={p.expires_on} />}
+              onPress={() => router.push({ pathname: '/me/renew', params: { type: p.document_type } })}
+              last={i === all.length - 1}
+            />
+          );
+        })}
       </Section>
     </Page>
   );

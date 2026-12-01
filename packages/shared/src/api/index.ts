@@ -338,8 +338,36 @@ export interface DriverEarnings {
   by_day: { day: string; passengers: number; fares: number; commission: number; kept: number }[];
 }
 
+/** Papers a working driver renews from the app. */
+export type RenewableType = 'LTO_LICENSE' | 'NBI_CLEARANCE' | 'MTOP_FRANCHISE';
+
+export interface Renewal {
+  id: string;
+  document_type: RenewableType;
+  expiration_date: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejection_reason: string | null;
+  submitted_at: string;
+  reviewed_at: string | null;
+}
+
+/** GET /driver/renewals: each renewable paper's current expiry, and recent renewals (newest first). */
+export interface RenewalStatus {
+  papers: { document_type: RenewableType; expires_on: string | null }[];
+  renewals: Renewal[];
+}
+
 export const driverApi = {
   ratings: () => apiClient.get<DriverRatings>('/driver/ratings').then((r) => r.data),
+  renewals: () => apiClient.get<RenewalStatus>('/driver/renewals').then((r) => r.data),
+  /** A renewed paper; it counts once an admin approves it in the portal. */
+  renew: async (type: RenewableType, expirationDate: string, photo: PhotoSource) => {
+    const form = new FormData();
+    form.append('document_type', type);
+    form.append('expiration_date', expirationDate);
+    form.append('file', (await photoPart(photo, type.toLowerCase())) as any);
+    return apiClient.post<{ message: string; renewal: Renewal }>('/driver/renewals', form, { ...multipart, timeout: 30000 }).then((r) => r.data);
+  },
   earnings: (days: 7 | 30 = 7) => apiClient.get<DriverEarnings>('/driver/earnings', { params: { days } }).then((r) => r.data),
   wallet: () => apiClient.get<Wallet>('/driver/wallet').then((r) => r.data),
   queueStatus: () => apiClient.get<QueueStatus>('/driver/queue/status').then((r) => r.data),
