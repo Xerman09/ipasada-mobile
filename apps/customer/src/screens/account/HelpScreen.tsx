@@ -1,3 +1,4 @@
+import { useHelpFaqs } from '@itrike/shared';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -7,6 +8,7 @@ import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 import { useTourStore } from '../../tour/tourStore';
 
 /** Answers describe how the app works today; keep them in step with the ride flow. */
+/** Shown until the portal's Help center questions load, and when offline. */
 const FAQ: { q: string; a: string }[] = [
   {
     q: 'What is the boarding PIN?',
@@ -49,6 +51,7 @@ function Faq({ q, a, last }: { q: string; a: string; last?: boolean }) {
 }
 
 export function HelpScreen() {
+  const faqs = useHelpFaqs('passenger', FAQ);
   const router = useRouter();
   return (
     <AccountPage>
@@ -66,8 +69,8 @@ export function HelpScreen() {
       </Section>
 
       <Section title="Common questions">
-        {FAQ.map((f, i) => (
-          <Faq key={f.q} {...f} last={i === FAQ.length - 1} />
+        {faqs.map((f, i) => (
+          <Faq key={f.q} {...f} last={i === faqs.length - 1} />
         ))}
       </Section>
 

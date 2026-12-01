@@ -752,3 +752,32 @@ export const appUpdateApi = {
   versionCheck: (app: AppName, versionCode: number) =>
     apiClient.get<VersionCheck>('/app/version-check', { params: { app, version_code: versionCode }, timeout: 10000 }).then((r) => r.data),
 };
+
+// --- Content edited in the portal (Help center, Terms, Privacy Policy) ----------------------
+
+export interface HelpFaq {
+  id: string;
+  q: string;
+  a: string;
+}
+
+/** A published legal document; the same shape as the bundled LegalDocument, plus what changed. */
+export interface PublishedLegalDocument {
+  id: 'terms' | 'privacy';
+  title: string;
+  version: string;
+  effective: string;
+  intro: string;
+  sections: { heading: string; body: string[] }[];
+  requires_reaccept: boolean;
+  change_summary: string | null;
+}
+
+export const contentApi = {
+  faqs: (app: 'passenger' | 'driver') => apiClient.get<{ faqs: HelpFaq[] }>('/content/faqs', { params: { app } }).then((r) => r.data.faqs),
+  legal: (doc: 'terms' | 'privacy') => apiClient.get<{ document: PublishedLegalDocument }>(`/content/legal/${doc}`).then((r) => r.data.document),
+  /** Documents changed since this person last accepted them. */
+  pendingConsents: () => apiClient.get<{ pending: PublishedLegalDocument[] }>('/me/consents/pending').then((r) => r.data.pending),
+  acceptConsents: (docs: ('terms' | 'privacy')[]) =>
+    apiClient.post<{ pending: PublishedLegalDocument[] }>('/me/consents/accept', { docs }).then((r) => r.data.pending),
+};

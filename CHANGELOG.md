@@ -13,6 +13,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-01
 
+- **Help and legal text from the portal, and "We updated our terms" (Phase 10)**: the Help
+  center in both apps shows the questions edited in the portal, and the Terms and Privacy Policy
+  screens (including the version on the sign-up consent step) show the published version. Each
+  keeps the text it shipped with as a fallback when offline or before anything is published. When
+  iPasada publishes a version that asks for acceptance again, signed-in passengers and drivers see
+  what changed, can read it in full, and must tap "I agree" (or sign out) to continue.
 - **Announcement banners (Phase 3)**: the passenger app's Ride tab (under the greeting) and the rider
   app's Dashboard show the newest announcement from iPasada or the TODA. Tap to read all of it, or
   close it to hide it for good. Promos show in blue. Built once in the shared package

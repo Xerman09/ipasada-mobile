@@ -10,3 +10,5 @@ export {
 } from './documents';
 export { LegalDocumentView } from './LegalDocumentView';
 export { LegalScreen } from './LegalScreen';
+export { ReacceptGate } from './ReacceptGate';
+export { useHelpFaqs, useLegalDocument } from './useContent';

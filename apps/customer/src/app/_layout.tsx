@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { AppUpdateModal, queryClient, useAuthStore, useBrandFonts, useIntroStore } from '@itrike/shared';
+import { AppUpdateModal, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useIntroStore } from '@itrike/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -91,6 +91,8 @@ export default function RootLayout() {
         <StatusBar style={user ? 'light' : 'dark'} />
         {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
         <AppUpdateModal app="customer" />
+        {/* Asks signed-in passengers to accept a changed Terms or Privacy Policy. */}
+        <ReacceptGate />
       </SafeAreaProvider>
     </QueryClientProvider>
   );

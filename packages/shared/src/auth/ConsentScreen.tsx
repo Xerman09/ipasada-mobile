@@ -3,7 +3,8 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { getConfig } from '../config';
-import { type LegalDocId, PRIVACY_VERSION, TERMS_VERSION, termsSummaryPoints } from '../legal/documents';
+import { type LegalDocId, termsSummaryPoints } from '../legal/documents';
+import { useLegalDocument } from '../legal/useContent';
 import { AuthScaffold, PrimaryButton, useAuthTone } from './AuthScaffold';
 import { useSignupStore } from './signupStore';
 
@@ -94,15 +95,17 @@ export function ConsentScreen() {
   const { privacyAccepted, termsAccepted, set } = useSignupStore();
   const driver = getConfig().allowedRole === 'DRIVER';
   const ready = privacyAccepted && termsAccepted;
+  const terms = useLegalDocument('terms');
+  const privacy = useLegalDocument('privacy');
 
   return (
     <AuthScaffold title="Review and accept" subtitle="Before you ride, please read how iPasada works and how we protect your personal data.">
-      <SummaryCard doc="terms" icon="document-text-outline" title="Terms of Service" tag={`Version ${TERMS_VERSION}`} points={termsSummaryPoints(driver)} />
+      <SummaryCard doc="terms" icon="document-text-outline" title="Terms of Service" tag={`Version ${terms.version}`} points={termsSummaryPoints(driver)} />
       <SummaryCard
         doc="privacy"
         icon="shield-checkmark-outline"
         title="Privacy Policy"
-        tag={`Version ${PRIVACY_VERSION} · RA 10173, Data Privacy Act of 2012`}
+        tag={`Version ${privacy.version} · RA 10173, Data Privacy Act of 2012`}
         points={privacyNoticePoints(driver)}
       />
 

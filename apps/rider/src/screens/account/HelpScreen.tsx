@@ -1,3 +1,4 @@
+import { useHelpFaqs } from '@itrike/shared';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -6,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Page, Row, Section } from '../../components/account/RiderUI';
 
 /** Answers describe how the rider app works today; keep them in step with the queue and trip flow. */
+/** Shown until the portal's Help center questions load, and when offline. */
 const FAQ: { q: string; a: string }[] = [
   {
     q: 'How do I join my terminal queue?',
@@ -48,12 +50,13 @@ function Faq({ q, a, last }: { q: string; a: string; last?: boolean }) {
 }
 
 export function HelpScreen() {
+  const faqs = useHelpFaqs('driver', FAQ);
   const router = useRouter();
   return (
     <Page>
       <Section title="Common questions">
-        {FAQ.map((f, i) => (
-          <Faq key={f.q} {...f} last={i === FAQ.length - 1} />
+        {faqs.map((f, i) => (
+          <Faq key={f.q} {...f} last={i === faqs.length - 1} />
         ))}
       </Section>
       <Section title="Still need help?">
