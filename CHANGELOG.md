@@ -13,6 +13,10 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-01
 
+- **Accessibility pass (Phase 18):** every tappable element in both apps now tells screen readers
+  what it is; the last two were the "Close" backdrops behind bottom sheets. Grey hint text on
+  white in the passenger app (section titles, times, the version line) is darker, so it meets the
+  4.5:1 contrast minimum. Both apps follow the phone's text size setting.
 - **Rider app catch-up (Phase 16)**:
   - **Filipino:** a new Account → Language setting (English or Filipino) is saved to the driver's
     account, as in the passenger app. Filipino covers the tab bar, the Account tab and the new

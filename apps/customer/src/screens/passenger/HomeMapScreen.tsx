@@ -237,7 +237,7 @@ export function HomeMapScreen() {
         note={
           <View className="mt-5 flex-row items-center gap-1.5">
             <Ionicons name="lock-closed" size={13} color="#94A3B8" />
-            <Text className="font-jakarta text-[13px] text-slate-400">Used only while you book and ride.</Text>
+            <Text className="font-jakarta text-[13px] text-slate-500">Used only while you book and ride.</Text>
           </View>
         }
       />,

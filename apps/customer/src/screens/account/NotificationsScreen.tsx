@@ -96,13 +96,13 @@ export function NotificationsScreen() {
                 {!item.read && <View className="size-2 rounded-full bg-brand-amber" accessibilityLabel="New" />}
               </View>
               <Text className="font-jakarta text-[14px] leading-5 text-slate-600">{item.body}</Text>
-              <Text className="mt-1 font-jakarta text-[12px] text-slate-400">{when(item.created_at)}</Text>
+              <Text className="mt-1 font-jakarta text-[12px] text-slate-500">{when(item.created_at)}</Text>
             </View>
           </Pressable>
         );
       }}
       ListEmptyComponent={<EmptyState icon="notifications-outline" title="No notifications" body="Refunds, lost item updates, discount checks and support replies from the last 30 days show here." />}
-      ListFooterComponent={(inbox.data?.data.length ?? 0) > 0 ? <Text className="py-3 text-center font-jakarta text-[12px] text-slate-400">Showing the last 30 days</Text> : undefined}
+      ListFooterComponent={(inbox.data?.data.length ?? 0) > 0 ? <Text className="py-3 text-center font-jakarta text-[12px] text-slate-500">Showing the last 30 days</Text> : undefined}
     />
   );
 }

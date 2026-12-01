@@ -24,7 +24,7 @@ export function AccountPage({ children, edges = false }: { children: ReactNode; 
 export function Section({ title, footer, children }: { title?: string; footer?: ReactNode; children: ReactNode }) {
   return (
     <View>
-      {title && <Text className="mb-2 px-1 font-jakarta-bold text-[12px] uppercase tracking-[0.8px] text-slate-400">{title}</Text>}
+      {title && <Text className="mb-2 px-1 font-jakarta-bold text-[12px] uppercase tracking-[0.8px] text-slate-500">{title}</Text>}
       <View className="overflow-hidden rounded-2xl border border-slate-100 bg-white">{children}</View>
       {footer && typeof footer === 'string' ? (
         <Text className="mt-2 px-1 font-jakarta text-[13px] leading-5 text-slate-500">{footer}</Text>
@@ -212,7 +212,7 @@ export function ConfirmSheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <Pressable className="flex-1 justify-end bg-black/40" onPress={onCancel} accessibilityLabel="Close">
+      <Pressable className="flex-1 justify-end bg-black/40" onPress={onCancel} accessibilityRole="button" accessibilityLabel="Close">
         <Pressable
           className="gap-3 rounded-t-3xl bg-white px-5 pt-6"
           style={{ paddingBottom: insets.bottom + 20 }}

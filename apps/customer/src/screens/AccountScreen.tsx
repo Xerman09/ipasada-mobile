@@ -150,7 +150,7 @@ export function AccountScreen() {
         <Pressable onPress={go('/me/delete')} accessibilityRole="button" hitSlop={8}>
           <Text className="font-jakarta-semibold text-[14px] text-slate-500 underline">{t('account.delete')}</Text>
         </Pressable>
-        <Text className="font-jakarta text-[12px] text-slate-400">iPasada {appVersionLabel()}</Text>
+        <Text className="font-jakarta text-[12px] text-slate-500">iPasada {appVersionLabel()}</Text>
       </View>
 
       <ConfirmSheet

@@ -155,7 +155,7 @@ export function ConfirmSheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <Pressable className="flex-1 justify-end bg-black/50" onPress={onCancel} accessibilityLabel="Close">
+      <Pressable className="flex-1 justify-end bg-black/50" onPress={onCancel} accessibilityRole="button" accessibilityLabel="Close">
         <Pressable className="gap-3 rounded-t-3xl bg-brand-navy px-5 pt-6" style={{ paddingBottom: insets.bottom + 20 }} onPress={(e) => e.stopPropagation()}>
           <Text className="font-jakarta-extrabold text-[20px] text-white">{title}</Text>
           {body && <Text className="font-jakarta text-[15px] leading-[22px] text-slate-300">{body}</Text>}
