@@ -183,6 +183,23 @@ export const discountApi = {
   },
 };
 
+// --- Announcements (banners from iPasada or the TODA) -------------------------------------
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  kind: 'INFO' | 'PROMO';
+  starts_at: string;
+  ends_at: string | null;
+}
+
+export const announcementApi = {
+  /** Live announcements for this person, not yet dismissed, newest first. */
+  list: () => apiClient.get<Announcement[]>('/announcements').then((r) => r.data),
+  dismiss: (id: string) => apiClient.post(`/announcements/${id}/dismiss`).then((r) => r.data),
+};
+
 // --- Support (Help center) ----------------------------------------------------------------
 
 export type SupportCategory = 'RIDE_ISSUE' | 'LOST_ITEM' | 'PAYMENT' | 'SAFETY' | 'ACCOUNT' | 'OTHER';

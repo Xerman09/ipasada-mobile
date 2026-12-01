@@ -1,4 +1,5 @@
 import {
+  AnnouncementBanner,
   authErrorMessage,
   driverApi,
   LiveBadge,
@@ -132,11 +133,13 @@ export function DriverDashboardScreen() {
           onRefresh={() => {
             wallet.refetch();
             queue.refetch();
+            void queryClient.invalidateQueries({ queryKey: ['announcements'] });
           }}
           tintColor="#F59E0B"
         />
       }
     >
+      <AnnouncementBanner />
       <View className="flex-row items-center justify-between">
         <View>
           <Text className="text-xl font-semibold text-white">Hi {user.full_name?.split(' ')[0] ?? 'there'}</Text>

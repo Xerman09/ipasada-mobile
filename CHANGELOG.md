@@ -13,6 +13,10 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-01
 
+- **Announcement banners (Phase 3)**: the passenger app's Ride tab (under the greeting) and the rider
+  app's Dashboard show the newest announcement from iPasada or the TODA. Tap to read all of it, or
+  close it to hide it for good. Promos show in blue. Built once in the shared package
+  (`AnnouncementBanner`).
 - **Conduct notices (Phase 2)**: rider app → Account → Conduct notices lists warnings and
   suspensions from iPasada or the TODA, with the reason, and shows "You are suspended" with the end
   time while a suspension is in force. A badge on Account shows how many are new; opening the screen

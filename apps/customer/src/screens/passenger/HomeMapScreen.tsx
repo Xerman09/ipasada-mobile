@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { type LatLng, placesApi, type SavedPlace, useAuthStore, useDeviceLocation } from '@itrike/shared';
+import { AnnouncementBanner, type LatLng, placesApi, type SavedPlace, useAuthStore, useDeviceLocation } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
@@ -31,6 +31,7 @@ function Header({ name }: { name: string }) {
         {greetingFor(new Date())}, {name}
       </Text>
       <Text className="mt-0.5 font-jakarta-extrabold text-[26px] leading-8 tracking-[-0.6px] text-brand-navy">Where to today?</Text>
+      <AnnouncementBanner className="mt-3" />
     </View>
   );
 }

@@ -23,4 +23,5 @@ export { LoginScreen, normalizePhone } from './ui/LoginScreen';
 
 export { AppUpdateModal } from './components/AppUpdateModal';
 export { SosSlider } from './components/SosSlider';
+export { AnnouncementBanner } from './components/AnnouncementBanner';
 export { installedVersionCode, useAppUpdateCheck } from './hooks/useAppUpdateCheck';
