@@ -28,6 +28,7 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/documents', 'Documents and tricycle'],
   ['me/emergency-contacts', 'Emergency contacts'],
   ['me/renew', 'Renew a paper'],
+  ['me/conduct', 'Conduct notices'],
   ['me/help', 'Help center'],
   ['me/support/index', 'My requests'],
   ['me/support/new', 'Contact support'],

@@ -39,6 +39,7 @@ export function AccountScreen() {
   const ratings = useQuery({ queryKey: ['driver-ratings'], queryFn: driverApi.ratings });
   const week = useQuery({ queryKey: ['driver-earnings', 7], queryFn: () => driverApi.earnings(7) });
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
+  const conduct = useQuery({ queryKey: ['conduct'], queryFn: driverApi.conduct });
   const [confirmOut, setConfirmOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const go = (href: Href) => () => router.push(href);
@@ -98,6 +99,13 @@ export function AccountScreen() {
           onPress={go('/me/ratings')}
         />
         <Row icon="stats-chart-outline" title="Earnings" subtitle={week.data ? `This week: ${peso(week.data.totals.kept)} kept from ${week.data.totals.passengers} passengers` : null} onPress={go('/me/earnings')} />
+        <Row
+          icon="shield-outline"
+          title="Conduct notices"
+          subtitle={conduct.data ? (conduct.data.active_suspension ? 'You are suspended. Tap to see why.' : conduct.data.notices.length ? `${conduct.data.notices.length} on your record` : 'No warnings. Keep it up!') : null}
+          right={conduct.data?.unread ? <Badge label={`${conduct.data.unread} new`} tone="crimson" /> : null}
+          onPress={go('/me/conduct')}
+        />
         <Row icon="document-text-outline" title="Documents and tricycle" subtitle={toda ? `${toda.toda_code ?? toda.toda_name} · body no. ${toda.body_number}` : null} onPress={go('/me/documents')} last />
       </Section>
 

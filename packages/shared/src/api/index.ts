@@ -357,9 +357,31 @@ export interface RenewalStatus {
   renewals: Renewal[];
 }
 
+/** A warning or suspension on the driver's record (GET /driver/conduct). No staff names. */
+export interface ConductNotice {
+  id: string;
+  action: 'WARNING' | 'SUSPENSION';
+  category: 'SAFETY' | 'RUDENESS' | 'OVERCHARGING' | 'ROUTE' | 'NO_SHOW' | 'OTHER';
+  reason: string;
+  suspended_until: string | null;
+  /** A suspension still in force. */
+  active: boolean;
+  lifted_at: string | null;
+  acknowledged_at: string | null;
+  created_at: string;
+}
+
+export interface ConductNotices {
+  unread: number;
+  active_suspension: ConductNotice | null;
+  notices: ConductNotice[];
+}
+
 export const driverApi = {
   ratings: () => apiClient.get<DriverRatings>('/driver/ratings').then((r) => r.data),
   renewals: () => apiClient.get<RenewalStatus>('/driver/renewals').then((r) => r.data),
+  conduct: () => apiClient.get<ConductNotices>('/driver/conduct').then((r) => r.data),
+  acknowledgeConduct: (id: string) => apiClient.post<ConductNotice>(`/driver/conduct/${id}/acknowledge`).then((r) => r.data),
   /** A renewed paper; it counts once an admin approves it in the portal. */
   renew: async (type: RenewableType, expirationDate: string, photo: PhotoSource) => {
     const form = new FormData();

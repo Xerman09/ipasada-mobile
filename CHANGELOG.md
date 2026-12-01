@@ -13,6 +13,10 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-01
 
+- **Conduct notices (Phase 2)**: rider app → Account → Conduct notices lists warnings and
+  suspensions from iPasada or the TODA, with the reason, and shows "You are suspended" with the end
+  time while a suspension is in force. A badge on Account shows how many are new; opening the screen
+  marks them read.
 - **Renew a paper (Phase 1)**: rider app → Account → Documents now has "Renew a paper" for the
   driver's license, MTOP franchise and NBI clearance. Drivers enter the new valid-until date, take or
   choose a photo, and send it; the screen shows when it is being checked, or why it wasn't accepted.
