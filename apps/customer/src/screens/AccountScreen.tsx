@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, placesApi, useAuthStore } from '@itrike/shared';
+import { accountApi, inboxApi, placesApi, useAuthStore } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -26,6 +26,8 @@ export function AccountScreen() {
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   const places = useQuery({ queryKey: ['places'], queryFn: placesApi.list, staleTime: 60_000 });
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
+  const inbox = useQuery({ queryKey: ['inbox'], queryFn: inboxApi.list, staleTime: 60_000 });
+  const unread = inbox.data?.unread ?? 0;
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -116,6 +118,13 @@ export function AccountScreen() {
       </Section>
 
       <Section title={t('account.section.activity')}>
+        <Row
+          icon="notifications-outline"
+          title={t('account.notifications')}
+          subtitle={t('account.notifications.sub')}
+          right={unread > 0 ? <Badge label={t('account.notifications.new', { n: unread })} tone="amber" /> : undefined}
+          onPress={go('/me/notifications')}
+        />
         <Row icon="time-outline" title={t('account.rides')} subtitle={t('account.rides.sub')} onPress={go('/me/rides')} last />
       </Section>
 

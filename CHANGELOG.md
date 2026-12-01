@@ -13,6 +13,14 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-01
 
+- **Passenger app catch-up (Phase 15)**:
+  - **Notifications inbox** (Account → Notifications): the last 30 days of updates in one place,
+    such as refunds, lost items, discount checks and support replies. A count shows on the Account
+    tab when something is new. Tapping an update opens the ride, Help, support or discount screen.
+  - **Lost and found:** Help center now lists "My lost items", each marked "Looking for it",
+    "Found", "Returned" or "Not found", with the TODA's or iPasada's note.
+  - **Refunds:** a refunded ride shows a green "Refunded ₱…" tag in Ride history.
+  - The shared package has new `inboxApi` and `lostItemApi`, and ride history items carry `refund`.
 - **Ads in the passenger app (Phase 13)**: ads approved in the portal now show in four spots,
   each a small card labelled "Sponsored" that can be hidden for the day:
   - the Ride tab, under the Home/Work shortcuts, before a drop-off is picked (a slim row);

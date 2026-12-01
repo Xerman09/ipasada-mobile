@@ -201,6 +201,42 @@ export const announcementApi = {
   dismiss: (id: string) => apiClient.post(`/announcements/${id}/dismiss`).then((r) => r.data),
 };
 
+// --- Notifications inbox (both apps) and lost items (passenger) ------------------------------
+
+export interface InboxNotification {
+  id: string;
+  /** For example REFUND, LOST_ITEM, DISCOUNT_REVIEWED, SUPPORT_REPLY. */
+  type: string | null;
+  title: string;
+  body: string;
+  data: { booking_id?: string; lost_item_id?: string; ticket_id?: string; application_id?: string } | null;
+  read: boolean;
+  created_at: string;
+}
+
+export const inboxApi = {
+  /** The last 30 days, newest first. */
+  list: () => apiClient.get<{ unread: number; data: InboxNotification[] }>('/me/notifications').then((r) => r.data),
+  markRead: () => apiClient.post<{ unread: number }>('/me/notifications/read').then((r) => r.data),
+};
+
+export type LostItemStatus = 'REPORTED' | 'FOUND' | 'RETURNED' | 'NOT_FOUND';
+
+export interface LostItemReport {
+  id: string;
+  description: string;
+  status: LostItemStatus;
+  note: string | null;
+  ride: { id: string; date: string | null; dropoff: string | null } | null;
+  reported_at: string;
+  updated_at: string;
+}
+
+export const lostItemApi = {
+  /** The passenger's own reports (made through Help → Report a problem → Lost item). */
+  mine: () => apiClient.get<LostItemReport[]>('/me/lost-items').then((r) => r.data),
+};
+
 // --- Ads (passenger app; campaigns approved in the portal) ----------------------------------
 
 /** Spots in the passenger app where an ad can show. Never during a trip, SOS, sign-up or payment. */
@@ -728,6 +764,8 @@ export interface RideHistoryItem {
   driver: { first_name: string | null; plate_number: string | null } | null;
   created_at: string;
   dropped_off_at: string | null;
+  /** Set when iPasada refunded this ride's fare (approved in the portal). */
+  refund?: { amount: number; refunded_at: string | null } | null;
 }
 
 export const passengerApi = {

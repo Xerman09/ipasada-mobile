@@ -48,6 +48,7 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
       <View className="flex-row flex-wrap items-center gap-2">
         <Badge label={status.label} tone={status.tone} />
         <Badge label={ride.trip_type === 'IRIDE' ? 'iRide' : 'weRide'} />
+        {ride.refund && <Badge label={`Refunded ${peso(ride.refund.amount)}`} tone="emerald" icon="cash-outline" />}
         {ride.driver?.first_name && (
           <Text className="font-jakarta text-[13px] text-slate-500">
             {ride.driver.first_name}

@@ -1,10 +1,11 @@
-import { useHelpFaqs } from '@itrike/shared';
+import { type LostItemReport, lostItemApi, useHelpFaqs } from '@itrike/shared';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { AccountPage, Row, Section } from '../../components/account/AccountUI';
+import { AccountPage, Badge, Row, Section } from '../../components/account/AccountUI';
 import { useTourStore } from '../../tour/tourStore';
 
 /** Answers describe how the app works today; keep them in step with the ride flow. */
@@ -50,6 +51,43 @@ function Faq({ q, a, last }: { q: string; a: string; last?: boolean }) {
   );
 }
 
+const LOST_STATUS: Record<LostItemReport['status'], { label: string; tone: 'amber' | 'emerald' | 'sky' | 'neutral' }> = {
+  REPORTED: { label: 'Looking for it', tone: 'amber' },
+  FOUND: { label: 'Found', tone: 'sky' },
+  RETURNED: { label: 'Returned', tone: 'emerald' },
+  NOT_FOUND: { label: 'Not found', tone: 'neutral' },
+};
+
+/** Lost item reports and where each stands; updated by the TODA or iPasada in the portal. */
+function LostItems() {
+  const items = useQuery({ queryKey: ['lost-items'], queryFn: lostItemApi.mine, staleTime: 60_000 });
+  const list = items.data ?? [];
+  if (list.length === 0) return null;
+  return (
+    <Section title="My lost items" footer="We also send you a notification when the status changes.">
+      {list.map((item, i) => {
+        const status = LOST_STATUS[item.status];
+        const day = item.ride?.date ?? item.reported_at;
+        return (
+          <View key={item.id} className={`gap-1.5 px-4 py-3.5 ${i === list.length - 1 ? '' : 'border-b border-slate-100'}`}>
+            <View className="flex-row items-start gap-3">
+              <Text className="flex-1 font-jakarta-semibold text-[15px] text-brand-navy" numberOfLines={2}>
+                {item.description}
+              </Text>
+              <Badge label={status.label} tone={status.tone} />
+            </View>
+            <Text className="font-jakarta text-[12px] text-slate-500">
+              Ride on {new Date(day).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
+              {item.ride?.dropoff ? ` · to ${item.ride.dropoff}` : ''}
+            </Text>
+            {item.note && <Text className="font-jakarta text-[14px] leading-5 text-slate-700">{item.note}</Text>}
+          </View>
+        );
+      })}
+    </Section>
+  );
+}
+
 export function HelpScreen() {
   const faqs = useHelpFaqs('passenger', FAQ);
   const router = useRouter();
@@ -67,6 +105,8 @@ export function HelpScreen() {
           last
         />
       </Section>
+
+      <LostItems />
 
       <Section title="Common questions">
         {faqs.map((f, i) => (
