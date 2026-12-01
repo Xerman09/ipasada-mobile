@@ -1,10 +1,11 @@
 import { authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, useAuthStore, useChannel } from '@itrike/shared';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AdCard } from '../../ads/AdCard';
+import { ConfirmSheet } from '../../components/account/AccountUI';
 import { BoardingPinCard } from '../../components/BoardingPinCard';
 import { RatingModal } from '../../components/RatingModal';
 import { ActiveTripScreen } from './ActiveTripScreen';
@@ -23,6 +24,21 @@ export function BookingScreen() {
   const queryClient = useQueryClient();
   // Opens by itself once the ride is completed and not yet rated; "Skip" closes it.
   const [ratingOpen, setRatingOpen] = useState(true);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const cancel = useMutation({
+    mutationFn: () => passengerApi.cancel(id),
+    onSuccess: () => {
+      setConfirmCancel(false);
+      queryClient.invalidateQueries({ queryKey: ['booking', id] });
+      queryClient.invalidateQueries({ queryKey: ['ride-history'] });
+    },
+    onError: (e) => {
+      setConfirmCancel(false);
+      setCancelError(authErrorMessage(e));
+      queryClient.invalidateQueries({ queryKey: ['booking', id] });
+    },
+  });
 
   const query = useQuery({
     queryKey: ['booking', id],
@@ -61,8 +77,10 @@ export function BookingScreen() {
   let title: string;
   let body: string;
   if (booking.status === 'CANCELLED') {
-    title = 'No tricycle took this ride';
-    body = 'All nearby drivers passed or none were free. You were not charged. Try again in a few minutes.';
+    title = cancel.isSuccess ? 'Booking cancelled' : 'This booking was cancelled';
+    body = cancel.isSuccess
+      ? 'You were not charged. Book again whenever you are ready.'
+      : 'No driver took it, or you cancelled it. You were not charged.';
   } else if (booking.status === 'BOARDED') {
     title = 'You are on your way';
     body = 'Enjoy the ride. The live trip view is coming next.';
@@ -97,6 +115,20 @@ export function BookingScreen() {
 
       {searching && <AdCard placement="SEARCHING" />}
 
+      {searching && (
+        <Pressable
+          onPress={() => {
+            setCancelError(null);
+            setConfirmCancel(true);
+          }}
+          accessibilityRole="button"
+          className="items-center rounded-xl border border-slate-300 py-3 active:bg-slate-100"
+        >
+          <Text className="text-base font-semibold text-brand-crimson">Cancel booking</Text>
+        </Pressable>
+      )}
+      {cancelError && <Text className="text-center text-sm text-brand-crimson">{cancelError}</Text>}
+
       <View className="gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
         <View className="flex-row justify-between">
           <Text className="text-sm text-slate-600">{ride} fare</Text>
@@ -127,6 +159,18 @@ export function BookingScreen() {
           <Text className="text-base font-semibold text-brand-navy">Back to the map</Text>
         </Pressable>
       )}
+
+      <ConfirmSheet
+        visible={confirmCancel}
+        title="Cancel this booking?"
+        body="It’s free while we’re still looking for a tricycle. Once a driver accepts, you can no longer cancel here."
+        confirmLabel="Cancel booking"
+        cancelLabel="Keep looking"
+        destructive
+        busy={cancel.isPending}
+        onConfirm={() => cancel.mutate()}
+        onCancel={() => setConfirmCancel(false)}
+      />
 
       {booking.status === 'COMPLETED' && !booking.rating && (
         <RatingModal bookingId={booking.id} driverName={trip?.driver.first_name ?? null} visible={ratingOpen} onClose={() => setRatingOpen(false)} />

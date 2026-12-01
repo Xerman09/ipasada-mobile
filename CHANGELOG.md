@@ -13,6 +13,9 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-01
 
+- **Cancel a booking:** while the app is still looking for a tricycle, a "Cancel booking" button
+  (with a "Keep looking" option) cancels it for free. Once a driver has accepted it can no longer
+  be cancelled there, and the app says so. New `passengerApi.cancel` in the shared package.
 - **Accessibility pass (Phase 18):** every tappable element in both apps now tells screen readers
   what it is; the last two were the "Close" backdrops behind bottom sheets. Grey hint text on
   white in the passenger app (section titles, times, the version line) is darker, so it meets the

@@ -804,6 +804,8 @@ export const passengerApi = {
       .then((r) => r.data),
   booking: (id: string) =>
     apiClient.get<{ booking: PassengerBooking; dispatch: DispatchSummary; trip: PassengerTrip | null }>(`/passenger/bookings/${id}`).then((r) => r.data),
+  /** Free while still looking for a driver; 409 BOOKING_ALREADY_TAKEN once a driver accepted. */
+  cancel: (id: string) => apiClient.post<{ message: string; booking: PassengerBooking }>(`/passenger/bookings/${id}/cancel`).then((r) => r.data),
   rate: (id: string, rating: number, feedback?: string) =>
     apiClient.post<{ message: string; rating: number }>(`/passenger/bookings/${id}/rating`, { rating, feedback: feedback || undefined }).then((r) => r.data),
   resolveQr: (hash: string, from?: LatLng) => apiClient.get<QrResolution>(`/qr/${hash}`, { params: from }).then((r) => r.data),
