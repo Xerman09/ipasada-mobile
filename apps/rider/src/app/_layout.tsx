@@ -9,6 +9,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { IncomingRideModal } from '../components/IncomingRideModal';
+import { LocaleSync } from '../i18n';
 // Defines the background location task at load, before anything renders.
 import { startTripTracking, stopTripTracking } from '../services/locationTask';
 import { startOfflineSync } from '../services/offlineQueue';
@@ -25,6 +26,10 @@ const header = {
 const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/ratings', 'My ratings'],
   ['me/earnings', 'Earnings'],
+  ['me/wallet', 'Wallet'],
+  ['me/notifications', 'Notifications'],
+  ['me/lost-items', 'Lost and found'],
+  ['me/language', 'Language'],
   ['me/documents', 'Documents and tricycle'],
   ['me/emergency-contacts', 'Emergency contacts'],
   ['me/renew', 'Renew a paper'],
@@ -140,6 +145,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
+        <LocaleSync />
         {isHydrated && fontsReady ? <RootNavigator /> : <Spinner />}
         <StatusBar style="light" />
         {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}

@@ -13,6 +13,18 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-01
 
+- **Rider app catch-up (Phase 16)**:
+  - **Filipino:** a new Account → Language setting (English or Filipino) is saved to the driver's
+    account, as in the passenger app. Filipino covers the tab bar, the Account tab and the new
+    screens; other screens stay in English for now.
+  - **Wallet** (Account → Wallet): the balance and the last 20 movements. Changes made by iPasada
+    in the portal are marked "Adjusted by iPasada" with the reason given.
+  - **Notifications inbox** (Account → Notifications): the last 30 days of updates, such as wallet
+    changes, lost items and support replies, with a "new" count on the Account tab.
+  - **Lost and found** (Account → Lost and found): items passengers left in the tricycle and the
+    driver's own reports, with their status and the TODA's note. "I found something" opens the
+    support form with the trip to choose, so the right passenger is told.
+  - New `driverApi.lostItems`, `preferences` and `setLocale` in the shared package.
 - **Passenger app catch-up (Phase 15)**:
   - **Notifications inbox** (Account → Notifications): the last 30 days of updates in one place,
     such as refunds, lost items, discount checks and support replies. A count shows on the Account

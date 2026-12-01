@@ -376,7 +376,20 @@ export interface Wallet {
   balance: number;
   is_locked: boolean;
   message: string | null;
-  transactions: { id: string; amount: string; type: string; description: string | null; created_at: string }[];
+  /** type is EARNING, COMMISSION, TOPUP, ADJUSTMENT and so on; source ADMIN marks a portal adjustment. */
+  transactions: { id: string; amount: string; type: string; source?: string | null; description: string | null; created_at: string }[];
+}
+
+/** GET /driver/lost-items: things left in this driver's tricycle. The passenger is never named. */
+export interface DriverLostItem {
+  id: string;
+  description: string;
+  status: 'REPORTED' | 'FOUND' | 'RETURNED' | 'NOT_FOUND';
+  note: string | null;
+  /** True for the driver's own "I found something" reports. */
+  reported_by_me: boolean;
+  ride: { id: string; date: string | null; dropoff: string | null } | null;
+  reported_at: string;
 }
 
 /** One passenger on the driver's current trip (GET /driver/trips/current, Task 9.6). */
@@ -492,6 +505,9 @@ export const driverApi = {
   },
   earnings: (days: 7 | 30 = 7) => apiClient.get<DriverEarnings>('/driver/earnings', { params: { days } }).then((r) => r.data),
   wallet: () => apiClient.get<Wallet>('/driver/wallet').then((r) => r.data),
+  lostItems: () => apiClient.get<DriverLostItem[]>('/driver/lost-items').then((r) => r.data),
+  preferences: () => apiClient.get<{ locale: 'en' | 'fil' }>('/driver/preferences').then((r) => r.data),
+  setLocale: (locale: 'en' | 'fil') => apiClient.patch<{ locale: 'en' | 'fil' }>('/driver/preferences', { locale }).then((r) => r.data),
   queueStatus: () => apiClient.get<QueueStatus>('/driver/queue/status').then((r) => r.data),
   trips: (page = 1) =>
     apiClient.get<{ data: DriverTripSummary[]; meta: { total: number; last_page: number } }>('/driver/trips', { params: { page } }).then((r) => r.data),

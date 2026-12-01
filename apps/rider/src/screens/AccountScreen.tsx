@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, driverApi, useAuthStore } from '@itrike/shared';
+import { accountApi, driverApi, inboxApi, useAuthStore } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Badge, ConfirmSheet, daysUntil, Page, peso, Row, Section } from '../components/account/RiderUI';
+import { useLocale, useT } from '../i18n';
 
 const STATUS: Record<string, { label: string; tone: 'emerald' | 'amber' | 'crimson' | 'neutral' }> = {
   APPROVED: { label: 'Approved', tone: 'emerald' },
@@ -29,10 +30,13 @@ function appVersion() {
 
 /**
  * The rider app's Account tab: who you are and your standing, reminders before your license or
- * MTOP expires, then your ratings, earnings, documents, help and sign-out.
+ * MTOP expires, then driving, money (wallet, notifications, lost and found), safety, help and
+ * sign-out. In English or Filipino (Account → Language).
  */
 export function AccountScreen() {
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const user = useAuthStore((s) => s.user)!;
   const signOut = useAuthStore((s) => s.signOut);
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
@@ -40,6 +44,8 @@ export function AccountScreen() {
   const week = useQuery({ queryKey: ['driver-earnings', 7], queryFn: () => driverApi.earnings(7) });
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
   const conduct = useQuery({ queryKey: ['conduct'], queryFn: driverApi.conduct });
+  const wallet = useQuery({ queryKey: ['wallet'], queryFn: driverApi.wallet });
+  const inbox = useQuery({ queryKey: ['inbox'], queryFn: inboxApi.list, staleTime: 60_000 });
   const [confirmOut, setConfirmOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const go = (href: Href) => () => router.push(href);
@@ -50,11 +56,27 @@ export function AccountScreen() {
   const status = profile ? (STATUS[profile.verification_status] ?? { label: profile.verification_status, tone: 'neutral' as const }) : null;
   const name = me.data?.full_name ?? user.full_name ?? 'Driver';
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?';
+  const unread = inbox.data?.unread ?? 0;
 
   const expiring = [
-    { what: 'Driver’s license', days: daysUntil(profile?.license_expiration_date) },
-    { what: 'MTOP franchise', days: daysUntil(vehicle?.mtop_expiration_date) },
+    { what: t('paper.license'), days: daysUntil(profile?.license_expiration_date) },
+    { what: t('paper.mtop'), days: daysUntil(vehicle?.mtop_expiration_date) },
   ].filter((e): e is { what: string; days: number } => e.days !== null && e.days <= WARN_DAYS);
+
+  const ratingsSub = ratings.data
+    ? ratings.data.total === 0
+      ? t('account.ratings.none')
+      : ratings.data.total === 1
+        ? t('account.ratings.one')
+        : t('account.ratings.count', { n: ratings.data.total })
+    : null;
+  const conductSub = conduct.data
+    ? conduct.data.active_suspension
+      ? t('account.conduct.suspended')
+      : conduct.data.notices.length
+        ? t('account.conduct.count', { n: conduct.data.notices.length })
+        : t('account.conduct.none')
+    : null;
 
   return (
     <Page>
@@ -82,65 +104,82 @@ export function AccountScreen() {
           <Ionicons name="alert-circle" size={20} color={e.days < 0 ? '#FCA5A5' : '#FCD34D'} />
           <View className="flex-1">
             <Text className="font-jakarta-bold text-[15px] text-white">
-              {e.days < 0 ? `Your ${e.what.toLowerCase()} has expired` : `Your ${e.what.toLowerCase()} expires in ${e.days} day${e.days === 1 ? '' : 's'}`}
+              {e.days < 0 ? t('account.expired', { what: e.what }) : e.days === 1 ? t('account.expires.one', { what: e.what }) : t('account.expires', { what: e.what, n: e.days })}
             </Text>
-            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-300">
-              {e.days < 0 ? 'Your account is on hold until it’s renewed. Renew it, then send a photo from Documents.' : 'Renew it early so you can keep driving without a break.'}
-            </Text>
+            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-300">{e.days < 0 ? t('account.expired.body') : t('account.expires.body')}</Text>
           </View>
         </Pressable>
       ))}
 
-      <Section title="Driving">
+      <Section title={t('account.section.driving')}>
+        <Row icon="star-outline" title={t('account.ratings')} subtitle={ratingsSub} onPress={go('/me/ratings')} />
         <Row
-          icon="star-outline"
-          title="My ratings"
-          subtitle={ratings.data ? (ratings.data.total ? `${ratings.data.total} rating${ratings.data.total === 1 ? '' : 's'} from passengers` : 'No ratings yet') : null}
-          onPress={go('/me/ratings')}
+          icon="stats-chart-outline"
+          title={t('account.earnings')}
+          subtitle={week.data ? t('account.earnings.week', { kept: peso(week.data.totals.kept), n: week.data.totals.passengers }) : null}
+          onPress={go('/me/earnings')}
         />
-        <Row icon="stats-chart-outline" title="Earnings" subtitle={week.data ? `This week: ${peso(week.data.totals.kept)} kept from ${week.data.totals.passengers} passengers` : null} onPress={go('/me/earnings')} />
         <Row
           icon="shield-outline"
-          title="Conduct notices"
-          subtitle={conduct.data ? (conduct.data.active_suspension ? 'You are suspended. Tap to see why.' : conduct.data.notices.length ? `${conduct.data.notices.length} on your record` : 'No warnings. Keep it up!') : null}
-          right={conduct.data?.unread ? <Badge label={`${conduct.data.unread} new`} tone="crimson" /> : null}
+          title={t('account.conduct')}
+          subtitle={conductSub}
+          right={conduct.data?.unread ? <Badge label={t('account.conduct.new', { n: conduct.data.unread })} tone="crimson" /> : null}
           onPress={go('/me/conduct')}
         />
-        <Row icon="document-text-outline" title="Documents and tricycle" subtitle={toda ? `${toda.toda_code ?? toda.toda_name} · body no. ${toda.body_number}` : null} onPress={go('/me/documents')} last />
+        <Row
+          icon="document-text-outline"
+          title={t('account.documents')}
+          subtitle={toda ? t('account.documents.sub', { toda: toda.toda_code ?? toda.toda_name ?? '', body: toda.body_number ?? '' }) : null}
+          onPress={go('/me/documents')}
+          last
+        />
       </Section>
 
-      <Section title="Safety">
+      <Section title={t('account.section.money')}>
+        <Row icon="wallet-outline" title={t('account.wallet')} subtitle={wallet.data ? t('account.wallet.sub', { balance: peso(wallet.data.balance) }) : null} onPress={go('/me/wallet')} />
+        <Row
+          icon="notifications-outline"
+          title={t('account.notifications')}
+          subtitle={t('account.notifications.sub')}
+          right={unread > 0 ? <Badge label={t('account.notifications.new', { n: unread })} tone="amber" /> : null}
+          onPress={go('/me/notifications')}
+        />
+        <Row icon="briefcase-outline" title={t('account.lost')} subtitle={t('account.lost.sub')} onPress={go('/me/lost-items')} last />
+      </Section>
+
+      <Section title={t('account.section.safety')}>
         <Row
           icon="people-outline"
-          title="Emergency contacts"
-          subtitle={contacts.data ? (contacts.data.length ? `${contacts.data.length} of 3 · texted if you slide SOS` : 'Add someone to text if you slide SOS') : null}
+          title={t('account.contacts')}
+          subtitle={contacts.data ? (contacts.data.length ? t('account.contacts.count', { n: contacts.data.length }) : t('account.contacts.none')) : null}
           onPress={go('/me/emergency-contacts')}
           last
         />
       </Section>
 
-      <Section title="Support">
-        <Row icon="help-buoy-outline" title="Help center" subtitle="Wallet, queue, PIN, no-shows" onPress={go('/me/help')} />
-        <Row icon="chatbubble-ellipses-outline" title="Contact support" onPress={go('/me/support/new')} />
-        <Row icon="file-tray-outline" title="My requests" onPress={go('/me/support')} last />
+      <Section title={t('account.section.support')}>
+        <Row icon="help-buoy-outline" title={t('account.help')} subtitle={t('account.help.sub')} onPress={go('/me/help')} />
+        <Row icon="chatbubble-ellipses-outline" title={t('account.contact')} onPress={go('/me/support/new')} />
+        <Row icon="file-tray-outline" title={t('account.requests')} onPress={go('/me/support')} last />
       </Section>
 
-      <Section title="Legal">
-        <Row icon="document-outline" title="Terms of Service" onPress={go({ pathname: '/me/legal', params: { doc: 'terms' } })} />
-        <Row icon="finger-print-outline" title="Privacy policy" onPress={go({ pathname: '/me/legal', params: { doc: 'privacy' } })} last />
+      <Section title={t('account.section.app')}>
+        <Row icon="language-outline" title={t('account.language')} value={locale === 'fil' ? 'Filipino' : 'English'} onPress={go('/me/language')} />
+        <Row icon="document-outline" title={t('account.terms')} onPress={go({ pathname: '/me/legal', params: { doc: 'terms' } })} />
+        <Row icon="finger-print-outline" title={t('account.privacy')} onPress={go({ pathname: '/me/legal', params: { doc: 'privacy' } })} last />
       </Section>
 
       <Section>
-        <Row icon="log-out-outline" title="Sign out" destructive onPress={() => setConfirmOut(true)} last />
+        <Row icon="log-out-outline" title={t('account.signout')} destructive onPress={() => setConfirmOut(true)} last />
       </Section>
 
       <Text className="text-center font-jakarta text-[12px] text-slate-500">iPasada Rider {appVersion()}</Text>
 
       <ConfirmSheet
         visible={confirmOut}
-        title="Sign out of iPasada Rider?"
-        body="Leave your terminal queue first if you’re in one. You’ll need to sign in again to take rides."
-        confirmLabel="Sign out"
+        title={t('account.signout.title')}
+        body={t('account.signout.body')}
+        confirmLabel={t('account.signout')}
         busy={signingOut}
         onConfirm={async () => {
           setSigningOut(true);

@@ -41,6 +41,7 @@ export function NewSupportRequestScreen() {
     mutationFn: () => supportApi.create({ category: category!, message: message.trim(), booking_id: aboutTrip && bookingId ? bookingId : undefined }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['driver-lost-items'] });
       router.replace('/me/support');
     },
     onError: (e) => setError(authErrorMessage(e)),
