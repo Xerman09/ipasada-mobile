@@ -7,6 +7,7 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdCard } from '../../ads/AdCard';
 import { TourAutoStart, useTourTarget } from '../../tour/AppTour';
 import { DestinationQRScannerModal } from '../../components/DestinationQRScannerModal';
 import { PickupMap } from '../../components/PickupMap';
@@ -301,6 +302,7 @@ export function HomeMapScreen() {
           <View {...shortcutsTarget}>
             <Shortcuts onPick={setDropoff} />
           </View>
+          <AdCard placement="RIDE_HOME" at={fix} variant="compact" />
           <View className="flex-row items-center justify-center gap-1.5 py-1">
             <Ionicons name="location-outline" size={14} color="#94A3B8" />
             <Text className="font-jakarta text-[13px] text-slate-500">Or tap the map to drop a pin</Text>

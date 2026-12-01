@@ -13,6 +13,20 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-01
 
+- **Ads in the passenger app (Phase 13)**: ads approved in the portal now show in four spots,
+  each a small card labelled "Sponsored" that can be hidden for the day:
+  - the Ride tab, under the Home/Work shortcuts, before a drop-off is picked (a slim row);
+  - while looking for a tricycle;
+  - after the ride, once the rating is done or skipped;
+  - near the bottom of the Account tab.
+  - Never during a trip, on SOS, at sign-up, in payment steps or on the "We updated our terms"
+    prompt.
+  - "Learn more" opens the advertiser's site in the browser; "Call now" opens the dialer.
+  - With "Promos and news" off, only the Ride tab card shows, and the setting now says so.
+  - Views (at least half the card on screen for one second), taps and hides are sent in batches
+    every 30 seconds or when the app goes to the background, so they cost little data. A failed
+    send is retried. The location sent for TODA/town targeting is rounded to about 100 m.
+  - New `adApi` and `adImageUrl` in the shared package.
 - **Help and legal text from the portal, and "We updated our terms" (Phase 10)**: the Help
   center in both apps shows the questions edited in the portal, and the Terms and Privacy Policy
   screens (including the version on the sign-up consent step) show the published version. Each

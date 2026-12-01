@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { AdCard } from '../../ads/AdCard';
 import { BoardingPinCard } from '../../components/BoardingPinCard';
 import { RatingModal } from '../../components/RatingModal';
 import { ActiveTripScreen } from './ActiveTripScreen';
@@ -94,6 +95,8 @@ export function BookingScreen() {
 
       {showPin && <BoardingPinCard pin={booking.boarding_pin} />}
 
+      {searching && <AdCard placement="SEARCHING" />}
+
       <View className="gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
         <View className="flex-row justify-between">
           <Text className="text-sm text-slate-600">{ride} fare</Text>
@@ -116,6 +119,8 @@ export function BookingScreen() {
         ) : (
           <PrimaryButton label="Rate your driver" onPress={() => setRatingOpen(true)} />
         ))}
+
+      {booking.status === 'COMPLETED' && (!!booking.rating || !ratingOpen) && <AdCard placement="TRIP_DONE" />}
 
       {(booking.status === 'CANCELLED' || booking.status === 'COMPLETED') && (
         <Pressable onPress={() => router.dismissTo('/')} accessibilityRole="button" className="items-center rounded-xl border border-slate-300 py-3">

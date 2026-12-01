@@ -15,6 +15,11 @@ const en = {
   'tab.safety': 'Safety',
   'tab.account': 'Account',
 
+  'ads.sponsored': 'Sponsored',
+  'ads.hide': 'Hide this ad for today',
+  'ads.learnMore': 'Learn more',
+  'ads.call': 'Call now',
+
   'account.basic': 'Basic account',
   'account.verified': 'Verified',
   'account.fare': '{discount} fare',
@@ -61,7 +66,7 @@ const en = {
   'settings.rideUpdates': 'Ride updates',
   'settings.rideUpdates.sub': 'Driver found, arriving, trip finished. Always on.',
   'settings.promos': 'Promos and news',
-  'settings.promos.sub': 'Fare promos and new features. Off unless you turn it on.',
+  'settings.promos.sub': 'Fare promos, new features and sponsored offers. When off, you see one small ad on the Ride tab only.',
   'settings.language': 'Language',
   'settings.language.note': 'Filipino covers the main menus so far; other screens are still in English.',
   'settings.privacy': 'Privacy',
@@ -99,6 +104,11 @@ const fil: Partial<Record<StringKey, string>> = {
   'tab.ride': 'Sakay',
   'tab.safety': 'Kaligtasan',
   'tab.account': 'Account',
+
+  'ads.sponsored': 'Sponsored',
+  'ads.hide': 'Itago ang ad na ito ngayong araw',
+  'ads.learnMore': 'Alamin pa',
+  'ads.call': 'Tumawag',
 
   'account.basic': 'Basic na account',
   'account.verified': 'Beripikado',
@@ -146,7 +156,7 @@ const fil: Partial<Record<StringKey, string>> = {
   'settings.rideUpdates': 'Balita sa sakay',
   'settings.rideUpdates.sub': 'May driver na, paparating, tapos na ang biyahe. Laging naka-on.',
   'settings.promos': 'Promo at balita',
-  'settings.promos.sub': 'Promo sa pamasahe at mga bagong feature. Naka-off maliban kung i-on mo.',
+  'settings.promos.sub': 'Promo sa pamasahe, bagong feature at sponsored na alok. Kapag naka-off, isang maliit na ad lang sa Ride tab.',
   'settings.language': 'Wika',
   'settings.language.note': 'Nasa Filipino na ang mga pangunahing menu; Ingles pa ang ibang screen.',
   'settings.privacy': 'Privacy',

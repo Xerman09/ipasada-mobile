@@ -4,6 +4,7 @@
  */
 import { Platform } from 'react-native';
 
+import { getConfig } from '../config';
 import { apiClient, newIdempotencyKey } from '../services/apiClient';
 import type { AuthUser } from '../types';
 
@@ -199,6 +200,52 @@ export const announcementApi = {
   list: () => apiClient.get<Announcement[]>('/announcements').then((r) => r.data),
   dismiss: (id: string) => apiClient.post(`/announcements/${id}/dismiss`).then((r) => r.data),
 };
+
+// --- Ads (passenger app; campaigns approved in the portal) ----------------------------------
+
+/** Spots in the passenger app where an ad can show. Never during a trip, SOS, sign-up or payment. */
+export type AdPlacement = 'RIDE_HOME' | 'SEARCHING' | 'TRIP_DONE' | 'ACCOUNT';
+
+export interface Ad {
+  id: string;
+  placement: AdPlacement;
+  sponsor: string | null;
+  title: string;
+  body: string | null;
+  /** Relative to the server; see adImageUrl(). */
+  image_path: string | null;
+  cta_label: string | null;
+  /** An https link, or tel: for a phone number. */
+  cta_url: string | null;
+  toda_id: string | null;
+}
+
+export interface AdEvent {
+  /** Made on the phone, so a retried batch is not counted twice. */
+  id: string;
+  campaign_id: string;
+  type: 'VIEW' | 'TAP' | 'HIDE';
+  placement: AdPlacement;
+  toda_id: string | null;
+  occurred_at: string;
+}
+
+export const adApi = {
+  /** The ad for this spot, or null. The location is rounded to about 100 m before it is sent. */
+  get: (placement: AdPlacement, at?: { latitude: number; longitude: number } | null) =>
+    apiClient
+      .get<{ ad: Ad | null }>('/ads', {
+        params: { placement, ...(at ? { lat: at.latitude.toFixed(3), lng: at.longitude.toFixed(3) } : {}) },
+      })
+      .then((r) => r.data.ad),
+  sendEvents: (events: AdEvent[]) => apiClient.post<{ saved: number }>('/ads/events', { events }).then((r) => r.data),
+};
+
+/** The full image address: the API server without /api/v1, plus the path. */
+export function adImageUrl(path: string | null): string | null {
+  if (!path) return null;
+  return getConfig().apiUrl.replace(/\/api\/v\d+\/?$/, '') + path;
+}
 
 // --- Support (Help center) ----------------------------------------------------------------
 

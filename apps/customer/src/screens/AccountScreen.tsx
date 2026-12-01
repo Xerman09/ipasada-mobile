@@ -5,6 +5,7 @@ import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { AdCard } from '../ads/AdCard';
 import { AccountPage, Avatar, Badge, ConfirmSheet, Row, Section } from '../components/account/AccountUI';
 import { appVersionLabel, DISCOUNT_LABEL, isVerified } from '../components/account/labels';
 import { useT } from '../i18n';
@@ -129,6 +130,8 @@ export function AccountScreen() {
         <Row icon="document-text-outline" title={t('account.terms')} onPress={go({ pathname: '/me/legal', params: { doc: 'terms' } })} />
         <Row icon="finger-print-outline" title={t('account.privacyNotice')} onPress={go({ pathname: '/me/legal', params: { doc: 'privacy' } })} last />
       </Section>
+
+      <AdCard placement="ACCOUNT" />
 
       <Section>
         <Row icon="log-out-outline" title={t('account.logout')} destructive onPress={() => setConfirmLogout(true)} last />

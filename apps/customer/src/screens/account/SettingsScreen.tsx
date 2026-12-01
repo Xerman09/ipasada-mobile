@@ -44,6 +44,8 @@ export function SettingsScreen() {
     onSuccess: (saved) => {
       const current = queryClient.getQueryData<Me>(['me']);
       if (current) queryClient.setQueryData<Me>(['me'], { ...current, preferences: saved });
+      // Promos off means ads only on the Ride tab.
+      void queryClient.invalidateQueries({ queryKey: ['ad'] });
     },
   });
 
