@@ -108,6 +108,8 @@ export interface Preferences {
   locale: 'en' | 'fil';
   notify_ride_updates: true;
   notify_promos: boolean;
+  /** Text emergency contacts a live link when each ride starts (Phase 19). */
+  auto_share_trips: boolean;
   /** Picked first on the fare screen. */
   default_payment_method: Exclude<PaymentMethod, 'WALLET_CREDIT'>;
 }
@@ -139,7 +141,7 @@ export const accountApi = {
   addEmergencyContact: (contact_name: string, contact_phone: string, relationship?: string) =>
     apiClient.post<EmergencyContact>('/me/emergency-contacts', { contact_name, contact_phone, relationship: relationship || undefined }).then((r) => r.data),
   updateProfile: (body: ProfileUpdate) => apiClient.patch<Me & { message: string }>('/me/profile', body).then((r) => r.data),
-  updatePreferences: (body: Partial<Pick<Preferences, 'locale' | 'notify_promos' | 'default_payment_method'>>) =>
+  updatePreferences: (body: Partial<Pick<Preferences, 'locale' | 'notify_promos' | 'auto_share_trips' | 'default_payment_method'>>) =>
     apiClient.patch<Preferences>('/me/preferences', body).then((r) => r.data),
   /** What the user agreed to at sign-up: PRIVACY_POLICY and TERMS_OF_SERVICE, with versions. */
   consents: () => apiClient.get<Consent[]>('/me/consents').then((r) => r.data),
@@ -316,6 +318,11 @@ export interface QueueStatus {
   estimated_wait_minutes?: number;
   joined_at?: string;
   check_in_method?: 'GPS' | 'QR';
+  /** Set while a mid-shift selfie is needed (Phase 19); send it before this time. */
+  selfie_check_due_at?: string | null;
+  /** Set when a heartbeat took the driver out of line, for example SELFIE_CHECK_MISSED. */
+  removed_reason?: string;
+  message?: string;
   terminal?: {
     id: string;
     name: string;
@@ -416,6 +423,35 @@ export interface DriverTrip {
   terminal: { id: string; name: string } | null;
   started_at: string | null;
   bookings: DriverTripBooking[];
+  /** Phase 19: an open "Is everything OK?" check, and unread chat per booking id. */
+  safety?: { ride_check: RideCheck | null; unread_messages: Record<string, number> };
+}
+
+/** "Is everything OK?" when a trip stopped or left its route (Phase 19). */
+export interface RideCheck {
+  id: string;
+  trip_id: string;
+  reason: 'STATIONARY' | 'ROUTE_DEVIATION';
+  message: string;
+  status: 'OPEN' | 'OK' | 'HELP' | 'NO_ANSWER' | 'CHECKED';
+  answered: boolean;
+  asked_at: string;
+}
+
+export interface TripChatMessage {
+  id: string;
+  from: 'PASSENGER' | 'DRIVER';
+  mine: boolean;
+  body: string;
+  read: boolean;
+  created_at: string;
+}
+
+/** Shown on the passenger's booking: the open ride check and the chat with the driver. */
+export interface BookingSafety {
+  ride_check: RideCheck | null;
+  can_chat: boolean;
+  unread_messages: number;
 }
 
 export interface TripCompleted {
@@ -522,7 +558,13 @@ export const driverApi = {
     form.append('selfie_image', (await photoPart(selfie, 'pre-shift-selfie')) as any);
     return apiClient.post<QueueStatus & { message: string }>('/driver/queue/join', form, { ...multipart, timeout: 30000 }).then((r) => r.data);
   },
-  heartbeat: (at: LatLng & { is_mock_gps: boolean }) => apiClient.post('/driver/queue/heartbeat', at).then((r) => r.data),
+  heartbeat: (at: LatLng & { is_mock_gps: boolean }) => apiClient.post<QueueStatus>('/driver/queue/heartbeat', at).then((r) => r.data),
+  /** The mid-shift selfie (Phase 19), compared with the license photo like the pre-shift one. */
+  selfieCheck: async (selfie: PhotoSource) => {
+    const form = new FormData();
+    form.append('selfie_image', (await photoPart(selfie, 'mid-shift-selfie')) as any);
+    return apiClient.post<QueueStatus & { message: string }>('/driver/queue/selfie-check', form, { ...multipart, timeout: 30000 }).then((r) => r.data);
+  },
   leaveQueue: () => apiClient.post<{ message: string }>('/driver/queue/leave').then((r) => r.data),
   currentOffer: () => apiClient.get<{ offer: RideOffer | null }>('/driver/offers/current').then((r) => r.data.offer),
   acceptOffer: (offerId: string) => apiClient.post<AcceptedRide>(`/driver/offers/${offerId}/accept`).then((r) => r.data),
@@ -803,7 +845,7 @@ export const passengerApi = {
       })
       .then((r) => r.data),
   booking: (id: string) =>
-    apiClient.get<{ booking: PassengerBooking; dispatch: DispatchSummary; trip: PassengerTrip | null }>(`/passenger/bookings/${id}`).then((r) => r.data),
+    apiClient.get<{ booking: PassengerBooking; dispatch: DispatchSummary; trip: PassengerTrip | null; safety?: BookingSafety }>(`/passenger/bookings/${id}`).then((r) => r.data),
   /** Free while still looking for a driver; 409 BOOKING_ALREADY_TAKEN once a driver accepted. */
   cancel: (id: string) => apiClient.post<{ message: string; booking: PassengerBooking }>(`/passenger/bookings/${id}/cancel`).then((r) => r.data),
   rate: (id: string, rating: number, feedback?: string) =>
@@ -835,6 +877,12 @@ export const safetyApi = {
   sos: (at: LatLng, tripId?: string) => apiClient.post<SosResult>('/sos', { ...at, trip_id: tripId }).then((r) => r.data),
   /** The in-trip SOS slider (Task 9.4). */
   tripSos: (tripId: string, at: LatLng) => apiClient.post<SosResult>(`/trips/${tripId}/sos`, at).then((r) => r.data),
+  /** Answer "Is everything OK?". HELP raises an SOS at once. */
+  answerRideCheck: (checkId: string, answer: 'OK' | 'HELP', at?: LatLng | null) =>
+    apiClient.post<{ message: string; ride_check: RideCheck }>(`/ride-checks/${checkId}/answer`, { answer, ...(at ?? {}) }).then((r) => r.data),
+  /** The chat between a passenger and their driver; opening it marks the other side's messages read. */
+  messages: (bookingId: string) => apiClient.get<{ can_send: boolean; data: TripChatMessage[] }>(`/bookings/${bookingId}/messages`).then((r) => r.data),
+  sendMessage: (bookingId: string, body: string) => apiClient.post<{ message: TripChatMessage }>(`/bookings/${bookingId}/messages`, { body }).then((r) => r.data.message),
 };
 
 // --- In-app updates (Task 9.7) -----------------------------------------------------------

@@ -76,6 +76,25 @@ export function SettingsScreen() {
         />
       </Section>
 
+      <Section title={t('settings.safety')} footer={t('settings.autoShare.footer')}>
+        <Row
+          icon="share-social-outline"
+          title={t('settings.autoShare')}
+          subtitle={t('settings.autoShare.sub')}
+          right={
+            <Switch
+              value={prefs?.auto_share_trips ?? false}
+              disabled={!prefs}
+              onValueChange={(on) => save.mutate({ auto_share_trips: on })}
+              trackColor={{ true: '#F59E0B', false: '#E2E8F0' }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel={t('settings.autoShare')}
+            />
+          }
+          last
+        />
+      </Section>
+
       <Section title={t('settings.language')} footer={locale === 'fil' ? t('settings.language.note') : undefined}>
         {LANGUAGES.map((l, i) => (
           <Row

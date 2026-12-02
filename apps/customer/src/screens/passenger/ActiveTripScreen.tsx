@@ -1,15 +1,20 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   authErrorMessage,
+  type BookingSafety,
   type DriverLocationEvent,
   ErrorBox,
   type LatLng,
   LiveBadge,
   type PassengerBooking,
+  RideCheckBanner,
   type PassengerTrip,
   safetyApi,
   type SosResult,
   SosSlider,
+  TripChatSheet,
   type TripStop,
+  useAuthStore,
   useChannel,
 } from '@itrike/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -73,8 +78,15 @@ function StopList({ stops }: { stops: TripStop[] }) {
  * DriverLocationUpdated on private-trip.{id}); shared rides show the stop order; the
  * passenger can share a live link and send an SOS.
  */
-export function ActiveTripScreen({ booking, trip }: { booking: PassengerBooking; trip: PassengerTrip }) {
+export function ActiveTripScreen({ booking, trip, safety }: { booking: PassengerBooking; trip: PassengerTrip; safety?: BookingSafety }) {
   const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user)!;
+  const [chatOpen, setChatOpen] = useState(false);
+  // Phase 19: a new ride check or chat message refreshes the booking at once.
+  useChannel(`App.Models.User.${user.id}`, 'RideCheckChanged', () => queryClient.invalidateQueries({ queryKey: ['booking', booking.id] }));
+  useChannel<{ booking_id: string }>(`App.Models.User.${user.id}`, 'TripMessageSent', (e) => {
+    if (e.booking_id === booking.id) queryClient.invalidateQueries({ queryKey: ['booking', booking.id] });
+  });
   const now = useNow();
   const [live, setLive] = useState<{ tripId: string; point: LatLng } | null>(null);
   const [sosResult, setSosResult] = useState<SosResult | null>(null);
@@ -121,6 +133,8 @@ export function ActiveTripScreen({ booking, trip }: { booking: PassengerBooking;
       </View>
 
       <ScrollView contentContainerClassName="gap-4 p-4 pb-8">
+        {safety?.ride_check && !safety.ride_check.answered && <RideCheckBanner check={safety.ride_check} refreshKey={['booking', booking.id]} />}
+
         <View className="gap-1 rounded-2xl border border-slate-200 bg-white p-4" accessibilityLiveRegion="polite">
           <Text className="text-xl font-semibold text-brand-navy">{title}</Text>
           {detail && <Text className={`text-sm font-medium ${detail.startsWith('Free') ? 'text-brand-sky' : 'text-brand-crimson'}`}>{detail}</Text>}
@@ -137,6 +151,24 @@ export function ActiveTripScreen({ booking, trip }: { booking: PassengerBooking;
           )}
           {!driverAt && <Text className="text-xs text-slate-500">{"The tricycle's location shows once the driver's app sends it."}</Text>}
         </View>
+
+        {safety?.can_chat && (
+          <Pressable
+            onPress={() => setChatOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`Message ${name}${safety.unread_messages ? `, ${safety.unread_messages} new` : ''}`}
+            className="flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 active:bg-slate-50"
+          >
+            <Ionicons name="chatbubble-ellipses-outline" size={20} color="#0F1E36" />
+            <Text className="flex-1 text-base font-semibold text-brand-navy">Message {name}</Text>
+            {safety.unread_messages > 0 && (
+              <View className="min-w-6 items-center rounded-full bg-brand-amber px-2 py-0.5">
+                <Text className="text-xs font-bold text-brand-navy">{safety.unread_messages}</Text>
+              </View>
+            )}
+            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+          </Pressable>
+        )}
 
         {!boarded && <BoardingPinCard pin={booking.boarding_pin} />}
 
@@ -165,6 +197,16 @@ export function ActiveTripScreen({ booking, trip }: { booking: PassengerBooking;
           <ErrorBox message={sos.error ? authErrorMessage(sos.error) : null} />
         </View>
       </ScrollView>
+
+      <TripChatSheet
+        visible={chatOpen}
+        bookingId={booking.id}
+        title={`Chat with ${name}`}
+        onClose={() => {
+          setChatOpen(false);
+          queryClient.invalidateQueries({ queryKey: ['booking', booking.id] });
+        }}
+      />
     </View>
   );
 }

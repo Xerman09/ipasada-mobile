@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { driverApi, type DriverTrip, type DriverTripBooking, type Place, type TripCompleted, useChannel } from '@itrike/shared';
+import { driverApi, type DriverTrip, type DriverTripBooking, type Place, RideCheckBanner, TripChatSheet, type TripCompleted, useAuthStore, useChannel } from '@itrike/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -85,12 +85,14 @@ function StopCard({
   trip,
   onPin,
   onNote,
+  onChat,
 }: {
   stop: Stop;
   current: boolean;
   trip: DriverTrip;
   onPin: (b: DriverTripBooking) => void;
   onNote: (note: string) => void;
+  onChat: (b: DriverTripBooking) => void;
 }) {
   const { booking: b, step, unsynced } = stop;
   const [busy, setBusy] = useState(false);
@@ -126,6 +128,22 @@ function StopCard({
         <Text className="text-base font-semibold text-white">{peso(b.fare)}</Text>
       </View>
 
+      {!done && (
+        <Pressable
+          onPress={() => onChat(b)}
+          accessibilityRole="button"
+          accessibilityLabel={`Message ${name}${(trip.safety?.unread_messages[b.id] ?? 0) > 0 ? `, ${trip.safety?.unread_messages[b.id]} new` : ''}`}
+          className="flex-row items-center gap-2 self-start rounded-full border border-white/20 px-3 py-1.5 active:bg-white/10"
+        >
+          <Ionicons name="chatbubble-ellipses-outline" size={15} color="#FCD34D" />
+          <Text className="text-sm font-semibold text-white">Message {name.split(' ')[0]}</Text>
+          {(trip.safety?.unread_messages[b.id] ?? 0) > 0 && (
+            <View className="rounded-full bg-brand-amber px-1.5">
+              <Text className="text-xs font-bold text-brand-navy">{trip.safety?.unread_messages[b.id]}</Text>
+            </View>
+          )}
+        </Pressable>
+      )}
       {unsynced && <Text className="text-xs font-medium text-brand-amber">Saved offline · not sent yet</Text>}
       {b.has_baggage && !done && <Text className="text-sm text-brand-amber">Has bags that need space.</Text>}
       {b.pickup_note && step === 'to_pickup' && (
@@ -210,6 +228,11 @@ export function ActiveTripScreen() {
   const [note, setNote] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [summary, setSummary] = useState<TripCompleted | 'queued' | null>(null);
+  const [chatWith, setChatWith] = useState<DriverTripBooking | null>(null);
+  const user = useAuthStore((s) => s.user)!;
+  // Phase 19: a ride check or a passenger's message refreshes the trip at once.
+  useChannel(`driver.${user.id}`, 'RideCheckChanged', () => queryClient.invalidateQueries({ queryKey: ['current-trip'] }));
+  useChannel(`driver.${user.id}`, 'TripMessageSent', () => queryClient.invalidateQueries({ queryKey: ['current-trip'] }));
 
   // A note describes the last tap only; let it go after a while so it never outlives the step.
   useEffect(() => {
@@ -333,8 +356,10 @@ export function ActiveTripScreen() {
         </Pressable>
       )}
 
+      {data.safety?.ride_check && !data.safety.ride_check.answered && <RideCheckBanner check={data.safety.ride_check} refreshKey={['current-trip']} />}
+
       {stops.map((s) => (
-        <StopCard key={s.booking.id} stop={s} current={s === openStops[0]} trip={data} onPin={setPinFor} onNote={setNote} />
+        <StopCard key={s.booking.id} stop={s} current={s === openStops[0]} trip={data} onPin={setPinFor} onNote={setNote} onChat={setChatWith} />
       ))}
 
       {canFinish && (
@@ -347,6 +372,16 @@ export function ActiveTripScreen() {
 
       {/* Fallback position: the first passenger's pickup, if the phone has no fix. */}
       <DriverSosCard tripId={data.id} fallback={data.bookings.find((b) => b.pickup)?.pickup ?? null} />
+
+      <TripChatSheet
+        visible={!!chatWith}
+        bookingId={chatWith?.id ?? ''}
+        title={`Chat with ${chatWith?.passenger.name.split(' ')[0] ?? 'passenger'}`}
+        onClose={() => {
+          setChatWith(null);
+          queryClient.invalidateQueries({ queryKey: ['current-trip'] });
+        }}
+      />
 
       {pinFor && (
         <PinVerificationModal

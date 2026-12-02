@@ -24,4 +24,6 @@ export { LoginScreen, normalizePhone } from './ui/LoginScreen';
 export { AppUpdateModal } from './components/AppUpdateModal';
 export { SosSlider } from './components/SosSlider';
 export { AnnouncementBanner } from './components/AnnouncementBanner';
+export { RideCheckBanner } from './components/RideCheckBanner';
+export { TripChatSheet } from './components/TripChatSheet';
 export { installedVersionCode, useAppUpdateCheck } from './hooks/useAppUpdateCheck';

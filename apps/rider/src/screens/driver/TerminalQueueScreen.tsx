@@ -1,8 +1,11 @@
-import { authErrorMessage, driverApi, ErrorBox, LiveBadge, type QueueStatus, useChannel, useDeviceLocation } from '@itrike/shared';
+import { authErrorMessage, driverApi, ErrorBox, LiveBadge, type PhotoSource, type QueueStatus, useChannel, useDeviceLocation } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+
+import { PreShiftSelfieModal } from '../../components/PreShiftSelfieModal';
+import { mmss, useNow } from '../../hooks/useNow';
 
 /** The backend drops a slot whose heartbeat stops; 30 s keeps well inside its window. */
 const HEARTBEAT_MS = 30_000;
@@ -18,6 +21,8 @@ export function TerminalQueueScreen() {
   const { state: location } = useDeviceLocation();
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [beat, setBeat] = useState<{ at: number; error: string | null } | null>(null);
+  const [selfieOpen, setSelfieOpen] = useState(false);
+  const [removed, setRemoved] = useState<string | null>(null);
 
   const queue = useQuery({ queryKey: ['queue-status'], queryFn: driverApi.queueStatus, refetchInterval: 30_000 });
   const status: QueueStatus | undefined = queue.data;
@@ -40,8 +45,9 @@ export function TerminalQueueScreen() {
       if (!f) return;
       driverApi
         .heartbeat({ latitude: f.latitude, longitude: f.longitude, is_mock_gps: f.mocked })
-        .then(() => {
+        .then((r) => {
           setBeat({ at: Date.now(), error: null });
+          if (r.removed_reason) setRemoved(r.message ?? 'You left the line.');
           queryClient.invalidateQueries({ queryKey: ['queue-status'] });
         })
         .catch((e) => setBeat({ at: Date.now(), error: authErrorMessage(e) }));
@@ -53,6 +59,17 @@ export function TerminalQueueScreen() {
       clearInterval(t);
     };
   }, [inQueue, queryClient]);
+
+  // Phase 19: the mid-shift selfie, asked at a random time during a long wait in line.
+  const selfie = useMutation({
+    mutationFn: (photo: PhotoSource) => driverApi.selfieCheck(photo),
+    onSuccess: () => {
+      setSelfieOpen(false);
+      queryClient.invalidateQueries({ queryKey: ['queue-status'] });
+    },
+  });
+  const due = status?.selfie_check_due_at ? new Date(status.selfie_check_due_at).getTime() : null;
+  const now = useNow(!!due);
 
   const leave = useMutation({
     mutationFn: driverApi.leaveQueue,
@@ -73,6 +90,11 @@ export function TerminalQueueScreen() {
   if (!status?.in_queue || !status.terminal) {
     return (
       <View className="flex-1 gap-4 bg-brand-slate p-5">
+        {removed && (
+          <View className="rounded-xl border border-brand-crimson/50 bg-brand-crimson/10 p-3" accessibilityRole="alert">
+            <Text className="text-sm text-red-100">{removed}</Text>
+          </View>
+        )}
         <Text className="text-lg font-semibold text-white">You are not in a queue</Text>
         <Text className="text-sm text-slate-300">Turn on your shift on the dashboard and take a pre-shift selfie at your terminal to join.</Text>
         <Pressable onPress={() => router.back()} accessibilityRole="button" className="items-center rounded-xl bg-brand-amber py-3">
@@ -96,6 +118,18 @@ export function TerminalQueueScreen() {
         <Text className="text-base font-semibold text-white">{t.name}</Text>
         <LiveBadge />
       </View>
+
+      {due && (
+        <View className="gap-3 rounded-2xl border border-brand-amber/60 bg-brand-amber/15 p-4" accessibilityRole="alert">
+          <Text className="text-base font-semibold text-white">Quick selfie check</Text>
+          <Text className="text-sm text-slate-200">
+            Take a selfie to keep your place. Time left: {mmss(Math.max(0, due - now))}. This makes sure the approved driver is still the one driving.
+          </Text>
+          <Pressable onPress={() => setSelfieOpen(true)} accessibilityRole="button" className="items-center rounded-xl bg-brand-amber py-3 active:opacity-80">
+            <Text className="text-base font-semibold text-brand-navy">Take selfie</Text>
+          </Pressable>
+        </View>
+      )}
 
       <View className="items-center gap-1 rounded-3xl border border-white/10 bg-brand-navy py-8" accessible accessibilityLiveRegion="polite" accessibilityLabel={`You are number ${status.position} in line`}>
         <Text className="text-xs font-semibold uppercase tracking-widest text-slate-400">Your place</Text>
@@ -162,6 +196,14 @@ export function TerminalQueueScreen() {
           <Text className="text-base font-semibold text-slate-200">Leave queue</Text>
         </Pressable>
       )}
+      <PreShiftSelfieModal
+        visible={selfieOpen}
+        terminalName={t.name}
+        busy={selfie.isPending}
+        error={selfie.error ? authErrorMessage(selfie.error) : null}
+        onClose={() => setSelfieOpen(false)}
+        onConfirm={(photo) => selfie.mutate(photo)}
+      />
     </ScrollView>
   );
 }

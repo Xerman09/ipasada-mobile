@@ -5,6 +5,20 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-02
 
+- **Safer rides (Phase 19)**:
+  - **"Is everything OK?"** When a trip stops for a while or leaves the usual route, the live trip
+    screen in both apps asks "Is everything OK?". "I'm OK" closes it, and "I need help" alerts the
+    SOS team and the person's emergency contacts at once.
+  - **Chat during the ride:** "Message (driver)" on the passenger's live trip and "Message
+    (passenger)" on each stop in the rider app, with quick replies such as "I'm at the pickup
+    point" or "On my way, about 3 minutes". New messages show a count. Phone numbers stay private.
+    The chat stays open 30 minutes after drop-off.
+  - **Share every ride automatically** (passenger app, Settings → Safety): texts your emergency
+    contacts a live link when each ride starts.
+  - **Mid-shift selfie check** (rider app): during a long wait in line, a "Quick selfie check" card
+    with a 10-minute timer asks for a new selfie. Missing it takes the driver out of line, and the
+    app explains why.
+  - New shared `RideCheckBanner` and `TripChatSheet`, with new `safetyApi` and `driverApi` calls.
 - **Rider app: cancelled offers close at once.** When a passenger cancels while a ride is being
   offered to you, the offer screen closes right away with "The passenger cancelled that ride. You
   kept your place in line." Before, it counted down the full 20 seconds, and tapping Accept failed.
