@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, driverApi, inboxApi, useAuthStore } from '@itrike/shared';
+import { accountApi, driverApi, inboxApi, scheduledRideApi, useAuthStore } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
@@ -46,6 +46,9 @@ export function AccountScreen() {
   const conduct = useQuery({ queryKey: ['conduct'], queryFn: driverApi.conduct });
   const wallet = useQuery({ queryKey: ['wallet'], queryFn: driverApi.wallet });
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: inboxApi.list, staleTime: 60_000 });
+  const booked = useQuery({ queryKey: ['driver-scheduled-rides'], queryFn: scheduledRideApi.forDriver, staleTime: 60_000 });
+  const openBooked = (booked.data ?? []).filter((r) => !r.mine).length;
+  const myBooked = (booked.data ?? []).filter((r) => r.mine).length;
   const [confirmOut, setConfirmOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const go = (href: Href) => () => router.push(href);
@@ -112,6 +115,13 @@ export function AccountScreen() {
       ))}
 
       <Section title={t('account.section.driving')}>
+        <Row
+          icon="calendar-outline"
+          title={t('account.booked')}
+          subtitle={myBooked ? t('account.booked.mine', { n: myBooked }) : t('account.booked.sub')}
+          right={openBooked > 0 ? <Badge label={t('account.booked.open', { n: openBooked })} tone="amber" /> : null}
+          onPress={go('/me/booked-rides')}
+        />
         <Row icon="star-outline" title={t('account.ratings')} subtitle={ratingsSub} onPress={go('/me/ratings')} />
         <Row
           icon="stats-chart-outline"

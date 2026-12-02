@@ -20,6 +20,7 @@ import { useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 
+import { ScheduleRideSheet } from '../../components/ScheduleRideSheet';
 import { Tier2KycPromptModal } from '../../components/Tier2KycPromptModal';
 
 type Service = 'IRIDE' | 'WERIDE';
@@ -174,6 +175,7 @@ export function FareEstimateSheet({
   const [baggage, setBaggage] = useState(false);
   // A landmark for the driver, as in JoyRide's notes: "blue gate beside the sari-sari store".
   const [note, setNote] = useState('');
+  const [scheduling, setScheduling] = useState(false);
   const [upgrade, setUpgrade] = useState<Pick<PaymentUpgradeRequired, 'triggers' | 'options'> | null>(null);
 
   // The fix changes every few meters; rounding it (about 11 m) keeps the estimate's query key
@@ -380,8 +382,26 @@ export function FareEstimateSheet({
             disabled={!option?.available || estimate.isPlaceholderData}
             busy={book.isPending}
           />
+          <Pressable onPress={() => setScheduling(true)} accessibilityRole="button" className="flex-row items-center justify-center gap-2 py-2 active:opacity-70">
+            <Ionicons name="calendar-outline" size={16} color="#0F1E36" />
+            <Text className="font-jakarta-semibold text-[15px] text-brand-navy">Book for later or repeat</Text>
+          </Pressable>
         </>
       ) : null}
+
+      <ScheduleRideSheet
+        visible={scheduling}
+        onClose={() => setScheduling(false)}
+        trip={{
+          pickup_latitude: where.pickup_latitude,
+          pickup_longitude: where.pickup_longitude,
+          dropoff_latitude: dropoff.latitude,
+          dropoff_longitude: dropoff.longitude,
+          dropoff_address: dropoffName,
+          pickup_note: note.trim() || null,
+          has_baggage: baggage,
+        }}
+      />
 
       <Tier2KycPromptModal
         visible={!!upgrade}

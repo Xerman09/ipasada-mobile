@@ -203,6 +203,66 @@ export const announcementApi = {
   dismiss: (id: string) => apiClient.post(`/announcements/${id}/dismiss`).then((r) => r.data),
 };
 
+// --- Book ahead and regular rides (Phase 20) -------------------------------------------------
+
+export interface ScheduledRideTrip {
+  pickup_latitude: number;
+  pickup_longitude: number;
+  pickup_address?: string | null;
+  dropoff_latitude: number;
+  dropoff_longitude: number;
+  dropoff_address?: string | null;
+  pickup_note?: string | null;
+  has_baggage?: boolean;
+}
+
+export interface ScheduledRide {
+  id: string;
+  pickup_at: string;
+  status: 'SCHEDULED' | 'DISPATCHED' | 'CANCELLED' | 'MISSED';
+  status_note: string | null;
+  pickup: Place;
+  dropoff: Place;
+  pickup_note: string | null;
+  has_baggage: boolean;
+  estimated_fare: number | null;
+  accepted: boolean;
+  /** Passenger view: the driver who accepted it in advance. */
+  driver?: { first_name: string; body_number: string | null; plate_number: string | null } | null;
+  booking_id?: string | null;
+  repeats?: boolean;
+  /** Driver view: first name only. */
+  passenger?: { first_name: string };
+  mine?: boolean;
+}
+
+export interface RecurringRide {
+  id: string;
+  /** ISO weekdays: 1 = Monday ... 7 = Sunday. */
+  days: number[];
+  days_label: string;
+  pickup_time: string;
+  pickup: Place;
+  dropoff: Place;
+  ends_on: string | null;
+  is_active: boolean;
+}
+
+export const scheduledRideApi = {
+  mine: () => apiClient.get<{ rides: ScheduledRide[]; repeats: RecurringRide[] }>('/passenger/scheduled-rides').then((r) => r.data),
+  /** 30 minutes to 7 days ahead; identity-verified passengers, cash. */
+  book: (trip: ScheduledRideTrip, pickupAt: Date) =>
+    apiClient.post<{ message: string; ride: ScheduledRide }>('/passenger/scheduled-rides', { ...trip, pickup_at: pickupAt.toISOString() }).then((r) => r.data),
+  cancel: (id: string) => apiClient.post<{ message: string }>(`/passenger/scheduled-rides/${id}/cancel`).then((r) => r.data),
+  repeat: (trip: ScheduledRideTrip, days: number[], pickupTime: string) =>
+    apiClient.post<{ message: string; repeat: RecurringRide }>('/passenger/recurring-rides', { ...trip, days, pickup_time: pickupTime }).then((r) => r.data),
+  stopRepeat: (id: string) => apiClient.delete<{ message: string }>(`/passenger/recurring-rides/${id}`).then((r) => r.data),
+  /** Rider app: open booked rides in the driver's TODA (next 2 days) and the ones they accepted. */
+  forDriver: () => apiClient.get<ScheduledRide[]>('/driver/scheduled-rides').then((r) => r.data),
+  accept: (id: string) => apiClient.post<{ message: string; ride: ScheduledRide }>(`/driver/scheduled-rides/${id}/accept`).then((r) => r.data),
+  release: (id: string) => apiClient.post<{ message: string }>(`/driver/scheduled-rides/${id}/release`).then((r) => r.data),
+};
+
 // --- Notifications inbox (both apps) and lost items (passenger) ------------------------------
 
 export interface InboxNotification {

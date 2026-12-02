@@ -5,6 +5,20 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-02
 
+- **Book ahead and regular rides (Phase 20)**:
+  - **Passenger app:** "Book for later or repeat" on the fare screen.
+    - **One time:** pick a day (today to 6 days ahead) and a time, which steps by 15 minutes and
+      needs no date picker.
+    - **Repeat:** pick weekdays, for example Mon to Fri at 6:30 AM for school.
+  - **Account → Booked rides:**
+    - lists upcoming rides, showing the driver once one accepts, plus the estimated cash fare and
+      repeat rides;
+    - rides can be cancelled and repeats stopped there;
+    - a ride that has started opens with "View ride".
+  - **Rider app, Account → Booked rides:** rides booked ahead in the driver's TODA for the next
+    2 days, with Accept, and the driver's own accepted rides with "Can't make it". The Account row
+    shows how many are open. Translated to Filipino.
+  - New `scheduledRideApi` in the shared package.
 - **Safer rides (Phase 19)**:
   - **"Is everything OK?"** When a trip stops for a while or leaves the usual route, the live trip
     screen in both apps asks "Is everything OK?". "I'm OK" closes it, and "I need help" alerts the

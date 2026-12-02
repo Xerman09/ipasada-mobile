@@ -125,6 +125,7 @@ export function AccountScreen() {
           right={unread > 0 ? <Badge label={t('account.notifications.new', { n: unread })} tone="amber" /> : undefined}
           onPress={go('/me/notifications')}
         />
+        <Row icon="calendar-outline" title={t('account.booked')} subtitle={t('account.booked.sub')} onPress={go('/me/booked-rides')} />
         <Row icon="time-outline" title={t('account.rides')} subtitle={t('account.rides.sub')} onPress={go('/me/rides')} last />
       </Section>
 

@@ -27,6 +27,7 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/ratings', 'My ratings'],
   ['me/earnings', 'Earnings'],
   ['me/wallet', 'Wallet'],
+  ['me/booked-rides', 'Booked rides'],
   ['me/notifications', 'Notifications'],
   ['me/lost-items', 'Lost and found'],
   ['me/language', 'Language'],
