@@ -467,6 +467,8 @@ export interface DriverTripBooking {
   fare: number;
   has_baggage: boolean;
   pickup_note: string | null;
+  /** Phase 21: APP, or WALK_IN / HOTLINE / SMS for a rider without the app (no chat; the dispatcher or a text gave them the PIN). */
+  channel?: 'APP' | 'WALK_IN' | 'HOTLINE' | 'SMS';
   passenger: { name: string };
   pickup: Place | null;
   dropoff: Place | null;

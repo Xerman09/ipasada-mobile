@@ -22,6 +22,7 @@ interface Stop {
 }
 
 const peso = (n: number) => `${n < 0 ? '-' : ''}₱${Math.abs(n).toFixed(2)}`;
+const NO_APP_LABEL: Record<string, string> = { WALK_IN: 'Walk-in', HOTLINE: 'Phoned in', SMS: 'Booked by text' };
 
 /** Where each passenger is, counting steps saved offline as done. */
 function stopsOf(trip: DriverTrip, pending: QueuedStep[]): Stop[] {
@@ -117,6 +118,8 @@ function StopCard({
             ? `${name}: no-show`
             : `${name}: dropped off`;
   const place = step === 'on_board' || step === 'dropped_off' ? b.dropoff : b.pickup;
+  // Phase 21: booked by the TODA dispatcher, the hotline or a text: no chat, the PIN came from them.
+  const noApp = b.channel && b.channel !== 'APP' ? NO_APP_LABEL[b.channel] : null;
 
   return (
     <View className={`gap-3 rounded-2xl border p-4 ${current ? 'border-brand-amber/60 bg-brand-navy' : 'border-white/10 bg-brand-navy/60'}`}>
@@ -128,7 +131,13 @@ function StopCard({
         <Text className="text-base font-semibold text-white">{peso(b.fare)}</Text>
       </View>
 
-      {!done && (
+      {!done && noApp && (
+        <View className="flex-row items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5" accessibilityLabel={`${noApp}. Ask the passenger for their boarding PIN.`}>
+          <Ionicons name="call-outline" size={15} color="#FCD34D" />
+          <Text className="text-sm font-semibold text-white">{noApp} · no app</Text>
+        </View>
+      )}
+      {!done && !noApp && (
         <Pressable
           onPress={() => onChat(b)}
           accessibilityRole="button"

@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-02
 
+- **Riders booked without the app (Phase 21)**: in the rider app's active trip, a passenger
+  booked by the TODA dispatcher, the hotline or a text shows a "Walk-in", "Phoned in" or
+  "Booked by text · no app" tag instead of the Message button. These riders have no app to
+  chat in, and the dispatcher or a text gave them the boarding PIN.
+
 - **Book ahead and regular rides (Phase 20)**:
   - **Passenger app:** "Book for later or repeat" on the fare screen.
     - **One time:** pick a day (today to 6 days ahead) and a time, which steps by 15 minutes and
