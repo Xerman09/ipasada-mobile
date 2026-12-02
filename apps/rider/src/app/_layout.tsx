@@ -26,6 +26,8 @@ const header = {
 const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/ratings', 'My ratings'],
   ['me/earnings', 'Earnings'],
+  ['me/bonuses', 'Bonuses'],
+  ['me/vehicle-care', 'Tricycle care'],
   ['me/wallet', 'Wallet'],
   ['me/booked-rides', 'Booked rides'],
   ['me/notifications', 'Notifications'],

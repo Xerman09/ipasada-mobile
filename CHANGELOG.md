@@ -5,6 +5,19 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-02
 
+- **Driver earnings and incentives (Phase 22)**, in the rider app:
+  - **Home**: a Bonuses card shows the nearest goal ("3 more passengers for today's ₱50
+    bonus") with a progress bar, and any boost that is on now.
+  - **Account → Bonuses**: goals, streaks and boosts running now, and bonuses earned (in the
+    wallet, or paid in cash by the TODA).
+  - **Account → Earnings**: bonuses per day, and a **Yearly summary** for this year or last
+    that opens a printable page (save as PDF) or a spreadsheet, for BIR or a loan.
+  - **Account → Tricycle care**: oil change, brakes, tires and registration reminders (tap to
+    set how often or mark done today), your own reminders, and a fuel log with this month's
+    spend and km per litre.
+  - The wallet labels bonus credits, and bonus and tricycle-care notifications open the right
+    screen.
+
 - **Riders booked without the app (Phase 21)**: in the rider app's active trip, a passenger
   booked by the TODA dispatcher, the hotline or a text shows a "Walk-in", "Phoned in" or
   "Booked by text · no app" tag instead of the Message button. These riders have no app to

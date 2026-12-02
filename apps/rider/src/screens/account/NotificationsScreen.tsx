@@ -15,6 +15,8 @@ const ICON: Record<string, IconName> = {
   LOST_ITEM: 'briefcase-outline',
   SUPPORT_REPLY: 'chatbubble-ellipses-outline',
   CONDUCT: 'shield-outline',
+  INCENTIVE: 'trophy-outline',
+  VEHICLE_CARE: 'construct-outline',
 };
 
 /** "Today · 3:40 PM", "Yesterday · …" or "Nov 28 · …". */
@@ -34,6 +36,8 @@ function target(n: InboxNotification): Href | null {
   if (n.type === 'WALLET_ADJUSTMENT') return '/me/wallet';
   if (n.type === 'LOST_ITEM') return '/me/lost-items';
   if (n.type === 'SUPPORT_REPLY') return '/me/support';
+  if (n.type === 'INCENTIVE') return '/me/bonuses';
+  if (n.type === 'VEHICLE_CARE') return '/me/vehicle-care';
   if (n.type?.startsWith('CONDUCT')) return '/me/conduct';
   if (n.type?.includes('DOCUMENT') || n.type?.includes('RENEWAL')) return '/me/documents';
   return null;

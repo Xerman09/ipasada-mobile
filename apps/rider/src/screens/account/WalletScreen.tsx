@@ -12,6 +12,7 @@ const TYPE_LABEL: Record<string, string> = {
   EARNING: 'Earning',
   PENALTY: 'Penalty',
   REFUND: 'Refund',
+  INCENTIVE: 'Bonus',
 };
 
 /**

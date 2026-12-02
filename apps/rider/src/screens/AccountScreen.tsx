@@ -129,6 +129,7 @@ export function AccountScreen() {
           subtitle={week.data ? t('account.earnings.week', { kept: peso(week.data.totals.kept), n: week.data.totals.passengers }) : null}
           onPress={go('/me/earnings')}
         />
+        <Row icon="trophy-outline" title={t('account.bonuses')} subtitle={t('account.bonuses.sub')} onPress={go('/me/bonuses')} />
         <Row
           icon="shield-outline"
           title={t('account.conduct')}
@@ -141,8 +142,8 @@ export function AccountScreen() {
           title={t('account.documents')}
           subtitle={toda ? t('account.documents.sub', { toda: toda.toda_code ?? toda.toda_name ?? '', body: toda.body_number ?? '' }) : null}
           onPress={go('/me/documents')}
-          last
         />
+        <Row icon="construct-outline" title={t('account.care')} subtitle={t('account.care.sub')} onPress={go('/me/vehicle-care')} last />
       </Section>
 
       <Section title={t('account.section.money')}>

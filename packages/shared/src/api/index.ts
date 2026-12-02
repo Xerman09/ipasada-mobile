@@ -545,8 +545,76 @@ export interface DriverRatings {
 /** GET /driver/earnings?days=7|30: per Philippine day, newest first. */
 export interface DriverEarnings {
   days: 7 | 30;
-  totals: { passengers: number; fares: number; commission: number; kept: number };
-  by_day: { day: string; passengers: number; fares: number; commission: number; kept: number }[];
+  totals: { passengers: number; fares: number; commission: number; bonus: number; kept: number };
+  by_day: { day: string; passengers: number; fares: number; commission: number; bonus: number; kept: number }[];
+}
+
+/** GET /driver/earnings/year?year=: month by month (Phase 22). kept = fares - commission + bonus. */
+export interface DriverEarningsYear {
+  year: number;
+  generated_at: string;
+  totals: { passengers: number; fares: number; commission: number; bonus: number; kept: number };
+  by_month: { month: string; label: string; passengers: number; fares: number; commission: number; bonus: number; kept: number }[];
+}
+
+/** A goal ("20 passengers today") or a streak, with today's or this week's progress. */
+export interface IncentiveGoal {
+  id: string;
+  kind: 'GOAL' | 'STREAK';
+  name: string;
+  description: string;
+  amount: number;
+  funded_by: 'IPASADA' | 'TODA';
+  period: 'DAY' | 'WEEK';
+  target: number;
+  done: number;
+  remaining: number;
+  earned: boolean;
+  streak_days: number | null;
+  /** Days in a row so far that reached the daily goal. */
+  streak_run: number | null;
+  ends_at: string | null;
+}
+
+/** GET /driver/incentives (Phase 22). iPasada bonuses go to the wallet; TODA bonuses are paid in cash. */
+export interface DriverIncentives {
+  goals: IncentiveGoal[];
+  boosts: { id: string; name: string; description: string; amount: number; funded_by: 'IPASADA' | 'TODA'; on_now: boolean; ends_at: string | null }[];
+  week_total: number;
+  recent: { id: string; name: string | null; kind: 'GOAL' | 'STREAK' | 'BOOST' | null; amount: number; funded_by: 'IPASADA' | 'TODA'; paid: boolean; created_at: string }[];
+}
+
+export type VehicleCareKind = 'OIL_CHANGE' | 'BRAKES' | 'TIRES' | 'REGISTRATION' | 'OTHER';
+
+/** A maintenance reminder. state: UNSET (not enough to tell), OK, SOON or OVERDUE. */
+export interface VehicleCareItem {
+  id: string;
+  kind: VehicleCareKind;
+  label: string;
+  every_days: number | null;
+  every_km: number | null;
+  last_done_on: string | null;
+  last_done_km: number | null;
+  fixed_due_on: string | null;
+  due_on: string | null;
+  days_left: number | null;
+  due_km: number | null;
+  km_left: number | null;
+  state: 'UNSET' | 'OK' | 'SOON' | 'OVERDUE';
+}
+
+export interface FuelSummary {
+  month_spent: number;
+  month_liters: number;
+  km_per_liter: number | null;
+  latest_km: number | null;
+}
+
+/** GET /driver/vehicle-care: reminders, this month's fuel, and the last 30 fill-ups. */
+export interface VehicleCare {
+  items: VehicleCareItem[];
+  fuel: FuelSummary;
+  fuel_logs: { id: string; filled_on: string; liters: number; amount: number; odometer_km: number | null }[];
 }
 
 /** Papers a working driver renews from the app. */
@@ -602,6 +670,22 @@ export const driverApi = {
     return apiClient.post<{ message: string; renewal: Renewal }>('/driver/renewals', form, { ...multipart, timeout: 30000 }).then((r) => r.data);
   },
   earnings: (days: 7 | 30 = 7) => apiClient.get<DriverEarnings>('/driver/earnings', { params: { days } }).then((r) => r.data),
+  earningsYear: (year: number) => apiClient.get<DriverEarningsYear>('/driver/earnings/year', { params: { year } }).then((r) => r.data),
+  /** A 30-minute link to the printable yearly summary, opened in the phone's browser. */
+  earningsYearLink: (year: number) =>
+    apiClient.post<{ year: number; url: string; csv_url: string; expires_in: number }>('/driver/earnings/year/link', { year }).then((r) => r.data),
+  incentives: () => apiClient.get<DriverIncentives>('/driver/incentives').then((r) => r.data),
+  vehicleCare: () => apiClient.get<VehicleCare>('/driver/vehicle-care').then((r) => r.data),
+  addCareItem: (body: { label: string; every_days?: number | null; every_km?: number | null }) =>
+    apiClient.post<{ item: VehicleCareItem }>('/driver/vehicle-care', body).then((r) => r.data.item),
+  updateCareItem: (id: string, body: { every_days?: number | null; every_km?: number | null; last_done_on?: string | null; last_done_km?: number | null; due_on?: string | null }) =>
+    apiClient.put<{ item: VehicleCareItem }>(`/driver/vehicle-care/${id}`, body).then((r) => r.data.item),
+  careDone: (id: string, body: { odometer_km?: number | null; due_on?: string | null } = {}) =>
+    apiClient.post<{ item: VehicleCareItem }>(`/driver/vehicle-care/${id}/done`, body).then((r) => r.data.item),
+  removeCareItem: (id: string) => apiClient.delete(`/driver/vehicle-care/${id}`).then(() => undefined),
+  addFuel: (body: { filled_on: string; liters: number; amount: number; odometer_km?: number | null }) =>
+    apiClient.post<{ id: string; fuel: FuelSummary }>('/driver/fuel-logs', body).then((r) => r.data),
+  removeFuel: (id: string) => apiClient.delete(`/driver/fuel-logs/${id}`).then(() => undefined),
   wallet: () => apiClient.get<Wallet>('/driver/wallet').then((r) => r.data),
   lostItems: () => apiClient.get<DriverLostItem[]>('/driver/lost-items').then((r) => r.data),
   preferences: () => apiClient.get<{ locale: 'en' | 'fil' }>('/driver/preferences').then((r) => r.data),
@@ -639,7 +723,7 @@ export const driverApi = {
   pickup: (bookingId: string, pin: string) =>
     apiClient.post<{ message: string }>(`/driver/bookings/${bookingId}/pickup`, { boarding_pin: pin }).then((r) => r.data),
   dropoff: (bookingId: string) =>
-    apiClient.post<{ message: string; passengers_remaining: number }>(`/driver/bookings/${bookingId}/dropoff`).then((r) => r.data),
+    apiClient.post<{ message: string; passengers_remaining: number; fare?: number; bonus?: number }>(`/driver/bookings/${bookingId}/dropoff`).then((r) => r.data),
   noShow: (bookingId: string, at: LatLng & { is_mock_gps: boolean }) =>
     apiClient.post<{ message: string; queue_restored: boolean }>(`/driver/bookings/${bookingId}/no-show`, at).then((r) => r.data),
   completeTrip: (tripId: string) => apiClient.post<TripCompleted>(`/driver/trips/${tripId}/complete`).then((r) => r.data),

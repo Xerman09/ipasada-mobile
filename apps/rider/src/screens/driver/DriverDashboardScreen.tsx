@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 
+import { BonusCard } from '../../components/driver/BonusCard';
 import { PreShiftSelfieModal } from '../../components/PreShiftSelfieModal';
 
 const km = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);
@@ -134,6 +135,7 @@ export function DriverDashboardScreen() {
             wallet.refetch();
             queue.refetch();
             void queryClient.invalidateQueries({ queryKey: ['announcements'] });
+            void queryClient.invalidateQueries({ queryKey: ['driver-incentives'] });
           }}
           tintColor="#F59E0B"
         />
@@ -211,6 +213,8 @@ export function DriverDashboardScreen() {
           </>
         )}
       </View>
+
+      <BonusCard />
 
       <View className="rounded-2xl border border-white/10 bg-brand-navy p-4">
         <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Terminal queue</Text>
