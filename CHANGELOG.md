@@ -3,6 +3,12 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-02
+
+- **Rider app: cancelled offers close at once.** When a passenger cancels while a ride is being
+  offered to you, the offer screen closes right away with "The passenger cancelled that ride. You
+  kept your place in line." Before, it counted down the full 20 seconds, and tapping Accept failed.
+
 ## 2026-11-30
 
 - **Driver and Passenger APK portfolio and LinkedIn showcase kits**: added 14 Driver App (`iTrike

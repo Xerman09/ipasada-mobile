@@ -60,6 +60,16 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
     queryClient.invalidateQueries({ queryKey: ['queue-status'] });
   });
 
+  // The passenger cancelled before you answered: close the offer at once. Your place in line is kept.
+  useChannel<{ offer_id: string; reason: string }>(`driver.${user.id}`, 'DispatchOfferWithdrawn', (e) => {
+    setClosed((c) => [...c, e.offer_id]);
+    if (queryClient.getQueryData<RideOffer & { deadline: number }>(['current-offer'])?.offer_id === e.offer_id) {
+      queryClient.setQueryData(['current-offer'], null);
+      setOutcome('The passenger cancelled that ride. You kept your place in line.');
+    }
+    queryClient.invalidateQueries({ queryKey: ['queue-status'] });
+  });
+
   const offer = current.data && !closed.includes(current.data.offer_id) ? current.data : null;
   const now = useNow(!!offer);
   const left = offer ? Math.max(0, offer.deadline - now) : 0;
