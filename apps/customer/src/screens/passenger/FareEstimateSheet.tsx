@@ -1,6 +1,7 @@
 import {
   authErrorMessage,
   type DeviceFix,
+  type ErrandKind,
   ErrorBox,
   type FareQuote,
   type Me,
@@ -33,6 +34,16 @@ const SERVICES: { id: Service; name: string; badge: string; active: string }[] =
   { id: 'IRIDE', name: 'iRide', badge: 'bg-brand-amber', active: 'border-brand-amber' },
   { id: 'WERIDE', name: 'weRide', badge: 'bg-brand-sky', active: 'border-brand-sky' },
 ];
+
+/** Phase 24: a ride, or the driver buys something (pabili) or carries a parcel (padala). */
+type Mode = 'RIDE' | ErrandKind;
+const MODES: { id: Mode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { id: 'RIDE', label: 'Ride', icon: 'person-outline' },
+  { id: 'PABILI', label: 'Pabili', icon: 'bag-handle-outline' },
+  { id: 'PADALA', label: 'Padala', icon: 'cube-outline' },
+];
+
+const inputClass = 'min-h-12 rounded-xl bg-slate-100 px-3 py-3 font-jakarta-medium text-[15px] text-brand-navy';
 
 const PAYMENTS: { id: PaymentMethod; label: string }[] = [
   { id: 'CASH', label: 'Cash' },
@@ -226,7 +237,15 @@ export function FareEstimateSheet({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [service, setService] = useState<Service>('IRIDE');
+  const [mode, setMode] = useState<Mode>('RIDE');
+  const [items, setItems] = useState('');
+  const [budget, setBudget] = useState('');
+  const [recipientName, setRecipientName] = useState('');
+  const [recipientPhone, setRecipientPhone] = useState('');
+  const [chosenService, setService] = useState<Service>('IRIDE');
+  const errandKind = mode === 'RIDE' ? null : mode;
+  // Errands are always a solo trip.
+  const service: Service = errandKind ? 'IRIDE' : chosenService;
   // Start with the passenger's default (Account → Payment methods).
   const [payment, setPayment] = useState<PaymentMethod>(() => queryClient.getQueryData<Me>(['me'])?.preferences?.default_payment_method ?? 'CASH');
   const [baggage, setBaggage] = useState(false);
@@ -241,11 +260,13 @@ export function FareEstimateSheet({
   // stable, so it is not refetched on every GPS update.
   const lat = Number(fix.latitude.toFixed(4));
   const lng = Number(fix.longitude.toFixed(4));
+  // For pabili the chosen point is the store (the pickup) and the items come to the passenger.
+  const toMe = errandKind === 'PABILI';
   const where = {
-    pickup_latitude: lat,
-    pickup_longitude: lng,
-    dropoff_latitude: dropoff.latitude,
-    dropoff_longitude: dropoff.longitude,
+    pickup_latitude: toMe ? dropoff.latitude : lat,
+    pickup_longitude: toMe ? dropoff.longitude : lng,
+    dropoff_latitude: toMe ? lat : dropoff.latitude,
+    dropoff_longitude: toMe ? lng : dropoff.longitude,
     booker_latitude: lat,
     booker_longitude: lng,
     gps_accuracy_meters: Math.ceil(fix.accuracy / 5) * 5,
@@ -253,8 +274,8 @@ export function FareEstimateSheet({
   };
 
   const estimate = useQuery({
-    queryKey: ['fare-estimate', where, payment],
-    queryFn: () => passengerApi.fareEstimate({ ...where, payment_method: payment }),
+    queryKey: ['fare-estimate', where, payment, errandKind],
+    queryFn: () => passengerApi.fareEstimate({ ...where, payment_method: toMe ? 'CASH' : payment, errand_kind: errandKind ?? undefined }),
     // Keep the sheet on screen while a new payment method or GPS fix is re-priced.
     placeholderData: keepPreviousData,
     retry: false,
@@ -267,17 +288,36 @@ export function FareEstimateSheet({
   const chosenVoucher = reward?.kind === 'VOUCHER' ? rewards.data?.vouchers.find((v) => v.id === reward.id) : undefined;
   const rewardOff =
     reward?.kind === 'POINTS' && rewards.data ? pointsDiscount(rewards.data.points, total) : chosenVoucher ? (voucherDiscount(chosenVoucher, total) ?? 0) : 0;
-  const toPay = Math.max(0, Math.round((total - rewardOff) * 100) / 100);
+  const errandFee = errandKind ? (estimate.data?.errands?.fees[errandKind] ?? 0) : 0;
+  const maxBudget = estimate.data?.errands?.max_budget ?? 1000;
+  const toPay = Math.max(0, Math.round((total - rewardOff + errandFee) * 100) / 100);
+  const budgetValue = Number(budget.replace(/[^0-9.]/g, ''));
+  const phoneOk = /^(\+?63|0)9\d{9}$/.test(recipientPhone.replace(/[\s-]/g, ''));
+  const errandReady =
+    !errandKind ||
+    (items.trim().length >= 3 &&
+      (errandKind === 'PABILI' ? budgetValue >= 1 && budgetValue <= maxBudget : recipientName.trim().length > 0 && phoneOk));
+  const errandBody = errandKind
+    ? {
+        kind: errandKind,
+        items: items.trim(),
+        ...(errandKind === 'PABILI'
+          ? { budget: budgetValue }
+          : { recipient_name: recipientName.trim(), recipient_phone: recipientPhone.replace(/[\s-]/g, '') }),
+      }
+    : undefined;
+  const effectivePayment: PaymentMethod = toMe ? 'CASH' : payment;
 
   const book = useMutation({
     mutationFn: () => {
       const body = {
         ...where,
         trip_type: option!.trip_type,
-        payment_method: payment,
-        has_baggage: baggage,
+        payment_method: effectivePayment,
+        has_baggage: errandKind ? false : baggage,
         pickup_note: note.trim() || undefined,
-        dropoff_address: dropoffName ?? undefined,
+        ...(toMe ? { pickup_address: dropoffName ?? undefined } : { dropoff_address: dropoffName ?? undefined }),
+        errand: errandBody,
         use_points: reward?.kind === 'POINTS' ? true : undefined,
         voucher_id: reward?.kind === 'VOUCHER' ? reward.id : undefined,
       };
@@ -319,7 +359,7 @@ export function FareEstimateSheet({
     >
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">Drop-off</Text>
+          <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">{toMe ? 'Buy from' : 'Drop-off'}</Text>
           <Text className="text-base font-semibold text-brand-navy" numberOfLines={2}>
             {dropoffName ?? `Pinned point (${dropoff.latitude.toFixed(5)}, ${dropoff.longitude.toFixed(5)})`}
           </Text>
@@ -337,6 +377,25 @@ export function FareEstimateSheet({
         <Pressable onPress={onCancel} accessibilityRole="button" hitSlop={8}>
           <Text className="text-sm font-semibold text-brand-sky">Change</Text>
         </Pressable>
+      </View>
+
+      <View className="flex-row gap-2 rounded-2xl bg-slate-100 p-1" accessibilityRole="radiogroup" accessibilityLabel="What do you need?">
+        {MODES.map((m) => {
+          const on = mode === m.id;
+          return (
+            <Pressable
+              key={m.id}
+              onPress={() => setMode(m.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              aria-checked={on}
+              className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-xl py-2 ${on ? 'bg-white' : ''}`}
+            >
+              <Ionicons name={m.icon} size={16} color={on ? '#0F1E36' : '#64748B'} />
+              <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-brand-navy' : 'text-slate-500'}`}>{m.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
 
       {estimate.isLoading ? (
@@ -357,6 +416,72 @@ export function FareEstimateSheet({
             </View>
           )}
 
+          {errandKind ? (
+            <View className="gap-3 rounded-2xl border-2 border-brand-emerald/60 p-3">
+              <View className="flex-row items-center justify-between">
+                <Text className="font-jakarta-semibold text-[15px] text-brand-navy">
+                  {errandKind === 'PABILI' ? 'Your driver buys it and brings it to you' : 'Your driver brings your parcel to the drop-off'}
+                </Text>
+              </View>
+              <Text className="text-xs text-slate-600">
+                Solo trip {option?.quote ? peso(option.quote.total) : '—'} + errand fee {peso(errandFee)}. The driver takes a photo at pickup and at delivery.
+              </Text>
+              <View className="gap-1.5">
+                <Text className="text-sm font-medium text-brand-navy">{errandKind === 'PABILI' ? 'What to buy' : 'What is the parcel?'}</Text>
+                <TextInput
+                  value={items}
+                  onChangeText={setItems}
+                  placeholder={errandKind === 'PABILI' ? 'e.g. Biogesic x10, 1 bottle of water' : 'e.g. Small box of documents'}
+                  placeholderTextColor="#94A3B8"
+                  maxLength={500}
+                  multiline
+                  accessibilityLabel={errandKind === 'PABILI' ? 'What to buy' : 'What is the parcel'}
+                  className={inputClass}
+                />
+              </View>
+              {errandKind === 'PABILI' ? (
+                <View className="gap-1.5">
+                  <Text className="text-sm font-medium text-brand-navy">Most you will pay for the items (₱)</Text>
+                  <TextInput
+                    value={budget}
+                    onChangeText={setBudget}
+                    keyboardType="decimal-pad"
+                    placeholder={`Up to ${peso(maxBudget)}`}
+                    placeholderTextColor="#94A3B8"
+                    accessibilityLabel="Item budget in pesos"
+                    className={inputClass}
+                  />
+                  <Text className="text-xs text-slate-500">
+                    The driver pays the store and shows you the receipt. Pay them back in cash with the fare.
+                  </Text>
+                  {budgetValue > maxBudget && <Text className="text-xs text-brand-crimson">The most is {peso(maxBudget)}.</Text>}
+                </View>
+              ) : (
+                <View className="gap-2">
+                  <Text className="text-sm font-medium text-brand-navy">Who receives it</Text>
+                  <TextInput
+                    value={recipientName}
+                    onChangeText={setRecipientName}
+                    placeholder="Name"
+                    placeholderTextColor="#94A3B8"
+                    maxLength={120}
+                    accessibilityLabel="Receiver's name"
+                    className={inputClass}
+                  />
+                  <TextInput
+                    value={recipientPhone}
+                    onChangeText={setRecipientPhone}
+                    keyboardType="phone-pad"
+                    placeholder="Mobile number, e.g. 09171234567"
+                    placeholderTextColor="#94A3B8"
+                    accessibilityLabel="Receiver's mobile number"
+                    className={inputClass}
+                  />
+                  {recipientPhone.trim() !== '' && !phoneOk && <Text className="text-xs text-brand-crimson">Enter a mobile number like 09171234567.</Text>}
+                </View>
+              )}
+            </View>
+          ) : (
           <View className="flex-row gap-3" accessibilityRole="radiogroup" accessibilityLabel="Ride type">
             {SERVICES.map((s) => {
               const o = estimate.data!.options[s.id];
@@ -380,19 +505,23 @@ export function FareEstimateSheet({
               );
             })}
           </View>
+          )}
 
           {option?.quote && <Breakdown quote={option.quote} />}
 
           {option?.quote && rewards.data && (
             <RewardPicker rewards={rewards.data} total={option.quote.total} todaId={estimate.data.toda.id} choice={reward} onChoose={setReward} />
           )}
-          {rewardOff > 0 && (
+          {(rewardOff > 0 || errandFee > 0) && (
             <View className="flex-row justify-between rounded-xl bg-emerald-50 px-3 py-2">
-              <Text className="text-sm font-semibold text-emerald-800">Reward −{peso(rewardOff)}</Text>
+              <Text className="text-sm font-semibold text-emerald-800">
+                {[rewardOff > 0 ? `Reward −${peso(rewardOff)}` : null, errandFee > 0 ? `Errand fee +${peso(errandFee)}` : null].filter(Boolean).join(' · ')}
+              </Text>
               <Text className="text-sm font-semibold text-emerald-800">You pay {peso(toPay)}</Text>
             </View>
           )}
 
+          {!errandKind && (
           <View className="flex-row items-center gap-3">
             <View className="flex-1">
               <Text className="text-sm font-medium text-brand-navy">I have bags that need space</Text>
@@ -407,24 +536,28 @@ export function FareEstimateSheet({
               trackColor={{ true: '#F59E0B', false: '#CBD5E1' }}
             />
           </View>
+          )}
 
           <View className="gap-1.5">
             <Text className="text-sm font-medium text-brand-navy">Note for your driver (optional)</Text>
             <TextInput
               value={note}
               onChangeText={setNote}
-              placeholder="Landmark, gate colour, where you're waiting"
+              placeholder={toMe ? 'Store name, or where to find it' : "Landmark, gate colour, where you're waiting"}
               placeholderTextColor="#94A3B8"
               maxLength={200}
               multiline
               accessibilityLabel="Note for your driver"
               className="min-h-12 rounded-xl bg-slate-100 px-3 py-3 font-jakarta-medium text-[15px] text-brand-navy"
             />
-            <Text className="text-xs text-slate-500">Your driver sees this with your pickup.</Text>
+            <Text className="text-xs text-slate-500">{toMe ? 'Your driver sees this with the store.' : 'Your driver sees this with your pickup.'}</Text>
           </View>
 
           <View className="gap-2">
             <Text className="text-sm font-medium text-brand-navy">Payment</Text>
+            {toMe ? (
+              <Text className="text-sm text-slate-600">Cash only for pabili, so the driver gets back what they paid for your items.</Text>
+            ) : (
             <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel="Payment method">
               {PAYMENTS.map((p) => (
                 <Pressable
@@ -439,6 +572,7 @@ export function FareEstimateSheet({
                 </Pressable>
               ))}
             </View>
+            )}
           </View>
 
           {needsUpgrade && (
@@ -453,16 +587,22 @@ export function FareEstimateSheet({
 
           <ErrorBox message={bookError} />
           <PrimaryButton
-            label={option?.quote ? `Book ${service === 'IRIDE' ? 'iRide' : 'weRide'} · ${peso(toPay)}` : 'Book'}
+            label={
+              option?.quote
+                ? `Book ${errandKind === 'PABILI' ? 'pabili' : errandKind === 'PADALA' ? 'padala' : service === 'IRIDE' ? 'iRide' : 'weRide'} · ${peso(toPay)}${errandKind === 'PABILI' ? ' + items' : ''}`
+                : 'Book'
+            }
             busyLabel="Finding a tricycle"
             onPress={onBook}
-            disabled={!option?.available || estimate.isPlaceholderData}
+            disabled={!option?.available || estimate.isPlaceholderData || !errandReady}
             busy={book.isPending}
           />
-          <Pressable onPress={() => setScheduling(true)} accessibilityRole="button" className="flex-row items-center justify-center gap-2 py-2 active:opacity-70">
-            <Ionicons name="calendar-outline" size={16} color="#0F1E36" />
-            <Text className="font-jakarta-semibold text-[15px] text-brand-navy">Book for later or repeat</Text>
-          </Pressable>
+          {!errandKind && (
+            <Pressable onPress={() => setScheduling(true)} accessibilityRole="button" className="flex-row items-center justify-center gap-2 py-2 active:opacity-70">
+              <Ionicons name="calendar-outline" size={16} color="#0F1E36" />
+              <Text className="font-jakarta-semibold text-[15px] text-brand-navy">Book for later or repeat</Text>
+            </Pressable>
+          )}
         </>
       ) : null}
 

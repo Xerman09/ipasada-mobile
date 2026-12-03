@@ -1,0 +1,164 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { authErrorMessage, driverApi, type DriverTripBooking, type PhotoSource } from '@itrike/shared';
+import * as ImagePicker from 'expo-image-picker';
+import { useState } from 'react';
+import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const peso = (n: number) => `₱${n.toFixed(2)}`;
+
+/**
+ * Phase 24: the proof for a pabili or padala. At pickup, a photo of the parcel (or of the items
+ * with the receipt) and, for pabili, what the items cost. At delivery, a photo of the handover.
+ * Needs a connection: photos are not saved offline.
+ */
+export function ErrandProofModal({
+  booking,
+  stage,
+  onDone,
+  onClose,
+}: {
+  booking: DriverTripBooking;
+  stage: 'pickup' | 'delivery';
+  onDone: (note: string) => void;
+  onClose: () => void;
+}) {
+  const errand = booking.errand!;
+  const pabili = errand.kind === 'PABILI';
+  const [photo, setPhoto] = useState<PhotoSource | null>(null);
+  const [cost, setCost] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const itemCost = Number(cost.replace(/[^0-9.]/g, ''));
+  const needsCost = pabili && stage === 'pickup';
+  const overBudget = needsCost && errand.budget != null && itemCost > errand.budget;
+  const ready = !!photo && (!needsCost || (cost.trim() !== '' && Number.isFinite(itemCost) && !overBudget));
+
+  const pick = async (source: 'camera' | 'library') => {
+    setError(null);
+    try {
+      const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6 };
+      const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+      if (!result.canceled) {
+        const a = result.assets[0];
+        setPhoto({ uri: a.uri, name: a.fileName ?? undefined, mimeType: a.mimeType ?? undefined, file: a.file });
+      }
+    } catch {
+      setError('Could not open the camera. Choose a photo from your gallery instead.');
+    }
+  };
+
+  const send = async () => {
+    if (!photo) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (stage === 'pickup') {
+        await driverApi.errandPickup(booking.id, photo, needsCost ? itemCost : undefined);
+        onDone(pabili ? `Items bought for ${peso(itemCost)}. Bring them to ${booking.passenger.name}.` : 'Parcel picked up. Head to the drop-off.');
+      } else {
+        const r = await driverApi.dropoff(booking.id, photo);
+        const due = r.amount_due ?? r.fare ?? booking.fare;
+        onDone(pabili ? `Delivered. Collect ${peso(due)} (fare and items).` : `Delivered. Collect ${peso(due)}.`);
+      }
+    } catch (e) {
+      setError(authErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const title =
+    stage === 'pickup' ? (pabili ? 'Items bought' : 'Parcel picked up') : pabili ? 'Items delivered' : 'Parcel delivered';
+  const hint =
+    stage === 'pickup'
+      ? pabili
+        ? 'Take one photo of the items with the receipt, then enter the total on the receipt.'
+        : 'Take a photo of the parcel as you receive it.'
+      : `Take a photo of the ${pabili ? 'items' : 'parcel'} with the person receiving ${pabili ? 'them' : 'it'}.`;
+
+  return (
+    <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+      <SafeAreaView className="flex-1 bg-brand-navy" edges={['top', 'bottom']}>
+        <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled" accessibilityViewIsModal>
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="flex-1 gap-1">
+              <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber" accessibilityRole="header">
+                {pabili ? 'Pabili' : 'Padala'} · proof
+              </Text>
+              <Text className="text-2xl font-semibold text-white">{title}</Text>
+              <Text className="text-sm text-slate-300">{hint}</Text>
+            </View>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} className="rounded-full p-1 active:bg-white/10">
+              <Ionicons name="close" size={26} color="#FFFFFF" />
+            </Pressable>
+          </View>
+
+          {errand.items && (
+            <View className="gap-1 rounded-xl bg-white/10 p-3">
+              <Text className="text-xs font-semibold uppercase tracking-wide text-slate-300">{pabili ? 'To buy' : 'Parcel'}</Text>
+              <Text className="text-base text-white">{errand.items}</Text>
+              {pabili && errand.budget != null && <Text className="text-sm text-brand-amber">Budget up to {peso(errand.budget)}</Text>}
+            </View>
+          )}
+
+          {photo ? (
+            <View className="gap-2">
+              <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.3, borderRadius: 12 }} resizeMode="cover" accessibilityLabel="Your proof photo" />
+              <Pressable onPress={() => void pick('camera')} accessibilityRole="button" className="items-center rounded-xl border border-white/20 py-3 active:bg-white/10">
+                <Text className="text-base font-semibold text-white">Retake photo</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View className="flex-row gap-2">
+              <Pressable onPress={() => void pick('camera')} accessibilityRole="button" className="flex-1 items-center gap-1 rounded-xl bg-brand-amber py-4 active:opacity-80">
+                <Ionicons name="camera" size={22} color="#0F172A" />
+                <Text className="text-base font-semibold text-brand-navy">Take photo</Text>
+              </Pressable>
+              <Pressable onPress={() => void pick('library')} accessibilityRole="button" className="flex-1 items-center gap-1 rounded-xl border border-white/20 py-4 active:bg-white/10">
+                <Ionicons name="images-outline" size={22} color="#FFFFFF" />
+                <Text className="text-base font-semibold text-white">From gallery</Text>
+              </Pressable>
+            </View>
+          )}
+
+          {needsCost && (
+            <View className="gap-1.5">
+              <Text className="text-sm font-medium text-white">Total on the receipt (₱)</Text>
+              <TextInput
+                value={cost}
+                onChangeText={setCost}
+                keyboardType="decimal-pad"
+                placeholder="0.00"
+                placeholderTextColor="#94A3B8"
+                accessibilityLabel="Total on the receipt in pesos"
+                className="rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-lg text-white"
+              />
+              {overBudget && (
+                <Text className="text-sm text-red-200">More than the budget of {peso(errand.budget!)}. Message the passenger before buying.</Text>
+              )}
+            </View>
+          )}
+
+          {error && (
+            <Text className="text-sm text-red-200" accessibilityRole="alert">
+              {error}
+            </Text>
+          )}
+
+          <Pressable
+            onPress={send}
+            disabled={!ready || busy}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !ready || busy }}
+            className={`items-center rounded-xl py-4 ${ready && !busy ? 'bg-brand-amber' : 'bg-brand-amber/40'} active:opacity-80`}
+          >
+            {busy ? <ActivityIndicator color="#0F172A" /> : <Text className="text-base font-semibold text-brand-navy">Send proof</Text>}
+          </Pressable>
+          <Text className="text-center text-xs text-slate-400">Photos need a connection and are kept private for disputes.</Text>
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+}

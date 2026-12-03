@@ -102,7 +102,13 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
   const seconds = Math.ceil(left / 1000);
   // Offers always last 20 seconds (DispatchOfferSent::OFFER_SECONDS); a late-fetched offer starts part-way.
   const progress = Math.min(1, left / (OFFER_SECONDS * 1000));
-  const ride = offer?.trip_type === 'IRIDE' ? 'iRide' : offer?.trip_type === 'WERIDE' ? 'weRide from the terminal' : 'weRide (shared, on the way)';
+  const errand = offer?.errand ?? null;
+  const ride = errand
+    ? errand.kind === 'PABILI'
+      ? 'Pabili · buy at the pickup, bring to the drop-off'
+      : 'Padala · carry a parcel to the drop-off'
+    : offer?.trip_type === 'IRIDE'
+      ? 'iRide' : offer?.trip_type === 'WERIDE' ? 'weRide from the terminal' : 'weRide (shared, on the way)';
 
   return (
     <>
@@ -112,7 +118,7 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
             <View className="flex-1 gap-5 p-5" accessibilityViewIsModal>
               <View className="gap-2">
                 <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber" accessibilityRole="header">
-                  New ride
+                  {errand ? `New ${errand.kind === 'PABILI' ? 'pabili' : 'padala'}` : 'New ride'}
                 </Text>
                 <Text className="text-3xl font-semibold text-white">₱{offer.fare.toFixed(2)}</Text>
                 <Text className="text-base text-slate-300">{ride}</Text>
@@ -154,6 +160,15 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                   <Text className="text-base font-medium text-white">{offer.dropoff.address ?? 'Pinned location'}</Text>
                   <Text className="text-sm text-slate-300">{km(offer.ride_distance_meters)} ride</Text>
                 </View>
+                {errand && (
+                  <View className="gap-1 rounded-xl border border-brand-emerald/40 bg-brand-emerald/10 px-3 py-2">
+                    <Text className="text-sm text-white">{errand.items}</Text>
+                    <Text className="text-sm font-medium text-brand-emerald">
+                      Includes ₱{errand.errand_fee.toFixed(2)} errand fee
+                      {errand.budget != null ? ` · you pay up to ₱${errand.budget.toFixed(2)} for the items, paid back in cash` : ''}
+                    </Text>
+                  </View>
+                )}
                 {offer.has_baggage && (
                   <View className="rounded-xl border border-brand-amber/50 bg-brand-amber/10 px-3 py-2">
                     <Text className="text-sm font-medium text-brand-amber">The passenger has bags that need space.</Text>

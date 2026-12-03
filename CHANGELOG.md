@@ -5,6 +5,22 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-03
 
+- **Pabili and padala (Phase 24)**:
+  - **Passenger app:** the fare sheet has Ride, Pabili and Padala.
+    - **Pabili:** the chosen point is the store. Say what to buy and the most you will pay. It is
+      cash only, and the price shows the fare plus "+ items".
+    - **Padala:** say what the parcel is and who receives it (name and mobile number).
+    - The booking and trip screens show the errand instead of the boarding PIN: where it is, what
+      the items cost, what to pay at delivery, and the driver's proof photos.
+  - **Rider app:**
+    - The offer says it is a pabili or padala, what to buy or carry, the errand fee and the item
+      budget.
+    - On the trip, instead of a PIN, the driver takes a photo when they get the parcel or buy the
+      items (with the receipt total), and another at delivery. The app then says how much to
+      collect.
+    - The recipient's number can be called from the card, and pabili has no no-show button (it
+      starts at a store).
+
 - **Passenger rewards and referrals (Phase 23)**, in the passenger app:
   - **Account → Rewards**: points and what they are worth, vouchers with their expiry, add a
     promo code, your invite code with a Share button, a box for a friend's code (before your

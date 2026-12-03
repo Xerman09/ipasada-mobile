@@ -16,6 +16,7 @@ const ICON: Record<string, IconName> = {
   DISCOUNT_REVIEWED: 'pricetag-outline',
   SUPPORT_REPLY: 'chatbubble-ellipses-outline',
   REWARD: 'gift-outline',
+  ERRAND: 'bag-handle-outline',
 };
 
 function when(iso: string): string {

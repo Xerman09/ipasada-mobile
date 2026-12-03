@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { driverApi, type DriverTrip, type DriverTripBooking, type Place, RideCheckBanner, TripChatSheet, type TripCompleted, useAuthStore, useChannel } from '@itrike/shared';
+import { driverApi, ERRAND_LABELS, type DriverTrip, type DriverTripBooking, type Place, RideCheckBanner, TripChatSheet, type TripCompleted, useAuthStore, useChannel } from '@itrike/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { DriverSosCard } from '../../components/DriverSosCard';
+import { ErrandProofModal } from '../../components/ErrandProofModal';
 import { NoShowButton } from '../../components/NoShowButton';
 import { PinVerificationModal } from '../../components/PinVerificationModal';
 import { mmss, useNow } from '../../hooks/useNow';
@@ -85,6 +86,7 @@ function StopCard({
   current,
   trip,
   onPin,
+  onProof,
   onNote,
   onChat,
 }: {
@@ -92,6 +94,8 @@ function StopCard({
   current: boolean;
   trip: DriverTrip;
   onPin: (b: DriverTripBooking) => void;
+  /** Phase 24: the photo step of a pabili or padala. */
+  onProof: (b: DriverTripBooking, stage: 'pickup' | 'delivery') => void;
   onNote: (note: string) => void;
   onChat: (b: DriverTripBooking) => void;
 }) {
@@ -107,8 +111,18 @@ function StopCard({
   };
 
   const done = step === 'dropped_off' || step === 'no_show';
-  const title =
-    step === 'to_pickup'
+  const errand = b.errand ?? null;
+  const pabili = errand?.kind === 'PABILI';
+  const errandTitle: Record<Step, string> = {
+    to_pickup: pabili ? 'Go to the store' : `Pick up ${name}'s parcel`,
+    waiting: pabili ? 'Buy the items' : `Get the parcel from ${name}`,
+    on_board: pabili ? `Bring the items to ${name}` : `Deliver to ${errand?.recipient_name ?? 'the receiver'}`,
+    dropped_off: 'Delivered',
+    no_show: `${name}: no-show`,
+  };
+  const title = errand
+    ? errandTitle[step]
+    : step === 'to_pickup'
       ? `Pick up ${name}`
       : step === 'waiting'
         ? `Waiting for ${name}`
@@ -154,6 +168,32 @@ function StopCard({
         </Pressable>
       )}
       {unsynced && <Text className="text-xs font-medium text-brand-amber">Saved offline · not sent yet</Text>}
+      {errand && errand.items && !done && (
+        <View className="gap-1 rounded-xl border border-brand-emerald/40 bg-brand-emerald/10 px-3 py-2" accessibilityLabel={`${ERRAND_LABELS[errand.kind]}: ${errand.items}`}>
+          <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald">
+            {ERRAND_LABELS[errand.kind]} · fee {peso(errand.errand_fee)} included
+          </Text>
+          <Text className="text-sm text-white">{errand.items}</Text>
+          {pabili && errand.budget != null && (
+            <Text className="text-sm text-brand-amber">
+              {errand.item_cost != null ? `Items cost ${peso(errand.item_cost)} · collect ${peso(errand.amount_due ?? b.fare)}` : `Budget up to ${peso(errand.budget)}. You pay the store, the passenger pays you back.`}
+            </Text>
+          )}
+          {!pabili && errand.recipient_name && step === 'on_board' && (
+            <Pressable
+              onPress={() => errand.recipient_phone && void Linking.openURL(`tel:${errand.recipient_phone}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Call ${errand.recipient_name}`}
+              className="mt-1 flex-row items-center gap-2 self-start rounded-full border border-white/20 px-3 py-1.5 active:bg-white/10"
+            >
+              <Ionicons name="call-outline" size={15} color="#FCD34D" />
+              <Text className="text-sm font-semibold text-white">
+                Call {errand.recipient_name} · {errand.recipient_phone}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+      )}
       {b.has_baggage && !done && <Text className="text-sm text-brand-amber">Has bags that need space.</Text>}
       {b.pickup_note && step === 'to_pickup' && (
         <View className="flex-row gap-2 rounded-xl bg-white/10 px-3 py-2" accessibilityLabel={`Passenger note: ${b.pickup_note}`}>
@@ -183,9 +223,14 @@ function StopCard({
         <View className="gap-2">
           {b.wait_ends_at && <WaitTimer endsAt={b.wait_ends_at} />}
           <View className="flex-row gap-2">
-            <Button label="Enter boarding PIN" onPress={() => onPin(b)} />
+            {errand ? (
+              <Button label={pabili ? 'Bought · add receipt photo' : 'Got it · add photo'} onPress={() => onProof(b, 'pickup')} />
+            ) : (
+              <Button label="Enter boarding PIN" onPress={() => onPin(b)} />
+            )}
           </View>
-          <NoShowButton bookingId={b.id} passengerName={name} waitEndsAt={unsynced ? null : b.wait_ends_at} onDone={onNote} />
+          {/* A pabili starts at a store, so there is nobody to miss. */}
+          {!pabili && <NoShowButton bookingId={b.id} passengerName={name} waitEndsAt={unsynced ? null : b.wait_ends_at} onDone={onNote} />}
         </View>
       )}
 
@@ -193,9 +238,12 @@ function StopCard({
         <View className="flex-row gap-2">
           <Button label="Navigate" tone="ghost" onPress={() => navigate(b.dropoff!)} />
           <Button
-            label={busy ? 'Sending…' : 'Dropped off'}
+            label={busy ? 'Sending…' : errand ? 'Delivered · add photo' : 'Dropped off'}
             disabled={busy}
             onPress={() =>
+              errand
+                ? onProof(b, 'delivery')
+                :
               run(`${name} dropped off. Collect ${peso(b.fare)}.`, `${name} dropped off. Collect ${peso(b.fare)}. No connection: saved on this phone.`, {
                 kind: 'dropoff',
                 tripId: trip.id,
@@ -234,6 +282,7 @@ export function ActiveTripScreen() {
   const trip = useQuery({ queryKey: ['current-trip'], queryFn: driverApi.currentTrip, refetchInterval: 15_000 });
   const { pending, failures } = useOfflineQueue();
   const [pinFor, setPinFor] = useState<DriverTripBooking | null>(null);
+  const [proofFor, setProofFor] = useState<{ booking: DriverTripBooking; stage: 'pickup' | 'delivery' } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [summary, setSummary] = useState<TripCompleted | 'queued' | null>(null);
@@ -326,7 +375,7 @@ export function ActiveTripScreen() {
     >
       <View className="gap-1">
         <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber">
-          {data.trip_type === 'IRIDE' ? 'iRide' : 'weRide'}
+          {data.bookings[0]?.errand ? ERRAND_LABELS[data.bookings[0].errand.kind] : data.trip_type === 'IRIDE' ? 'iRide' : 'weRide'}
           {data.terminal ? ` · from ${data.terminal.name}` : ''}
         </Text>
         <TrackingLine />
@@ -368,7 +417,7 @@ export function ActiveTripScreen() {
       {data.safety?.ride_check && !data.safety.ride_check.answered && <RideCheckBanner check={data.safety.ride_check} refreshKey={['current-trip']} />}
 
       {stops.map((s) => (
-        <StopCard key={s.booking.id} stop={s} current={s === openStops[0]} trip={data} onPin={setPinFor} onNote={setNote} onChat={setChatWith} />
+        <StopCard key={s.booking.id} stop={s} current={s === openStops[0]} trip={data} onPin={setPinFor} onProof={(booking, stage) => setProofFor({ booking, stage })} onNote={setNote} onChat={setChatWith} />
       ))}
 
       {canFinish && (
@@ -391,6 +440,19 @@ export function ActiveTripScreen() {
           queryClient.invalidateQueries({ queryKey: ['current-trip'] });
         }}
       />
+
+      {proofFor && (
+        <ErrandProofModal
+          booking={proofFor.booking}
+          stage={proofFor.stage}
+          onClose={() => setProofFor(null)}
+          onDone={(n) => {
+            setProofFor(null);
+            setNote(n);
+            void queryClient.invalidateQueries({ queryKey: ['current-trip'] });
+          }}
+        />
+      )}
 
       {pinFor && (
         <PinVerificationModal

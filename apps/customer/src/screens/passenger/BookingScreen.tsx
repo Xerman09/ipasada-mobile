@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { AdCard } from '../../ads/AdCard';
 import { ConfirmSheet } from '../../components/account/AccountUI';
 import { BoardingPinCard } from '../../components/BoardingPinCard';
+import { ErrandStatusCard } from '../../components/ErrandStatusCard';
 import { RatingModal } from '../../components/RatingModal';
 import { ActiveTripScreen } from './ActiveTripScreen';
 
@@ -72,7 +73,7 @@ export function BookingScreen() {
   }
 
   const driver = dispatch.driver;
-  const ride = booking.trip_type === 'IRIDE' ? 'iRide' : 'weRide';
+  const ride = booking.errand ? (booking.errand.kind === 'PABILI' ? 'Pabili' : 'Padala') : booking.trip_type === 'IRIDE' ? 'iRide' : 'weRide';
 
   let title: string;
   let body: string;
@@ -111,7 +112,8 @@ export function BookingScreen() {
         <Text className="text-sm text-slate-600">{body}</Text>
       </View>
 
-      {showPin && <BoardingPinCard pin={booking.boarding_pin} />}
+      {/* Phase 24: an errand has no boarding PIN; the driver takes photos instead. */}
+      {booking.errand ? <ErrandStatusCard errand={booking.errand} /> : showPin && <BoardingPinCard pin={booking.boarding_pin} />}
 
       {searching && <AdCard placement="SEARCHING" />}
 
@@ -140,6 +142,9 @@ export function BookingScreen() {
           </Text>
         )}
         {booking.has_baggage && <Text className="text-xs text-slate-500">You declared bags that need space.</Text>}
+        {booking.errand && booking.errand.errand_fee > 0 && (
+          <Text className="text-xs text-slate-500">Includes the ₱{booking.errand.errand_fee.toFixed(2)} errand fee.</Text>
+        )}
       </View>
 
       {booking.status === 'COMPLETED' &&

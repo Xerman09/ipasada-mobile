@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { BoardingPinCard } from '../../components/BoardingPinCard';
+import { ErrandStatusCard } from '../../components/ErrandStatusCard';
 import { MapCanvas } from '../../components/map/MapCanvas';
 import { ShareTripButton } from '../../components/ShareTripButton';
 
@@ -170,7 +171,7 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
           </Pressable>
         )}
 
-        {!boarded && <BoardingPinCard pin={booking.boarding_pin} />}
+        {booking.errand ? <ErrandStatusCard errand={booking.errand} /> : !boarded && <BoardingPinCard pin={booking.boarding_pin} />}
 
         {booking.trip_type !== 'IRIDE' && trip.stops.length > 2 && <StopList stops={trip.stops} />}
 

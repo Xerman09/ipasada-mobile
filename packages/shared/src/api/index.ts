@@ -417,6 +417,45 @@ export interface QueueBoardRow {
 }
 
 /** A ride offer (DispatchOfferSent on private-driver.{id}, or GET /driver/offers/current). Never has the PIN. */
+// --- Pabili and padala (Phase 24) -----------------------------------------------------------
+
+/** PABILI: the driver buys items and brings them. PADALA: the driver carries a parcel. */
+export type ErrandKind = 'PABILI' | 'PADALA';
+
+export interface ErrandRequest {
+  kind: ErrandKind;
+  /** What to buy (pabili) or what the parcel is (padala), up to 500 characters. */
+  items: string;
+  /** PABILI: the most the passenger will pay for the items (cash only). */
+  budget?: number;
+  /** PADALA: who receives the parcel. */
+  recipient_name?: string;
+  recipient_phone?: string;
+}
+
+export interface Errand {
+  id: string;
+  kind: ErrandKind;
+  items?: string;
+  budget?: number | null;
+  /** Included in the booking's fare. */
+  errand_fee: number;
+  recipient_name?: string | null;
+  recipient_phone?: string | null;
+  /** PABILI: what the items cost, from the receipt; paid back to the driver in cash. */
+  item_cost: number | null;
+  /** What the passenger hands the driver at delivery: fare plus items. */
+  amount_due?: number;
+  picked_up_at?: string | null;
+  delivered_at?: string | null;
+  /** Short-lived links to the proof photos. */
+  pickup_photo_url?: string | null;
+  delivery_photo_url?: string | null;
+  anonymised?: boolean;
+}
+
+export const ERRAND_LABELS: Record<ErrandKind, string> = { PABILI: 'Pabili', PADALA: 'Padala' };
+
 export interface RideOffer {
   offer_id: string;
   booking_id: string;
@@ -429,6 +468,8 @@ export interface RideOffer {
   pickup_note: string | null;
   pickup_distance_meters: number | null;
   ride_distance_meters: number;
+  /** Phase 24: set for a pabili or padala. */
+  errand?: { kind: ErrandKind; items: string; budget: number | null; errand_fee: number } | null;
   expires_in: number;
   offered_at: string | null;
 }
@@ -436,7 +477,7 @@ export interface RideOffer {
 export interface AcceptedRide {
   message: string;
   trip: { id: string; status: string; trip_type: TripType };
-  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean; pickup_note: string | null };
+  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean; pickup_note: string | null; errand?: Errand | null };
 }
 
 export interface Wallet {
@@ -476,6 +517,8 @@ export interface DriverTripBooking {
   wait_ends_at: string | null;
   boarded_at: string | null;
   dropped_off_at: string | null;
+  /** Phase 24: a pabili or padala (photo at pickup and delivery instead of a PIN). */
+  errand?: Errand | null;
 }
 
 export interface DriverTrip {
@@ -722,8 +765,23 @@ export const driverApi = {
     apiClient.post<{ message: string; wait_ends_at: string }>(`/driver/trips/${tripId}/arrive`, { booking_id: bookingId }).then((r) => r.data),
   pickup: (bookingId: string, pin: string) =>
     apiClient.post<{ message: string }>(`/driver/bookings/${bookingId}/pickup`, { boarding_pin: pin }).then((r) => r.data),
-  dropoff: (bookingId: string) =>
-    apiClient.post<{ message: string; passengers_remaining: number; fare?: number; bonus?: number }>(`/driver/bookings/${bookingId}/dropoff`).then((r) => r.data),
+  /** Phase 24: an errand needs a delivery photo. amount_due adds pabili items to the fare. */
+  dropoff: async (bookingId: string, photo?: PhotoSource) => {
+    type Res = { message: string; passengers_remaining: number; fare?: number; amount_due?: number; bonus?: number };
+    if (!photo) return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`).then((r) => r.data);
+    const form = new FormData();
+    form.append('photo', (await photoPart(photo, 'delivery')) as any);
+    return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, form, { ...multipart, timeout: 30000 }).then((r) => r.data);
+  },
+  /** Phase 24: photo of the parcel, or of the items with the receipt, and for pabili what they cost. */
+  errandPickup: async (bookingId: string, photo: PhotoSource, itemCost?: number) => {
+    const form = new FormData();
+    form.append('photo', (await photoPart(photo, 'pickup')) as any);
+    if (itemCost != null) form.append('item_cost', String(itemCost));
+    return apiClient
+      .post<{ message: string; errand: Errand }>(`/driver/bookings/${bookingId}/errand-pickup`, form, { ...multipart, timeout: 30000 })
+      .then((r) => r.data);
+  },
   noShow: (bookingId: string, at: LatLng & { is_mock_gps: boolean }) =>
     apiClient.post<{ message: string; queue_restored: boolean }>(`/driver/bookings/${bookingId}/no-show`, at).then((r) => r.data),
   completeTrip: (tripId: string) => apiClient.post<TripCompleted>(`/driver/trips/${tripId}/complete`).then((r) => r.data),
@@ -823,6 +881,8 @@ export interface BookingRequest extends BookerFix {
   /** Phase 23: one reward per ride, points or a voucher. */
   use_points?: boolean;
   voucher_id?: string;
+  /** Phase 24: makes this a pabili or padala (always a solo trip). */
+  errand?: ErrandRequest;
 }
 
 /** ₱ or % off one ride, from a promo code or a referral (Phase 23). */
@@ -887,6 +947,8 @@ export interface FareEstimate {
   distance_meters: number;
   options: Record<'IRIDE' | 'WERIDE', { trip_type: TripType; available: boolean; quote: FareQuote | null; note: string }>;
   peak: { active: boolean; multiplier: number };
+  /** Phase 24: the fee added to an iRide for each errand, and the most a pabili can spend. */
+  errands?: { fees: Record<ErrandKind, number>; max_budget: number };
   payment: {
     method: PaymentMethod;
     kyc_tier: string;
@@ -931,6 +993,8 @@ export interface PassengerBooking {
   /** Phase 23: taken off by points or a voucher; calculated_fare is after it. */
   reward_discount?: number;
   reward_points?: number;
+  /** Phase 24: set for a pabili or padala; calculated_fare includes errand.errand_fee. */
+  errand?: Errand | null;
   origin_risk_score: number | null;
   created_at: string;
 }
@@ -1034,7 +1098,9 @@ export const passengerApi = {
     apiClient
       .get<{ data: RideHistoryItem[]; meta: { current_page: number; last_page: number; total: number } }>('/passenger/bookings', { params: { page } })
       .then((r) => r.data),
-  fareEstimate: (body: Omit<BookingRequest, 'trip_type' | 'payment_method' | 'has_baggage' | 'pickup_note'> & { payment_method?: PaymentMethod }) =>
+  fareEstimate: (
+    body: Omit<BookingRequest, 'trip_type' | 'payment_method' | 'has_baggage' | 'pickup_note' | 'errand'> & { payment_method?: PaymentMethod; errand_kind?: ErrandKind },
+  ) =>
     apiClient.post<FareEstimate>('/passenger/fare-estimate', body).then((r) => r.data),
   /**
    * Pass the same idempotencyKey when retrying the same booking (for example after a
