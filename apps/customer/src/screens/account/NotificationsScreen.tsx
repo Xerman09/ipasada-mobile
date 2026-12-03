@@ -15,6 +15,7 @@ const ICON: Record<string, IconName> = {
   LOST_ITEM: 'briefcase-outline',
   DISCOUNT_REVIEWED: 'pricetag-outline',
   SUPPORT_REPLY: 'chatbubble-ellipses-outline',
+  REWARD: 'gift-outline',
 };
 
 function when(iso: string): string {
@@ -32,6 +33,7 @@ function target(n: InboxNotification): Href | null {
   if (n.type === 'LOST_ITEM') return '/me/help';
   if (n.type === 'SUPPORT_REPLY') return '/me/support';
   if (n.type === 'DISCOUNT_REVIEWED') return '/me/discount';
+  if (n.type === 'REWARD') return '/me/rewards';
   return null;
 }
 

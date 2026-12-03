@@ -11,7 +11,11 @@ import {
   type PlaceLabel,
   placesApi,
   type PaymentUpgradeRequired,
+  type PassengerRewards,
+  pointsDiscount,
   PrimaryButton,
+  rewardsApi,
+  voucherDiscount,
 } from '@itrike/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -59,6 +63,59 @@ function Breakdown({ quote }: { quote: FareQuote }) {
       <View className="mt-1 flex-row justify-between border-t border-slate-200 pt-2">
         <Text className="text-base font-semibold text-brand-navy">Total</Text>
         <Text className="text-base font-semibold text-brand-navy">{peso(quote.total)}</Text>
+      </View>
+    </View>
+  );
+}
+
+type RewardChoice = { kind: 'POINTS' } | { kind: 'VOUCHER'; id: string } | null;
+
+/**
+ * Phase 23: points or one voucher off this fare. Only rewards that work on this fare and TODA
+ * are shown; the discount matches what the server takes off.
+ */
+function RewardPicker({
+  rewards,
+  total,
+  todaId,
+  choice,
+  onChoose,
+}: {
+  rewards: PassengerRewards;
+  total: number;
+  todaId: string;
+  choice: RewardChoice;
+  onChoose: (c: RewardChoice) => void;
+}) {
+  const points = pointsDiscount(rewards.points, total);
+  const vouchers = rewards.vouchers
+    .filter((v) => !v.toda_id || v.toda_id === todaId)
+    .map((v) => ({ v, off: voucherDiscount(v, total) }))
+    .filter((x): x is { v: (typeof rewards.vouchers)[number]; off: number } => x.off != null && x.off > 0);
+  if (points <= 0 && vouchers.length === 0) return null;
+
+  const chip = (key: string, label: string, on: boolean, onPress: () => void) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: on }}
+      aria-checked={on}
+      className={`rounded-full border px-3 py-2 ${on ? 'border-brand-emerald bg-emerald-50' : 'border-slate-200 bg-white'}`}
+    >
+      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-emerald-800' : 'text-brand-navy'}`}>{label}</Text>
+    </Pressable>
+  );
+
+  return (
+    <View className="gap-2">
+      <Text className="text-sm font-medium text-brand-navy">Rewards</Text>
+      <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel="Use a reward">
+        {chip('none', 'None', choice === null, () => onChoose(null))}
+        {points > 0 && chip('points', `Points · −${peso(points)}`, choice?.kind === 'POINTS', () => onChoose({ kind: 'POINTS' }))}
+        {vouchers.map(({ v, off }) =>
+          chip(v.id, `${v.label} · −${peso(off)}`, choice?.kind === 'VOUCHER' && choice.id === v.id, () => onChoose({ kind: 'VOUCHER', id: v.id })),
+        )}
       </View>
     </View>
   );
@@ -177,6 +234,8 @@ export function FareEstimateSheet({
   const [note, setNote] = useState('');
   const [scheduling, setScheduling] = useState(false);
   const [upgrade, setUpgrade] = useState<Pick<PaymentUpgradeRequired, 'triggers' | 'options'> | null>(null);
+  const [reward, setReward] = useState<RewardChoice>(null);
+  const rewards = useQuery({ queryKey: ['rewards'], queryFn: rewardsApi.get, staleTime: 60_000 });
 
   // The fix changes every few meters; rounding it (about 11 m) keeps the estimate's query key
   // stable, so it is not refetched on every GPS update.
@@ -204,6 +263,11 @@ export function FareEstimateSheet({
   // One key per booking attempt: a retry after a timeout returns the same booking.
   const attemptKey = useRef<{ key: string; signature: string } | null>(null);
   const option = estimate.data?.options[service];
+  const total = option?.quote?.total ?? 0;
+  const chosenVoucher = reward?.kind === 'VOUCHER' ? rewards.data?.vouchers.find((v) => v.id === reward.id) : undefined;
+  const rewardOff =
+    reward?.kind === 'POINTS' && rewards.data ? pointsDiscount(rewards.data.points, total) : chosenVoucher ? (voucherDiscount(chosenVoucher, total) ?? 0) : 0;
+  const toPay = Math.max(0, Math.round((total - rewardOff) * 100) / 100);
 
   const book = useMutation({
     mutationFn: () => {
@@ -214,6 +278,8 @@ export function FareEstimateSheet({
         has_baggage: baggage,
         pickup_note: note.trim() || undefined,
         dropoff_address: dropoffName ?? undefined,
+        use_points: reward?.kind === 'POINTS' ? true : undefined,
+        voucher_id: reward?.kind === 'VOUCHER' ? reward.id : undefined,
       };
       const signature = JSON.stringify(body);
       if (attemptKey.current?.signature !== signature) attemptKey.current = { key: newIdempotencyKey(), signature };
@@ -221,6 +287,7 @@ export function FareEstimateSheet({
     },
     onSuccess: (res) => {
       attemptKey.current = null;
+      if (reward) void queryClient.invalidateQueries({ queryKey: ['rewards'] });
       queryClient.setQueryData(['booking', res.booking.id], { booking: res.booking, dispatch: res.dispatch });
       router.push({ pathname: '/booking/[id]', params: { id: res.booking.id } });
     },
@@ -316,6 +383,16 @@ export function FareEstimateSheet({
 
           {option?.quote && <Breakdown quote={option.quote} />}
 
+          {option?.quote && rewards.data && (
+            <RewardPicker rewards={rewards.data} total={option.quote.total} todaId={estimate.data.toda.id} choice={reward} onChoose={setReward} />
+          )}
+          {rewardOff > 0 && (
+            <View className="flex-row justify-between rounded-xl bg-emerald-50 px-3 py-2">
+              <Text className="text-sm font-semibold text-emerald-800">Reward −{peso(rewardOff)}</Text>
+              <Text className="text-sm font-semibold text-emerald-800">You pay {peso(toPay)}</Text>
+            </View>
+          )}
+
           <View className="flex-row items-center gap-3">
             <View className="flex-1">
               <Text className="text-sm font-medium text-brand-navy">I have bags that need space</Text>
@@ -376,7 +453,7 @@ export function FareEstimateSheet({
 
           <ErrorBox message={bookError} />
           <PrimaryButton
-            label={option?.quote ? `Book ${service === 'IRIDE' ? 'iRide' : 'weRide'} · ${peso(option.quote.total)}` : 'Book'}
+            label={option?.quote ? `Book ${service === 'IRIDE' ? 'iRide' : 'weRide'} · ${peso(toPay)}` : 'Book'}
             busyLabel="Finding a tricycle"
             onPress={onBook}
             disabled={!option?.available || estimate.isPlaceholderData}

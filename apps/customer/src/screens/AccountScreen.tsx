@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, inboxApi, placesApi, useAuthStore } from '@itrike/shared';
+import { accountApi, inboxApi, placesApi, rewardsApi, useAuthStore } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -27,6 +27,7 @@ export function AccountScreen() {
   const places = useQuery({ queryKey: ['places'], queryFn: placesApi.list, staleTime: 60_000 });
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: inboxApi.list, staleTime: 60_000 });
+  const rewards = useQuery({ queryKey: ['rewards'], queryFn: rewardsApi.get, staleTime: 60_000 });
   const unread = inbox.data?.unread ?? 0;
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -126,7 +127,14 @@ export function AccountScreen() {
           onPress={go('/me/notifications')}
         />
         <Row icon="calendar-outline" title={t('account.booked')} subtitle={t('account.booked.sub')} onPress={go('/me/booked-rides')} />
-        <Row icon="time-outline" title={t('account.rides')} subtitle={t('account.rides.sub')} onPress={go('/me/rides')} last />
+        <Row icon="time-outline" title={t('account.rides')} subtitle={t('account.rides.sub')} onPress={go('/me/rides')} />
+        <Row
+          icon="gift-outline"
+          title={t('account.rewards')}
+          subtitle={rewards.data ? t('account.rewards.sub', { points: rewards.data.points.balance, n: rewards.data.vouchers.length }) : t('account.rewards.invite')}
+          onPress={go('/me/rewards')}
+          last
+        />
       </Section>
 
       <Section title={t('account.section.preferences')}>

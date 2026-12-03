@@ -3,6 +3,16 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-03
+
+- **Passenger rewards and referrals (Phase 23)**, in the passenger app:
+  - **Account → Rewards**: points and what they are worth, vouchers with their expiry, add a
+    promo code, your invite code with a Share button, a box for a friend's code (before your
+    first ride), and points history.
+  - **Fare sheet**: a Rewards row offers points or a voucher that works on this fare and TODA;
+    the discount and "You pay" show before booking, and the Book button shows the price after it.
+  - Reward notifications open the Rewards screen.
+
 ## 2026-12-02
 
 - **Driver earnings and incentives (Phase 22)**, in the rider app:

@@ -820,6 +820,53 @@ export interface BookingRequest extends BookerFix {
   has_baggage?: boolean;
   /** A landmark or instruction for the driver, up to 200 characters. */
   pickup_note?: string;
+  /** Phase 23: one reward per ride, points or a voucher. */
+  use_points?: boolean;
+  voucher_id?: string;
+}
+
+/** ₱ or % off one ride, from a promo code or a referral (Phase 23). */
+export interface RewardVoucher {
+  id: string;
+  source: 'REFERRAL' | 'PROMO';
+  label: string;
+  amount_off: number | null;
+  percent_off: number | null;
+  max_off: number | null;
+  min_fare: number | null;
+  /** Only for rides with this TODA, when set. */
+  toda_id: string | null;
+  description: string;
+  expires_at: string;
+}
+
+/** GET /passenger/rewards */
+export interface PassengerRewards {
+  points: {
+    balance: number;
+    per_ride: number;
+    per_block: number;
+    block_pesos: number;
+    /** Pesos off the balance is worth now. */
+    worth: number;
+    history: { points: number; reason: 'EARN' | 'REDEEM' | 'REFUND' | 'ADJUST'; note: string | null; created_at: string }[];
+  };
+  vouchers: RewardVoucher[];
+  referral: { code: string; reward_pesos: number; share_message: string; can_enter_code: boolean; entered: boolean; invited: number; rewarded: number };
+}
+
+/** The discount a voucher gives on a fare, or null when the fare is below its minimum (same rule as the server). */
+export function voucherDiscount(v: RewardVoucher, total: number): number | null {
+  if (v.min_fare != null && total < v.min_fare) return null;
+  let off = v.amount_off != null ? v.amount_off : Math.round(total * (v.percent_off ?? 0)) / 100;
+  if (v.max_off != null) off = Math.min(off, v.max_off);
+  return Math.round(Math.min(off, total) * 100) / 100;
+}
+
+/** The discount points give on a fare: whole blocks, up to the fare. */
+export function pointsDiscount(p: PassengerRewards['points'], total: number): number {
+  if (p.per_block <= 0 || p.block_pesos <= 0) return 0;
+  return Math.min(Math.floor(p.balance / p.per_block), Math.floor(total / p.block_pesos)) * p.block_pesos;
 }
 
 export interface UpgradeOption {
@@ -881,6 +928,9 @@ export interface PassengerBooking {
   calculated_fare: number;
   discount_type: string | null;
   discount_amount_applied: number;
+  /** Phase 23: taken off by points or a voucher; calculated_fare is after it. */
+  reward_discount?: number;
+  reward_points?: number;
   origin_risk_score: number | null;
   created_at: string;
 }
@@ -971,6 +1021,12 @@ export interface RideHistoryItem {
   /** Set when iPasada refunded this ride's fare (approved in the portal). */
   refund?: { amount: number; refunded_at: string | null } | null;
 }
+
+export const rewardsApi = {
+  get: () => apiClient.get<PassengerRewards>('/passenger/rewards').then((r) => r.data),
+  addPromo: (code: string) => apiClient.post<{ message: string; voucher: RewardVoucher }>('/passenger/rewards/promo', { code }).then((r) => r.data),
+  enterReferral: (code: string) => apiClient.post<{ message: string }>('/passenger/rewards/referral', { code }).then((r) => r.data),
+};
 
 export const passengerApi = {
   /** Ride history, newest first. */
