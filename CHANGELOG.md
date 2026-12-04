@@ -3,6 +3,14 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-04
+
+- **Complaints with deadlines (Phase 26)**: in the passenger app, My requests now shows who is
+  handling each request (the TODA or iPasada support) and when to expect an answer, flags it
+  when it runs late, and lists every step so far. Once a request is resolved, the passenger can
+  rate how it was handled from 1 to 5 stars with an optional comment. The shared API type gains
+  the new fields and `supportApi.rate()`.
+
 ## 2026-12-03
 
 - **Pabili and padala (Phase 24)**:

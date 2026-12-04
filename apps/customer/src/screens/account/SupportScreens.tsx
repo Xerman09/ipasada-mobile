@@ -2,6 +2,7 @@ import { authErrorMessage, ErrorBox, passengerApi, supportApi, type SupportCateg
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
 import { AccountPage, Badge, EmptyState, type IconName, PillButton, Section } from '../../components/account/AccountUI';
@@ -22,6 +23,9 @@ const STATUS: Record<SupportTicket['status'], { label: string; tone: 'amber' | '
   IN_PROGRESS: { label: 'We’re on it', tone: 'sky' },
   RESOLVED: { label: 'Resolved', tone: 'emerald' },
 };
+
+const dateTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' });
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -163,26 +167,133 @@ export function SupportRequestsScreen() {
       ) : (
         <>
           {list.map((t) => (
-            <View key={t.id} className="gap-2 rounded-2xl border border-slate-100 bg-white p-4">
-              <View className="flex-row items-center justify-between gap-2">
-                <Text className="flex-1 font-jakarta-bold text-[15px] text-brand-navy">{LABEL[t.category] ?? t.category}</Text>
-                <Badge label={STATUS[t.status].label} tone={STATUS[t.status].tone} />
-              </View>
-              <Text className="font-jakarta text-[13px] text-slate-500">Sent {shortDate(t.created_at)}</Text>
-              <Text className="font-jakarta text-[14px] leading-5 text-slate-700" numberOfLines={4}>
-                {t.message}
-              </Text>
-              {t.reply && (
-                <View className="mt-1 gap-1 rounded-xl bg-amber-50 p-3">
-                  <Text className="font-jakarta-bold text-[13px] text-amber-800">iPasada support{t.replied_at ? ` · ${shortDate(t.replied_at)}` : ''}</Text>
-                  <Text className="font-jakarta text-[14px] leading-5 text-brand-navy">{t.reply}</Text>
-                </View>
-              )}
-            </View>
+            <TicketCard key={t.id} ticket={t} />
           ))}
           <PillButton label="New request" variant="secondary" onPress={() => router.push('/me/support/new')} />
         </>
       )}
     </AccountPage>
+  );
+}
+
+/** One request: who handles it and by when, each step so far, the reply, and the rating once resolved. */
+function TicketCard({ ticket: t }: { ticket: SupportTicket }) {
+  const [showSteps, setShowSteps] = useState(false);
+  const status = STATUS[t.status];
+
+  return (
+    <View className="gap-2 rounded-2xl border border-slate-100 bg-white p-4">
+      <View className="flex-row items-center justify-between gap-2">
+        <Text className="flex-1 font-jakarta-bold text-[15px] text-brand-navy">{LABEL[t.category] ?? t.category}</Text>
+        <Badge label={t.is_late ? 'Late' : status.label} tone={t.is_late ? 'amber' : status.tone} />
+      </View>
+      <Text className="font-jakarta text-[13px] text-slate-500">
+        Sent {shortDate(t.created_at)} · {t.owner_label}
+      </Text>
+      {t.due_at && (
+        <Text className={`font-jakarta-semibold text-[13px] ${t.is_late ? 'text-red-600' : 'text-slate-600'}`}>
+          {t.is_late ? `Running late. It was due ${dateTime(t.due_at)}; iPasada support is following up.` : `Reply expected by ${dateTime(t.due_at)}`}
+        </Text>
+      )}
+      <Text className="font-jakarta text-[14px] leading-5 text-slate-700" numberOfLines={4}>
+        {t.message}
+      </Text>
+      {t.reply && (
+        <View className="mt-1 gap-1 rounded-xl bg-amber-50 p-3">
+          <Text className="font-jakarta-bold text-[13px] text-amber-800">
+            Reply{t.replied_at ? ` · ${shortDate(t.replied_at)}` : ''}
+          </Text>
+          <Text className="font-jakarta text-[14px] leading-5 text-brand-navy">{t.reply}</Text>
+        </View>
+      )}
+
+      {t.steps.length > 0 && (
+        <Pressable
+          onPress={() => setShowSteps((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showSteps }}
+          className="min-h-[44px] flex-row items-center gap-1"
+        >
+          <Text className="font-jakarta-semibold text-[13px] text-brand-navy">{showSteps ? 'Hide steps' : `See all steps (${t.steps.length})`}</Text>
+          <Ionicons name={showSteps ? 'chevron-up' : 'chevron-down'} size={14} color="#0F172A" />
+        </Pressable>
+      )}
+      {showSteps && (
+        <View className="gap-3 border-l-2 border-slate-200 pl-3">
+          {t.steps.map((s, i) => (
+            <View key={`${s.kind}-${i}`} className="gap-0.5">
+              <Text className="font-jakarta-bold text-[13px] text-brand-navy">{s.label}</Text>
+              <Text className="font-jakarta text-[12px] text-slate-500">{dateTime(s.at)}</Text>
+              {s.note ? <Text className="font-jakarta text-[13px] leading-5 text-slate-700">{s.note}</Text> : null}
+            </View>
+          ))}
+        </View>
+      )}
+
+      {t.rating ? (
+        <View className="flex-row items-center gap-1">
+          <Text className="font-jakarta text-[13px] text-slate-600">You rated how this was handled</Text>
+          <Stars value={t.rating} />
+        </View>
+      ) : t.can_rate ? (
+        <RateTicket id={t.id} />
+      ) : null}
+    </View>
+  );
+}
+
+function Stars({ value }: { value: number }) {
+  return (
+    <View className="flex-row" accessibilityLabel={`${value} of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Ionicons key={n} name={n <= value ? 'star' : 'star-outline'} size={14} color="#F59E0B" />
+      ))}
+    </View>
+  );
+}
+
+/** POST /me/support-tickets/{id}/rating: 1 to 5 stars and an optional comment, once. */
+function RateTicket({ id }: { id: string }) {
+  const queryClient = useQueryClient();
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const rate = useMutation({
+    mutationFn: () => supportApi.rate(id, { rating, comment: comment.trim() || undefined }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['support-tickets'] }),
+  });
+
+  return (
+    <View className="mt-1 gap-2 rounded-xl bg-slate-50 p-3">
+      <Text className="font-jakarta-bold text-[13px] text-brand-navy">How well was this handled?</Text>
+      <View className="flex-row gap-1">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Pressable
+            key={n}
+            onPress={() => setRating(n)}
+            accessibilityRole="button"
+            accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}
+            accessibilityState={{ selected: rating === n }}
+            className="size-11 items-center justify-center"
+          >
+            <Ionicons name={n <= rating ? 'star' : 'star-outline'} size={26} color="#F59E0B" />
+          </Pressable>
+        ))}
+      </View>
+      {rating > 0 && (
+        <>
+          <TextInput
+            value={comment}
+            onChangeText={setComment}
+            maxLength={500}
+            placeholder="Anything to add? (optional)"
+            placeholderTextColor="#94A3B8"
+            accessibilityLabel="Comment about how it was handled"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-3 font-jakarta text-base text-brand-navy"
+          />
+          {rate.isError && <ErrorBox message={authErrorMessage(rate.error)} />}
+          <PillButton label={rate.isPending ? 'Sending…' : 'Send rating'} onPress={() => rate.mutate()} disabled={rate.isPending} />
+        </>
+      )}
+    </View>
   );
 }

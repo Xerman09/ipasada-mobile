@@ -358,6 +358,26 @@ export interface SupportTicket {
   reply: string | null;
   replied_at: string | null;
   created_at: string;
+  /** Phase 26: who answers it (a TODA or iPasada support) and by when. */
+  owner: 'IPASADA' | 'TODA';
+  owner_label: string;
+  /** Null once resolved. */
+  due_at: string | null;
+  is_late: boolean;
+  resolved_at: string | null;
+  /** Each step so far, oldest first. */
+  steps: SupportTicketStep[];
+  rating: number | null;
+  rating_comment: string | null;
+  /** True when resolved and not yet rated. */
+  can_rate: boolean;
+}
+
+export interface SupportTicketStep {
+  kind: string;
+  label: string;
+  note: string | null;
+  at: string;
 }
 
 /** Requests to iPasada support; staff answer in the portal's Support inbox. */
@@ -365,6 +385,9 @@ export const supportApi = {
   list: () => apiClient.get<SupportTicket[]>('/me/support-tickets').then((r) => r.data),
   create: (body: { category: SupportCategory; message: string; booking_id?: string }) =>
     apiClient.post<{ message: string; ticket: SupportTicket }>('/me/support-tickets', body).then((r) => r.data),
+  /** Rate how a resolved request was handled (once). */
+  rate: (id: string, body: { rating: number; comment?: string }) =>
+    apiClient.post<{ message: string; ticket: SupportTicket }>(`/me/support-tickets/${id}/rating`, body).then((r) => r.data),
 };
 
 // --- Driver ---------------------------------------------------------------------------
