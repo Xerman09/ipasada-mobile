@@ -2,7 +2,8 @@ import { authErrorMessage, type LatLng, safetyApi, type SosResult, SosSlider } f
 import { useMutation } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 /** Best available position: the phone's last GPS fix, a fresh one if quick, else the given fallback. */
 async function whereAmI(fallback: LatLng | null): Promise<LatLng> {

@@ -103,9 +103,29 @@ export interface EmergencyContact {
   contact_phone: string;
 }
 
+/** App languages (Phase 27 adds Cebuano and Ilocano). */
+export type AppLocale = 'en' | 'fil' | 'ceb' | 'ilo';
+
+/** Phase 27: how big the app's text is. */
+export type TextSize = 'NORMAL' | 'LARGE' | 'XLARGE';
+
+/** Phase 27: help a passenger needs on a ride; the same keys tag drivers who can give it. */
+export type AssistanceNeed = 'WHEELCHAIR' | 'SENIOR' | 'BAGGAGE';
+
+/** What the driver sees about the help a passenger asked for. */
+export interface AssistanceLabel {
+  key: AssistanceNeed;
+  label: string;
+}
+
 /** PATCH /me/preferences. Ride updates are always on. */
 export interface Preferences {
-  locale: 'en' | 'fil';
+  locale: AppLocale;
+  /** Phase 27: picked first on the fare screen. */
+  assistance_needs: AssistanceNeed[];
+  text_size: TextSize;
+  /** Bigger buttons and fewer choices, for older passengers. */
+  simple_mode: boolean;
   notify_ride_updates: true;
   notify_promos: boolean;
   /** Text emergency contacts a live link when each ride starts (Phase 19). */
@@ -141,7 +161,9 @@ export const accountApi = {
   addEmergencyContact: (contact_name: string, contact_phone: string, relationship?: string) =>
     apiClient.post<EmergencyContact>('/me/emergency-contacts', { contact_name, contact_phone, relationship: relationship || undefined }).then((r) => r.data),
   updateProfile: (body: ProfileUpdate) => apiClient.patch<Me & { message: string }>('/me/profile', body).then((r) => r.data),
-  updatePreferences: (body: Partial<Pick<Preferences, 'locale' | 'notify_promos' | 'auto_share_trips' | 'default_payment_method'>>) =>
+  updatePreferences: (
+    body: Partial<Pick<Preferences, 'locale' | 'notify_promos' | 'auto_share_trips' | 'default_payment_method' | 'assistance_needs' | 'text_size' | 'simple_mode'>>,
+  ) =>
     apiClient.patch<Preferences>('/me/preferences', body).then((r) => r.data),
   /** What the user agreed to at sign-up: PRIVACY_POLICY and TERMS_OF_SERVICE, with versions. */
   consents: () => apiClient.get<Consent[]>('/me/consents').then((r) => r.data),
@@ -214,6 +236,7 @@ export interface ScheduledRideTrip {
   dropoff_address?: string | null;
   pickup_note?: string | null;
   has_baggage?: boolean;
+  assistance?: AssistanceNeed[];
 }
 
 export interface ScheduledRide {
@@ -225,6 +248,7 @@ export interface ScheduledRide {
   dropoff: Place;
   pickup_note: string | null;
   has_baggage: boolean;
+  assistance?: AssistanceNeed[];
   estimated_fare: number | null;
   accepted: boolean;
   /** Passenger view: the driver who accepted it in advance. */
@@ -487,6 +511,8 @@ export interface RideOffer {
   dropoff: Place;
   fare: number;
   has_baggage: boolean;
+  /** Phase 27: help the passenger asked for. */
+  assistance?: AssistanceLabel[];
   /** The passenger's landmark or instruction for the pickup, if any. */
   pickup_note: string | null;
   pickup_distance_meters: number | null;
@@ -500,7 +526,7 @@ export interface RideOffer {
 export interface AcceptedRide {
   message: string;
   trip: { id: string; status: string; trip_type: TripType };
-  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean; pickup_note: string | null; errand?: Errand | null };
+  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean; assistance?: AssistanceLabel[]; pickup_note: string | null; errand?: Errand | null };
 }
 
 export interface Wallet {
@@ -530,6 +556,8 @@ export interface DriverTripBooking {
   trip_type: TripType;
   fare: number;
   has_baggage: boolean;
+  /** Phase 27: help the passenger asked for. */
+  assistance?: AssistanceLabel[];
   pickup_note: string | null;
   /** Phase 21: APP, or WALK_IN / HOTLINE / SMS for a rider without the app (no chat; the dispatcher or a text gave them the PIN). */
   channel?: 'APP' | 'WALK_IN' | 'HOTLINE' | 'SMS';
@@ -754,8 +782,9 @@ export const driverApi = {
   removeFuel: (id: string) => apiClient.delete(`/driver/fuel-logs/${id}`).then(() => undefined),
   wallet: () => apiClient.get<Wallet>('/driver/wallet').then((r) => r.data),
   lostItems: () => apiClient.get<DriverLostItem[]>('/driver/lost-items').then((r) => r.data),
-  preferences: () => apiClient.get<{ locale: 'en' | 'fil' }>('/driver/preferences').then((r) => r.data),
-  setLocale: (locale: 'en' | 'fil') => apiClient.patch<{ locale: 'en' | 'fil' }>('/driver/preferences', { locale }).then((r) => r.data),
+  preferences: () => apiClient.get<{ locale: AppLocale; text_size: TextSize }>('/driver/preferences').then((r) => r.data),
+  setLocale: (locale: AppLocale) => apiClient.patch<{ locale: AppLocale; text_size: TextSize }>('/driver/preferences', { locale }).then((r) => r.data),
+  setTextSize: (text_size: TextSize) => apiClient.patch<{ locale: AppLocale; text_size: TextSize }>('/driver/preferences', { text_size }).then((r) => r.data),
   queueStatus: () => apiClient.get<QueueStatus>('/driver/queue/status').then((r) => r.data),
   trips: (page = 1) =>
     apiClient.get<{ data: DriverTripSummary[]; meta: { total: number; last_page: number } }>('/driver/trips', { params: { page } }).then((r) => r.data),
@@ -899,6 +928,8 @@ export interface BookingRequest extends BookerFix {
   dropoff_address?: string;
   payment_method: PaymentMethod;
   has_baggage?: boolean;
+  /** Phase 27: help needed; a wheelchair needs IRIDE. */
+  assistance?: AssistanceNeed[];
   /** A landmark or instruction for the driver, up to 200 characters. */
   pickup_note?: string;
   /** Phase 23: one reward per ride, points or a voucher. */
@@ -1007,6 +1038,7 @@ export interface PassengerBooking {
   trip_type: TripType;
   trip_id: string | null;
   has_baggage: boolean;
+  assistance?: AssistanceNeed[];
   pickup_note: string | null;
   boarding_pin: string;
   share_token: string;

@@ -1,7 +1,8 @@
 import { driverApi, type DriverLostItem } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { Badge, Empty, Page, Row, Section, shortDate } from '../../components/account/RiderUI';
 import { useT } from '../../i18n';

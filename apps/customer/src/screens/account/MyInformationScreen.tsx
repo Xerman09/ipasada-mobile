@@ -1,7 +1,7 @@
-import { accountApi, ID_TYPE_LABELS, useAuthStore } from '@itrike/shared';
+import { accountApi, ID_TYPE_LABELS, useAuthStore , Text } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { AccountPage, Avatar, Badge, PillButton, Row, Section } from '../../components/account/AccountUI';
 import { DISCOUNT_LABEL, isVerified, TIER_LABEL } from '../../components/account/labels';

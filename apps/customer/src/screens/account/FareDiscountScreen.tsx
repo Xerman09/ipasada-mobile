@@ -3,7 +3,8 @@ import { authErrorMessage, discountApi, type DiscountType, ErrorBox, Field, isFu
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { AccountPage, Badge, PillButton, Section } from '../../components/account/AccountUI';
 

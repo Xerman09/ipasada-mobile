@@ -12,7 +12,8 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Switch, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { BonusCard } from '../../components/driver/BonusCard';
 import { PreShiftSelfieModal } from '../../components/PreShiftSelfieModal';

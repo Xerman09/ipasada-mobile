@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { authErrorMessage, passengerApi, type RideHistoryItem } from '@itrike/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Badge, EmptyState, PillButton } from '../../components/account/AccountUI';

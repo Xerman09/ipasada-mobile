@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { authErrorMessage, type ScheduledRide, scheduledRideApi } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { Badge, Empty, Page, peso, Section } from '../../components/account/RiderUI';
 import { useT } from '../../i18n';

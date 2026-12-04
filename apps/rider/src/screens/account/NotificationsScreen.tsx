@@ -3,7 +3,8 @@ import { authErrorMessage, inboxApi, type InboxNotification } from '@itrike/shar
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { Empty, Page, Pill } from '../../components/account/RiderUI';
 import { useT } from '../../i18n';

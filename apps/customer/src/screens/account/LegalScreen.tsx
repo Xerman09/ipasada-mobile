@@ -1,6 +1,5 @@
-import { LegalDocumentView, useLegalDocument } from '@itrike/shared';
+import { LegalDocumentView, useLegalDocument , Text } from '@itrike/shared';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Text } from 'react-native';
 
 import { AccountPage } from '../../components/account/AccountUI';
 

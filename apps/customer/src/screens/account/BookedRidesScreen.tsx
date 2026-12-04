@@ -3,7 +3,8 @@ import { authErrorMessage, type RecurringRide, type ScheduledRide, scheduledRide
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { AccountPage, Badge, ConfirmSheet, EmptyState, Section } from '../../components/account/AccountUI';
 

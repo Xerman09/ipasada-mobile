@@ -1,7 +1,7 @@
-import { authErrorMessage, driverApi } from '@itrike/shared';
+import { authErrorMessage, driverApi , Text } from '@itrike/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 
 import { Empty, Page, peso, Pill, Section, shortDate } from '../../components/account/RiderUI';
 

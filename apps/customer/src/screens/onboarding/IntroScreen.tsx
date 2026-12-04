@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useIntroStore } from '@itrike/shared';
+import { useIntroStore , Text } from '@itrike/shared';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, useWindowDimensions, View } from 'react-native';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type IconName = keyof typeof Ionicons.glyphMap;

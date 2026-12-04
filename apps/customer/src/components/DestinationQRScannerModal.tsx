@@ -2,7 +2,8 @@ import { authErrorMessage, ErrorBox, type LatLng, passengerApi, PrimaryButton, q
 import { useMutation } from '@tanstack/react-query';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Modal, Platform, Pressable, TextInput, View } from 'react-native';
+import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export interface ScannedDestination {

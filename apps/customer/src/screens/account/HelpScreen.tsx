@@ -3,7 +3,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { AccountPage, Badge, Row, Section } from '../../components/account/AccountUI';
 import { useTourStore } from '../../tour/tourStore';

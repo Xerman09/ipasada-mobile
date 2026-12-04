@@ -1,6 +1,7 @@
 import { driverApi, type DriverTripSummary } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 const STATUS_STYLE: Record<string, string> = {
   COMPLETED: 'bg-brand-emerald',

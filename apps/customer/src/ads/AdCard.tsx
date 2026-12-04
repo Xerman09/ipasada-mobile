@@ -3,7 +3,8 @@ import { type Ad, adApi, adImageUrl, type AdPlacement } from '@itrike/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Dimensions, Image, Linking, Pressable, Text, View } from 'react-native';
+import { AppState, Dimensions, Image, Linking, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { useT } from '../i18n';
 import { hideAdToday, isAdHiddenToday, trackAd } from './adEvents';

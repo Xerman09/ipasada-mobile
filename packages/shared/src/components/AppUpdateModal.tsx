@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../ui/Text';
 
 import type { AppName } from '../api';
 import { useAppUpdateCheck } from '../hooks/useAppUpdateCheck';

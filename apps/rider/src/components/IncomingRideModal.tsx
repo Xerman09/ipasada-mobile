@@ -3,8 +3,12 @@ import { authErrorMessage, driverApi, ErrorBox, type QueueStatus, type RideOffer
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, Text, Vibration, View } from 'react-native';
+import { Modal, Pressable, Vibration, View } from 'react-native';
+import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useT } from '../i18n';
+import { AssistanceNotice } from './AssistanceNotice';
 
 type TimedOffer = RideOffer & { deadline: number };
 
@@ -31,6 +35,7 @@ function useNow(active: boolean) {
  */
 export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
   const user = useAuthStore((s) => s.user)!;
+  const t = useT();
   const queryClient = useQueryClient();
   const [closed, setClosed] = useState<string[]>([]);
   const [outcome, setOutcome] = useState<string | null>(null);
@@ -65,7 +70,7 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
     setClosed((c) => [...c, e.offer_id]);
     if (queryClient.getQueryData<RideOffer & { deadline: number }>(['current-offer'])?.offer_id === e.offer_id) {
       queryClient.setQueryData(['current-offer'], null);
-      setOutcome('The passenger cancelled that ride. You kept your place in line.');
+      setOutcome(t('offer.withdrawn'));
     }
     queryClient.invalidateQueries({ queryKey: ['queue-status'] });
   });
@@ -94,7 +99,7 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
   });
   const decline = useMutation({
     mutationFn: () => driverApi.declineOffer(offer!.offer_id),
-    onSuccess: () => finish('Offer declined. You are now at the back of the queue.'),
+    onSuccess: () => finish(t('offer.declined')),
   });
 
   const busy = accept.isPending || decline.isPending;
@@ -105,10 +110,13 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
   const errand = offer?.errand ?? null;
   const ride = errand
     ? errand.kind === 'PABILI'
-      ? 'Pabili · buy at the pickup, bring to the drop-off'
-      : 'Padala · carry a parcel to the drop-off'
+      ? t('offer.type.pabili')
+      : t('offer.type.padala')
     : offer?.trip_type === 'IRIDE'
-      ? 'iRide' : offer?.trip_type === 'WERIDE' ? 'weRide from the terminal' : 'weRide (shared, on the way)';
+      ? 'iRide'
+      : offer?.trip_type === 'WERIDE'
+        ? t('offer.type.weride')
+        : t('offer.type.shared');
 
   return (
     <>
@@ -118,7 +126,7 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
             <View className="flex-1 gap-5 p-5" accessibilityViewIsModal>
               <View className="gap-2">
                 <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber" accessibilityRole="header">
-                  {errand ? `New ${errand.kind === 'PABILI' ? 'pabili' : 'padala'}` : 'New ride'}
+                  {errand ? t('offer.newErrand', { kind: errand.kind === 'PABILI' ? 'pabili' : 'padala' }) : t('offer.new')}
                 </Text>
                 <Text className="text-3xl font-semibold text-white">₱{offer.fare.toFixed(2)}</Text>
                 <Text className="text-base text-slate-300">{ride}</Text>
@@ -127,7 +135,7 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
               <View
                 accessible
                 accessibilityRole="progressbar"
-                accessibilityLabel={expired ? 'Offer expired' : `${seconds} seconds left to answer`}
+                accessibilityLabel={expired ? t('offer.expired') : t('offer.secondsLeft', { n: seconds })}
                 className="gap-1"
               >
                 <View className="h-3 overflow-hidden rounded-full bg-white/10">
@@ -137,16 +145,16 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                   />
                 </View>
                 <Text className={`text-right text-sm font-semibold ${seconds <= 5 ? 'text-red-300' : 'text-slate-300'}`}>
-                  {expired ? 'Time is up' : `${seconds}s to answer`}
+                  {expired ? t('offer.timeUp') : t('offer.toAnswer', { n: seconds })}
                 </Text>
               </View>
 
               <View className="gap-3 rounded-2xl border border-white/10 bg-brand-slate p-4">
                 <View className="gap-0.5">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Pickup</Text>
-                  <Text className="text-base font-medium text-white">{offer.pickup.address ?? 'Pinned location near your terminal'}</Text>
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('offer.pickup')}</Text>
+                  <Text className="text-base font-medium text-white">{offer.pickup.address ?? t('offer.pinnedNear')}</Text>
                   {offer.pickup_distance_meters !== null && (
-                    <Text className="text-sm text-brand-amber">{km(offer.pickup_distance_meters)} from your terminal</Text>
+                    <Text className="text-sm text-brand-amber">{t('offer.fromTerminal', { km: km(offer.pickup_distance_meters) })}</Text>
                   )}
                   {offer.pickup_note && (
                     <View className="mt-1.5 flex-row gap-2 rounded-xl bg-white/10 px-3 py-2">
@@ -156,23 +164,27 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                   )}
                 </View>
                 <View className="gap-0.5">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Drop-off</Text>
-                  <Text className="text-base font-medium text-white">{offer.dropoff.address ?? 'Pinned location'}</Text>
-                  <Text className="text-sm text-slate-300">{km(offer.ride_distance_meters)} ride</Text>
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('offer.dropoff')}</Text>
+                  <Text className="text-base font-medium text-white">{offer.dropoff.address ?? t('offer.pinned')}</Text>
+                  <Text className="text-sm text-slate-300">{t('offer.rideKm', { km: km(offer.ride_distance_meters) })}</Text>
                 </View>
                 {errand && (
                   <View className="gap-1 rounded-xl border border-brand-emerald/40 bg-brand-emerald/10 px-3 py-2">
                     <Text className="text-sm text-white">{errand.items}</Text>
                     <Text className="text-sm font-medium text-brand-emerald">
-                      Includes ₱{errand.errand_fee.toFixed(2)} errand fee
-                      {errand.budget != null ? ` · you pay up to ₱${errand.budget.toFixed(2)} for the items, paid back in cash` : ''}
+                      {t('offer.errandFee', { fee: errand.errand_fee.toFixed(2) })}
+                      {errand.budget != null ? ` · ${t('offer.budget', { budget: errand.budget.toFixed(2) })}` : ''}
                     </Text>
                   </View>
                 )}
-                {offer.has_baggage && (
-                  <View className="rounded-xl border border-brand-amber/50 bg-brand-amber/10 px-3 py-2">
-                    <Text className="text-sm font-medium text-brand-amber">The passenger has bags that need space.</Text>
-                  </View>
+                {offer.assistance?.length ? (
+                  <AssistanceNotice items={offer.assistance} />
+                ) : (
+                  offer.has_baggage && (
+                    <View className="rounded-xl border border-brand-amber/50 bg-brand-amber/10 px-3 py-2">
+                      <Text className="text-sm font-medium text-brand-amber">{t('offer.bags')}</Text>
+                    </View>
+                  )
                 )}
               </View>
 
@@ -181,11 +193,11 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
               <View className="mt-auto gap-3">
                 {expired ? (
                   <Pressable
-                    onPress={() => finish('The ride went to the next driver. You moved to the back of the queue.')}
+                    onPress={() => finish(t('offer.missed'))}
                     accessibilityRole="button"
                     className="items-center rounded-2xl bg-white/10 py-4"
                   >
-                    <Text className="text-base font-semibold text-white">Close</Text>
+                    <Text className="text-base font-semibold text-white">{t('common.close')}</Text>
                   </Pressable>
                 ) : (
                   <>
@@ -193,10 +205,10 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                       onPress={() => accept.mutate()}
                       disabled={busy}
                       accessibilityRole="button"
-                      accessibilityLabel={`Accept ride for ${offer.fare.toFixed(2)} pesos`}
+                      accessibilityLabel={t('offer.acceptFor', { fare: offer.fare.toFixed(2) })}
                       className={`items-center rounded-2xl py-5 ${busy ? 'bg-brand-emerald/50' : 'bg-brand-emerald'} active:scale-[0.98]`}
                     >
-                      <Text className="text-xl font-bold text-white">{accept.isPending ? 'Accepting…' : 'Accept'}</Text>
+                      <Text className="text-xl font-bold text-white">{accept.isPending ? t('offer.accepting') : t('offer.accept')}</Text>
                     </Pressable>
                     <Pressable
                       onPress={() => decline.mutate()}
@@ -204,9 +216,9 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                       accessibilityRole="button"
                       className="items-center rounded-2xl border border-white/20 py-4 active:opacity-80"
                     >
-                      <Text className="text-base font-semibold text-slate-200">{decline.isPending ? 'Declining…' : 'Decline'}</Text>
+                      <Text className="text-base font-semibold text-slate-200">{decline.isPending ? t('offer.declining') : t('offer.decline')}</Text>
                     </Pressable>
-                    <Text className="text-center text-xs text-slate-400">Declining or not answering moves you to the back of the queue.</Text>
+                    <Text className="text-center text-xs text-slate-400">{t('offer.declineNote')}</Text>
                   </>
                 )}
               </View>

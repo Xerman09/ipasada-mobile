@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { SubmitResult } from '../services/offlineQueue';

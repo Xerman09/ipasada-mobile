@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Animated, PanResponder, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, PanResponder, View } from 'react-native';
+import { Text } from '../ui/Text';
 
 const KNOB = 56;
 const PAD = 4;

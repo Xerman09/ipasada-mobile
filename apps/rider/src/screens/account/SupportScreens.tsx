@@ -2,7 +2,8 @@ import { authErrorMessage, driverApi, supportApi, type SupportCategory, type Sup
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { Badge, Empty, Page, Pill, Section, shortDate } from '../../components/account/RiderUI';
 

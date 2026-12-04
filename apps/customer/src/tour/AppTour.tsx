@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useAuthStore } from '@itrike/shared';
+import { useAuthStore , Text } from '@itrike/shared';
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { type StringKey, useT } from '../i18n';
 import { type Rect, useTourStore } from './tourStore';

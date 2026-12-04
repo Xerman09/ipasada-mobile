@@ -1,5 +1,6 @@
 import type { PaymentMethod, UpgradeOption, UpgradeTrigger } from '@itrike/shared';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 /**
  * Task 5.4 / 9.3: shown when the pickup's risk check needs more than a Tier 1 cash ride.

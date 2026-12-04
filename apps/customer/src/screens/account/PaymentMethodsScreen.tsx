@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { accountApi, type Me, type Preferences } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { AccountPage, type IconName, Row, Section, SoonNote } from '../../components/account/AccountUI';
 

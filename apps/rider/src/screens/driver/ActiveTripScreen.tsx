@@ -3,8 +3,10 @@ import { driverApi, ERRAND_LABELS, type DriverTrip, type DriverTripBooking, type
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
+import { AssistanceNotice } from '../../components/AssistanceNotice';
 import { DriverSosCard } from '../../components/DriverSosCard';
 import { ErrandProofModal } from '../../components/ErrandProofModal';
 import { NoShowButton } from '../../components/NoShowButton';
@@ -12,6 +14,7 @@ import { PinVerificationModal } from '../../components/PinVerificationModal';
 import { mmss, useNow } from '../../hooks/useNow';
 import { useTrackingStatus } from '../../services/locationTask';
 import { dismissFailure, flush, type QueuedStep, submit, useOfflineQueue } from '../../services/offlineQueue';
+import { type StringKey, useT } from '../../i18n';
 
 type Step = 'to_pickup' | 'waiting' | 'on_board' | 'dropped_off' | 'no_show';
 
@@ -23,7 +26,7 @@ interface Stop {
 }
 
 const peso = (n: number) => `${n < 0 ? '-' : ''}₱${Math.abs(n).toFixed(2)}`;
-const NO_APP_LABEL: Record<string, string> = { WALK_IN: 'Walk-in', HOTLINE: 'Phoned in', SMS: 'Booked by text' };
+const NO_APP_LABEL: Record<string, StringKey> = { WALK_IN: 'trip.walkIn', HOTLINE: 'trip.phonedIn', SMS: 'trip.byText' };
 
 /** Where each passenger is, counting steps saved offline as done. */
 function stopsOf(trip: DriverTrip, pending: QueuedStep[]): Stop[] {
@@ -73,10 +76,11 @@ function Button({
 
 function WaitTimer({ endsAt }: { endsAt: string }) {
   const now = useNow();
+  const t = useT();
   const left = Date.parse(endsAt) - now;
   return (
     <Text className={`text-sm font-medium ${left > 0 ? 'text-brand-amber' : 'text-red-200'}`}>
-      {left > 0 ? `Waiting · ${mmss(left)} left of the 5-minute wait` : 'The 5-minute wait is over.'}
+      {left > 0 ? t('trip.waitLeft', { time: mmss(left) }) : t('trip.waitOver')}
     </Text>
   );
 }
@@ -100,6 +104,7 @@ function StopCard({
   onChat: (b: DriverTripBooking) => void;
 }) {
   const { booking: b, step, unsynced } = stop;
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const name = b.passenger.name;
 
@@ -107,59 +112,59 @@ function StopCard({
     setBusy(true);
     const r = await submit(step);
     setBusy(false);
-    onNote(r.status === 'sent' ? sent : r.status === 'queued' ? `${offline} It will be sent when you are back online.` : r.message);
+    onNote(r.status === 'sent' ? sent : r.status === 'queued' ? `${offline} ${t('trip.sendLater')}` : r.message);
   };
 
   const done = step === 'dropped_off' || step === 'no_show';
   const errand = b.errand ?? null;
   const pabili = errand?.kind === 'PABILI';
   const errandTitle: Record<Step, string> = {
-    to_pickup: pabili ? 'Go to the store' : `Pick up ${name}'s parcel`,
-    waiting: pabili ? 'Buy the items' : `Get the parcel from ${name}`,
-    on_board: pabili ? `Bring the items to ${name}` : `Deliver to ${errand?.recipient_name ?? 'the receiver'}`,
-    dropped_off: 'Delivered',
-    no_show: `${name}: no-show`,
+    to_pickup: pabili ? t('trip.errand.toStore') : t('trip.errand.pickParcel', { name }),
+    waiting: pabili ? t('trip.errand.buy') : t('trip.errand.getParcel', { name }),
+    on_board: pabili ? t('trip.errand.bring', { name }) : t('trip.errand.deliver', { name: errand?.recipient_name ?? t('trip.errand.receiver') }),
+    dropped_off: t('trip.errand.delivered'),
+    no_show: t('trip.noShow', { name }),
   };
   const title = errand
     ? errandTitle[step]
     : step === 'to_pickup'
-      ? `Pick up ${name}`
+      ? t('trip.pickUp', { name })
       : step === 'waiting'
-        ? `Waiting for ${name}`
+        ? t('trip.waitingFor', { name })
         : step === 'on_board'
-          ? `Drop off ${name}`
+          ? t('trip.dropOff', { name })
           : step === 'no_show'
-            ? `${name}: no-show`
-            : `${name}: dropped off`;
+            ? t('trip.noShow', { name })
+            : t('trip.droppedOff', { name });
   const place = step === 'on_board' || step === 'dropped_off' ? b.dropoff : b.pickup;
   // Phase 21: booked by the TODA dispatcher, the hotline or a text: no chat, the PIN came from them.
-  const noApp = b.channel && b.channel !== 'APP' ? NO_APP_LABEL[b.channel] : null;
+  const noApp = b.channel && b.channel !== 'APP' && NO_APP_LABEL[b.channel] ? t(NO_APP_LABEL[b.channel]) : null;
 
   return (
     <View className={`gap-3 rounded-2xl border p-4 ${current ? 'border-brand-amber/60 bg-brand-navy' : 'border-white/10 bg-brand-navy/60'}`}>
       <View className="flex-row items-start justify-between gap-2">
         <View className="flex-1 gap-0.5">
           <Text className={`text-lg font-semibold ${done ? 'text-slate-400' : 'text-white'}`}>{title}</Text>
-          {place && <Text className="text-sm text-slate-300">{place.address ?? 'Pinned location'}</Text>}
+          {place && <Text className="text-sm text-slate-300">{place.address ?? t('offer.pinned')}</Text>}
         </View>
         <Text className="text-base font-semibold text-white">{peso(b.fare)}</Text>
       </View>
 
       {!done && noApp && (
-        <View className="flex-row items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5" accessibilityLabel={`${noApp}. Ask the passenger for their boarding PIN.`}>
+        <View className="flex-row items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5" accessibilityLabel={t('trip.noApp.a11y', { how: noApp })}>
           <Ionicons name="call-outline" size={15} color="#FCD34D" />
-          <Text className="text-sm font-semibold text-white">{noApp} · no app</Text>
+          <Text className="text-sm font-semibold text-white">{t('trip.noApp', { how: noApp })}</Text>
         </View>
       )}
       {!done && !noApp && (
         <Pressable
           onPress={() => onChat(b)}
           accessibilityRole="button"
-          accessibilityLabel={`Message ${name}${(trip.safety?.unread_messages[b.id] ?? 0) > 0 ? `, ${trip.safety?.unread_messages[b.id]} new` : ''}`}
+          accessibilityLabel={t('trip.message', { name })}
           className="flex-row items-center gap-2 self-start rounded-full border border-white/20 px-3 py-1.5 active:bg-white/10"
         >
           <Ionicons name="chatbubble-ellipses-outline" size={15} color="#FCD34D" />
-          <Text className="text-sm font-semibold text-white">Message {name.split(' ')[0]}</Text>
+          <Text className="text-sm font-semibold text-white">{t('trip.message', { name: name.split(' ')[0] })}</Text>
           {(trip.safety?.unread_messages[b.id] ?? 0) > 0 && (
             <View className="rounded-full bg-brand-amber px-1.5">
               <Text className="text-xs font-bold text-brand-navy">{trip.safety?.unread_messages[b.id]}</Text>
@@ -167,36 +172,38 @@ function StopCard({
           )}
         </Pressable>
       )}
-      {unsynced && <Text className="text-xs font-medium text-brand-amber">Saved offline · not sent yet</Text>}
+      {unsynced && <Text className="text-xs font-medium text-brand-amber">{t('trip.unsynced')}</Text>}
       {errand && errand.items && !done && (
         <View className="gap-1 rounded-xl border border-brand-emerald/40 bg-brand-emerald/10 px-3 py-2" accessibilityLabel={`${ERRAND_LABELS[errand.kind]}: ${errand.items}`}>
           <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald">
-            {ERRAND_LABELS[errand.kind]} · fee {peso(errand.errand_fee)} included
+            {ERRAND_LABELS[errand.kind]} · {t('trip.errand.feeIncluded', { fee: peso(errand.errand_fee) })}
           </Text>
           <Text className="text-sm text-white">{errand.items}</Text>
           {pabili && errand.budget != null && (
             <Text className="text-sm text-brand-amber">
-              {errand.item_cost != null ? `Items cost ${peso(errand.item_cost)} · collect ${peso(errand.amount_due ?? b.fare)}` : `Budget up to ${peso(errand.budget)}. You pay the store, the passenger pays you back.`}
+              {errand.item_cost != null
+                ? t('trip.errand.collect', { cost: peso(errand.item_cost), due: peso(errand.amount_due ?? b.fare) })
+                : t('trip.errand.budget', { budget: peso(errand.budget) })}
             </Text>
           )}
           {!pabili && errand.recipient_name && step === 'on_board' && (
             <Pressable
               onPress={() => errand.recipient_phone && void Linking.openURL(`tel:${errand.recipient_phone}`)}
               accessibilityRole="button"
-              accessibilityLabel={`Call ${errand.recipient_name}`}
+              accessibilityLabel={t('trip.call', { name: errand.recipient_name })}
               className="mt-1 flex-row items-center gap-2 self-start rounded-full border border-white/20 px-3 py-1.5 active:bg-white/10"
             >
               <Ionicons name="call-outline" size={15} color="#FCD34D" />
               <Text className="text-sm font-semibold text-white">
-                Call {errand.recipient_name} · {errand.recipient_phone}
+                {t('trip.call', { name: errand.recipient_name })} · {errand.recipient_phone}
               </Text>
             </Pressable>
           )}
         </View>
       )}
-      {b.has_baggage && !done && <Text className="text-sm text-brand-amber">Has bags that need space.</Text>}
+      {!done && (b.assistance?.length ? <AssistanceNotice items={b.assistance} /> : b.has_baggage && <Text className="text-sm text-brand-amber">{t('offer.bags')}</Text>)}
       {b.pickup_note && step === 'to_pickup' && (
-        <View className="flex-row gap-2 rounded-xl bg-white/10 px-3 py-2" accessibilityLabel={`Passenger note: ${b.pickup_note}`}>
+        <View className="flex-row gap-2 rounded-xl bg-white/10 px-3 py-2" accessibilityLabel={t('trip.note', { note: b.pickup_note })}>
           <Ionicons name="chatbox-ellipses-outline" size={16} color="#F59E0B" />
           <Text className="flex-1 text-sm text-white">“{b.pickup_note}”</Text>
         </View>
@@ -204,12 +211,12 @@ function StopCard({
 
       {step === 'to_pickup' && b.pickup && (
         <View className="flex-row gap-2">
-          <Button label="Navigate" tone="ghost" onPress={() => navigate(b.pickup!)} />
+          <Button label={t('trip.navigate')} tone="ghost" onPress={() => navigate(b.pickup!)} />
           <Button
-            label={busy ? 'Sending…' : "I've arrived"}
+            label={busy ? t('trip.sending') : t('trip.arrived')}
             disabled={busy}
             onPress={() =>
-              run(`Arrival sent. ${name} has 5 minutes to board.`, 'No connection: your arrival is saved on this phone.', {
+              run(t('trip.arrived.sent', { name }), t('trip.arrived.offline'), {
                 kind: 'arrive',
                 tripId: trip.id,
                 bookingId: b.id,
@@ -224,9 +231,9 @@ function StopCard({
           {b.wait_ends_at && <WaitTimer endsAt={b.wait_ends_at} />}
           <View className="flex-row gap-2">
             {errand ? (
-              <Button label={pabili ? 'Bought · add receipt photo' : 'Got it · add photo'} onPress={() => onProof(b, 'pickup')} />
+              <Button label={pabili ? t('trip.errand.bought') : t('trip.errand.gotIt')} onPress={() => onProof(b, 'pickup')} />
             ) : (
-              <Button label="Enter boarding PIN" onPress={() => onPin(b)} />
+              <Button label={t('trip.enterPin')} onPress={() => onPin(b)} />
             )}
           </View>
           {/* A pabili starts at a store, so there is nobody to miss. */}
@@ -236,15 +243,15 @@ function StopCard({
 
       {step === 'on_board' && b.dropoff && (
         <View className="flex-row gap-2">
-          <Button label="Navigate" tone="ghost" onPress={() => navigate(b.dropoff!)} />
+          <Button label={t('trip.navigate')} tone="ghost" onPress={() => navigate(b.dropoff!)} />
           <Button
-            label={busy ? 'Sending…' : errand ? 'Delivered · add photo' : 'Dropped off'}
+            label={busy ? t('trip.sending') : errand ? t('trip.errand.deliveredPhoto') : t('trip.droppedOffButton')}
             disabled={busy}
             onPress={() =>
               errand
                 ? onProof(b, 'delivery')
                 :
-              run(`${name} dropped off. Collect ${peso(b.fare)}.`, `${name} dropped off. Collect ${peso(b.fare)}. No connection: saved on this phone.`, {
+              run(t('trip.collect', { name, fare: peso(b.fare) }), `${t('trip.collect', { name, fare: peso(b.fare) })} ${t('trip.savedOffline')}`, {
                 kind: 'dropoff',
                 tripId: trip.id,
                 bookingId: b.id,
@@ -278,6 +285,7 @@ function TrackingLine() {
  */
 export function ActiveTripScreen() {
   const router = useRouter();
+  const t = useT();
   const queryClient = useQueryClient();
   const trip = useQuery({ queryKey: ['current-trip'], queryFn: driverApi.currentTrip, refetchInterval: 15_000 });
   const { pending, failures } = useOfflineQueue();
@@ -312,7 +320,7 @@ export function ActiveTripScreen() {
             Trip finished
           </Text>
           {summary === 'queued' ? (
-            <Text className="text-base text-white">No connection. The trip will be finished and settled as soon as you are back online.</Text>
+            <Text className="text-base text-white">{t('trip.finishQueued')}</Text>
           ) : (
             <>
               <Text className="text-3xl font-semibold text-white">{peso(summary.gross_fare)}</Text>
@@ -324,7 +332,7 @@ export function ActiveTripScreen() {
             </>
           )}
         </View>
-        <Button label="Back to dashboard" onPress={back} fill={false} />
+        <Button label={t('trip.back')} onPress={back} fill={false} />
       </ScrollView>
     );
   }
@@ -342,10 +350,10 @@ export function ActiveTripScreen() {
     return (
       <View className="flex-1 gap-4 bg-brand-slate p-4">
         <View className="gap-2 rounded-2xl border border-white/10 bg-brand-navy p-5">
-          <Text className="text-lg font-semibold text-white">No trip right now</Text>
-          <Text className="text-sm text-slate-300">{note ?? 'Join a terminal queue from the dashboard to get your next ride.'}</Text>
+          <Text className="text-lg font-semibold text-white">{t('trip.none')}</Text>
+          <Text className="text-sm text-slate-300">{note ?? t('trip.none.body')}</Text>
         </View>
-        <Button label="Back to dashboard" onPress={back} fill={false} />
+        <Button label={t('trip.back')} onPress={back} fill={false} />
       </View>
     );
   }
@@ -387,7 +395,7 @@ export function ActiveTripScreen() {
             Offline: {tripPending.length} step{tripPending.length === 1 ? '' : 's'} saved on this phone. They send by themselves when you are back online.
           </Text>
           <Pressable onPress={() => void flush()} accessibilityRole="button" className="rounded-lg bg-brand-amber px-3 py-2">
-            <Text className="text-sm font-semibold text-brand-navy">Send now</Text>
+            <Text className="text-sm font-semibold text-brand-navy">{t('trip.sendNow')}</Text>
           </Pressable>
         </View>
       )}
@@ -404,7 +412,7 @@ export function ActiveTripScreen() {
             {f.step.kind === 'pickup' ? 'A boarding PIN saved offline was refused: ' : 'A step saved offline was refused: '}
             {f.message}
           </Text>
-          <Text className="mt-1 text-xs text-red-200">Tap to dismiss</Text>
+          <Text className="mt-1 text-xs text-red-200">{t('trip.tapDismiss')}</Text>
         </Pressable>
       ))}
 
@@ -422,9 +430,9 @@ export function ActiveTripScreen() {
 
       {canFinish && (
         <View className="gap-2 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-4">
-          <Text className="text-base font-semibold text-white">Everyone is dropped off.</Text>
-          <Text className="text-sm text-slate-300">Finish the trip to settle the 10% commission and free your tricycle for the next ride.</Text>
-          <Button label={finishing || finishPending ? 'Finishing…' : 'Finish trip'} disabled={finishing || finishPending} onPress={finish} fill={false} />
+          <Text className="text-base font-semibold text-white">{t('trip.allDropped')}</Text>
+          <Text className="text-sm text-slate-300">{t('trip.allDropped.body')}</Text>
+          <Button label={finishing || finishPending ? t('trip.finishing') : t('trip.finish')} disabled={finishing || finishPending} onPress={finish} fill={false} />
         </View>
       )}
 
@@ -434,7 +442,7 @@ export function ActiveTripScreen() {
       <TripChatSheet
         visible={!!chatWith}
         bookingId={chatWith?.id ?? ''}
-        title={`Chat with ${chatWith?.passenger.name.split(' ')[0] ?? 'passenger'}`}
+        title={t('trip.chat', { name: chatWith?.passenger.name.split(' ')[0] ?? t('trip.passenger') })}
         onClose={() => {
           setChatWith(null);
           queryClient.invalidateQueries({ queryKey: ['current-trip'] });

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ERRAND_LABELS, type Errand } from '@itrike/shared';
-import { Image, Linking, Pressable, Text, View } from 'react-native';
+import { Image, Linking, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 const peso = (n: number) => `₱${n.toFixed(2)}`;
 

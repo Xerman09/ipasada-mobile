@@ -20,12 +20,14 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { BoardingPinCard } from '../../components/BoardingPinCard';
 import { ErrandStatusCard } from '../../components/ErrandStatusCard';
 import { MapCanvas } from '../../components/map/MapCanvas';
 import { ShareTripButton } from '../../components/ShareTripButton';
+import { useT } from '../../i18n';
 
 /** Ticks once a second while mounted. */
 function useNow() {
@@ -51,14 +53,15 @@ async function whereAmI(fallback: LatLng): Promise<LatLng> {
 }
 
 function StopList({ stops }: { stops: TripStop[] }) {
+  const t = useT();
   return (
     <View className="gap-2 rounded-2xl border border-slate-200 bg-white p-4">
-      <Text className="text-sm font-semibold text-brand-navy">Stops on this shared ride</Text>
+      <Text className="text-sm font-semibold text-brand-navy">{t('trip.stops')}</Text>
       {stops.map((s, i) => {
-        const label = `${s.kind === 'PICKUP' ? 'Pickup' : 'Drop-off'} · ${s.mine ? 'you' : 'another passenger'}`;
+        const label = `${s.kind === 'PICKUP' ? t('trip.stop.pickup') : t('trip.stop.dropoff')} · ${s.mine ? t('trip.stop.you') : t('trip.stop.other')}`;
         const next = !s.done && stops.slice(0, i).every((p) => p.done);
         return (
-          <View key={i} className="flex-row items-center gap-3" accessible accessibilityLabel={`${label}, ${s.done ? 'done' : next ? 'next' : 'later'}`}>
+          <View key={i} className="flex-row items-center gap-3" accessible accessibilityLabel={`${label}, ${s.done ? t('trip.stop.done') : next ? t('trip.stop.next') : t('trip.stop.later')}`}>
             <View className={`h-6 w-6 items-center justify-center rounded-full ${s.done ? 'bg-brand-emerald' : next ? 'bg-brand-amber' : 'border-2 border-slate-300'}`}>
               {s.done && <Text className="text-xs font-bold text-white">✓</Text>}
             </View>
@@ -66,7 +69,7 @@ function StopList({ stops }: { stops: TripStop[] }) {
               {label}
               {s.mine && s.location?.address ? ` (${s.location.address})` : ''}
             </Text>
-            {next && <Text className="text-xs font-semibold text-brand-amber">Next</Text>}
+            {next && <Text className="text-xs font-semibold text-brand-amber">{t('trip.stop.next')}</Text>}
           </View>
         );
       })}
@@ -81,6 +84,7 @@ function StopList({ stops }: { stops: TripStop[] }) {
  */
 export function ActiveTripScreen({ booking, trip, safety }: { booking: PassengerBooking; trip: PassengerTrip; safety?: BookingSafety }) {
   const queryClient = useQueryClient();
+  const t = useT();
   const user = useAuthStore((s) => s.user)!;
   const [chatOpen, setChatOpen] = useState(false);
   // Phase 19: a new ride check or chat message refreshes the booking at once.
@@ -98,7 +102,7 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
   // A newer live fix wins over the one in the last API response.
   const driverAt: LatLng | null = live?.tripId === trip.id ? live.point : trip.driver_location;
   const boarded = booking.status === 'BOARDED';
-  const name = trip.driver.first_name ?? 'Your driver';
+  const name = trip.driver.first_name ?? t('booking.yourDriver');
   const target = boarded ? booking.dropoff : booking.pickup;
 
   const sos = useMutation({
@@ -108,26 +112,28 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
 
   let title: string;
   let detail: string | null = null;
+  let waiting = false;
   if (boarded) {
-    title = `On the way to ${booking.dropoff.address ?? 'your drop-off'}`;
+    title = t('trip.toDropoff', { place: booking.dropoff.address ?? t('trip.yourDropoff') });
   } else if (trip.wait) {
     const left = Math.max(0, Math.ceil((new Date(trip.wait.ends_at).getTime() - now) / 1000));
-    title = `${name} is at your pickup`;
-    detail = left > 0 ? `Free waiting time left: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Waiting time is up. Please board now, or the ride may be cancelled.';
+    title = t('trip.atPickup', { name });
+    waiting = left > 0;
+    detail = waiting ? t('trip.waitLeft', { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` }) : t('trip.waitUp');
   } else {
-    title = `${name} is on the way`;
+    title = t('trip.onTheWay', { name });
   }
 
   const markers = [
-    ...(driverAt ? [{ key: 'driver', point: driverAt, color: '#0F1E36', label: `${name}'s tricycle` }] : []),
-    { key: 'pickup', point: booking.pickup, color: '#0284C7', label: 'Your pickup' },
-    { key: 'dropoff', point: booking.dropoff, color: '#F59E0B', label: 'Your drop-off' },
+    ...(driverAt ? [{ key: 'driver', point: driverAt, color: '#0F1E36', label: t('trip.tricycleOf', { name }) }] : []),
+    { key: 'pickup', point: booking.pickup, color: '#0284C7', label: t('trip.yourPickup') },
+    { key: 'dropoff', point: booking.dropoff, color: '#F59E0B', label: t('trip.yourDropoff') },
   ];
 
   return (
     <View className="flex-1 bg-brand-canvas">
       <View className="h-64">
-        <MapCanvas accessibilityLabel={`Map of your ride. ${driverAt ? `${name}'s tricycle is shown.` : 'Waiting for the tricycle\'s location.'}`} markers={markers} fit={driverAt ? [driverAt, target] : [booking.pickup, booking.dropoff]} />
+        <MapCanvas accessibilityLabel={driverAt ? t('trip.map.driver', { name }) : t('trip.map.waiting')} markers={markers} fit={driverAt ? [driverAt, target] : [booking.pickup, booking.dropoff]} />
         <View className="absolute left-3 top-3">
           <LiveBadge />
         </View>
@@ -138,30 +144,30 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
 
         <View className="gap-1 rounded-2xl border border-slate-200 bg-white p-4" accessibilityLiveRegion="polite">
           <Text className="text-xl font-semibold text-brand-navy">{title}</Text>
-          {detail && <Text className={`text-sm font-medium ${detail.startsWith('Free') ? 'text-brand-sky' : 'text-brand-crimson'}`}>{detail}</Text>}
+          {detail && <Text className={`text-sm font-medium ${waiting ? 'text-brand-sky' : 'text-brand-crimson'}`}>{detail}</Text>}
           <Text className="text-sm text-slate-600">
-            {[trip.driver.body_number && `Body no. ${trip.driver.body_number}`, trip.driver.plate_number && `Plate ${trip.driver.plate_number}`, trip.driver.make_model]
+            {[trip.driver.body_number && t('trip.body', { n: trip.driver.body_number }), trip.driver.plate_number && t('trip.plate', { plate: trip.driver.plate_number }), trip.driver.make_model]
               .filter(Boolean)
               .join(' · ')}
           </Text>
           {trip.driver.rating_avg !== null && (
             <Text className="text-xs text-slate-500">
               ★ {trip.driver.rating_avg.toFixed(1)}
-              {trip.driver.total_trips ? ` · ${trip.driver.total_trips} trips` : ''}
+              {trip.driver.total_trips ? ` · ${t('trip.trips', { n: trip.driver.total_trips })}` : ''}
             </Text>
           )}
-          {!driverAt && <Text className="text-xs text-slate-500">{"The tricycle's location shows once the driver's app sends it."}</Text>}
+          {!driverAt && <Text className="text-xs text-slate-500">{t('trip.noLocation')}</Text>}
         </View>
 
         {safety?.can_chat && (
           <Pressable
             onPress={() => setChatOpen(true)}
             accessibilityRole="button"
-            accessibilityLabel={`Message ${name}${safety.unread_messages ? `, ${safety.unread_messages} new` : ''}`}
+            accessibilityLabel={`${t('trip.message', { name })}${safety.unread_messages ? `, ${t('account.notifications.new', { n: safety.unread_messages })}` : ''}`}
             className="flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 active:bg-slate-50"
           >
             <Ionicons name="chatbubble-ellipses-outline" size={20} color="#0F1E36" />
-            <Text className="flex-1 text-base font-semibold text-brand-navy">Message {name}</Text>
+            <Text className="flex-1 text-base font-semibold text-brand-navy">{t('trip.message', { name })}</Text>
             {safety.unread_messages > 0 && (
               <View className="min-w-6 items-center rounded-full bg-brand-amber px-2 py-0.5">
                 <Text className="text-xs font-bold text-brand-navy">{safety.unread_messages}</Text>
@@ -180,19 +186,19 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
         <View className="gap-2">
           {sosResult ? (
             <View className="gap-2 rounded-2xl border border-brand-crimson/40 bg-brand-crimson/10 p-4" accessibilityRole="alert">
-              <Text className="text-base font-semibold text-brand-crimson">SOS sent</Text>
+              <Text className="text-base font-semibold text-brand-crimson">{t('trip.sos.sent')}</Text>
               <Text className="text-sm text-slate-700">{sosResult.message}</Text>
               <Pressable onPress={() => Linking.openURL('tel:911')} accessibilityRole="button" className="items-center rounded-xl bg-brand-crimson py-3">
-                <Text className="text-base font-semibold text-white">Call 911</Text>
+                <Text className="text-base font-semibold text-white">{t('trip.sos.call')}</Text>
               </Pressable>
               <Pressable onPress={() => sos.mutate()} accessibilityRole="button" className="items-center py-1">
-                <Text className="text-sm font-semibold text-brand-crimson">Send my location again</Text>
+                <Text className="text-sm font-semibold text-brand-crimson">{t('trip.sos.again')}</Text>
               </Pressable>
             </View>
           ) : (
             <>
               <SosSlider onTrigger={() => sos.mutate()} busy={sos.isPending} />
-              <Text className="text-center text-xs text-slate-500">Alerts the iPasada command center with your location and texts your emergency contacts.</Text>
+              <Text className="text-center text-xs text-slate-500">{t('trip.sos.about')}</Text>
             </>
           )}
           <ErrorBox message={sos.error ? authErrorMessage(sos.error) : null} />
@@ -202,7 +208,7 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
       <TripChatSheet
         visible={chatOpen}
         bookingId={booking.id}
-        title={`Chat with ${name}`}
+        title={t('trip.chat', { name })}
         onClose={() => {
           setChatOpen(false);
           queryClient.invalidateQueries({ queryKey: ['booking', booking.id] });

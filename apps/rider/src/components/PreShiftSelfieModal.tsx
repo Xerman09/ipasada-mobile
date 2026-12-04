@@ -1,7 +1,8 @@
 import { ErrorBox, type PhotoSource, PrimaryButton } from '@itrike/shared';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Modal, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Modal, Platform, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 /**

@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, inboxApi, placesApi, rewardsApi, useAuthStore } from '@itrike/shared';
+import { accountApi, inboxApi, placesApi, rewardsApi, useAuthStore , Text } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AdCard } from '../ads/AdCard';
 import { AccountPage, Avatar, Badge, ConfirmSheet, Row, Section } from '../components/account/AccountUI';

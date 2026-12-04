@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 /**
  * The 4-digit boarding PIN (Task 6.3). The driver asks for it at pickup and enters it to start

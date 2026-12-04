@@ -2,10 +2,12 @@ import { authErrorMessage, driverApi, ErrorBox, LiveBadge, type PhotoSource, typ
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { PreShiftSelfieModal } from '../../components/PreShiftSelfieModal';
 import { mmss, useNow } from '../../hooks/useNow';
+import { useT } from '../../i18n';
 
 /** The backend drops a slot whose heartbeat stops; 30 s keeps well inside its window. */
 const HEARTBEAT_MS = 30_000;
@@ -17,6 +19,8 @@ const HEARTBEAT_MS = 30_000;
  */
 export function TerminalQueueScreen() {
   const router = useRouter();
+  const tr = useT();
+  const leftLine = tr('queue.leftLine');
   const queryClient = useQueryClient();
   const { state: location } = useDeviceLocation();
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -47,7 +51,7 @@ export function TerminalQueueScreen() {
         .heartbeat({ latitude: f.latitude, longitude: f.longitude, is_mock_gps: f.mocked })
         .then((r) => {
           setBeat({ at: Date.now(), error: null });
-          if (r.removed_reason) setRemoved(r.message ?? 'You left the line.');
+          if (r.removed_reason) setRemoved(r.message ?? leftLine);
           queryClient.invalidateQueries({ queryKey: ['queue-status'] });
         })
         .catch((e) => setBeat({ at: Date.now(), error: authErrorMessage(e) }));
@@ -58,7 +62,7 @@ export function TerminalQueueScreen() {
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [inQueue, queryClient]);
+  }, [inQueue, queryClient, leftLine]);
 
   // Phase 19: the mid-shift selfie, asked at a random time during a long wait in line.
   const selfie = useMutation({
@@ -95,10 +99,10 @@ export function TerminalQueueScreen() {
             <Text className="text-sm text-red-100">{removed}</Text>
           </View>
         )}
-        <Text className="text-lg font-semibold text-white">You are not in a queue</Text>
-        <Text className="text-sm text-slate-300">Turn on your shift on the dashboard and take a pre-shift selfie at your terminal to join.</Text>
+        <Text className="text-lg font-semibold text-white">{tr('queue.notIn')}</Text>
+        <Text className="text-sm text-slate-300">{tr('queue.notIn.body')}</Text>
         <Pressable onPress={() => router.back()} accessibilityRole="button" className="items-center rounded-xl bg-brand-amber py-3">
-          <Text className="text-base font-semibold text-brand-navy">Back to dashboard</Text>
+          <Text className="text-base font-semibold text-brand-navy">{tr('trip.back')}</Text>
         </Pressable>
       </View>
     );
@@ -121,79 +125,77 @@ export function TerminalQueueScreen() {
 
       {due && (
         <View className="gap-3 rounded-2xl border border-brand-amber/60 bg-brand-amber/15 p-4" accessibilityRole="alert">
-          <Text className="text-base font-semibold text-white">Quick selfie check</Text>
-          <Text className="text-sm text-slate-200">
-            Take a selfie to keep your place. Time left: {mmss(Math.max(0, due - now))}. This makes sure the approved driver is still the one driving.
-          </Text>
+          <Text className="text-base font-semibold text-white">{tr('queue.selfie')}</Text>
+          <Text className="text-sm text-slate-200">{tr('queue.selfie.body', { time: mmss(Math.max(0, due - now)) })}</Text>
           <Pressable onPress={() => setSelfieOpen(true)} accessibilityRole="button" className="items-center rounded-xl bg-brand-amber py-3 active:opacity-80">
-            <Text className="text-base font-semibold text-brand-navy">Take selfie</Text>
+            <Text className="text-base font-semibold text-brand-navy">{tr('queue.takeSelfie')}</Text>
           </Pressable>
         </View>
       )}
 
-      <View className="items-center gap-1 rounded-3xl border border-white/10 bg-brand-navy py-8" accessible accessibilityLiveRegion="polite" accessibilityLabel={`You are number ${status.position} in line`}>
-        <Text className="text-xs font-semibold uppercase tracking-widest text-slate-400">Your place</Text>
+      <View className="items-center gap-1 rounded-3xl border border-white/10 bg-brand-navy py-8" accessible accessibilityLiveRegion="polite" accessibilityLabel={tr('queue.place.a11y', { n: status.position ?? '' })}>
+        <Text className="text-xs font-semibold uppercase tracking-widest text-slate-400">{tr('queue.place')}</Text>
         <Text className="text-7xl font-bold text-brand-amber">#{status.position}</Text>
         <Text className="text-sm text-slate-300">
           {status.status === 'OFFERED'
-            ? 'You have a ride offer. Answer it now.'
+            ? tr('queue.offered')
             : status.drivers_ahead === 0
-              ? 'You are next for a ride.'
-              : `${status.drivers_ahead} ahead · about ${status.estimated_wait_minutes} min`}
+              ? tr('queue.next')
+              : tr('queue.ahead', { n: status.drivers_ahead ?? 0, min: status.estimated_wait_minutes ?? 0 })}
         </Text>
       </View>
 
       <View className="gap-2 rounded-2xl border border-white/10 bg-brand-navy p-4">
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">The line · {t.drivers_in_line} tricycles</Text>
-        <View className="flex-row flex-wrap gap-2" accessible accessibilityLabel={`${t.drivers_in_line} tricycles in line; you are number ${status.position}`}>
+        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">{tr('queue.line', { n: t.drivers_in_line })}</Text>
+        <View className="flex-row flex-wrap gap-2" accessible accessibilityLabel={tr('queue.line.a11y', { n: t.drivers_in_line, pos: status.position ?? '' })}>
           {Array.from({ length: line }, (_, i) => i + 1).map((n) => (
             <View key={n} className={`h-10 w-10 items-center justify-center rounded-full ${n === status.position ? 'bg-brand-amber' : n < (status.position ?? 0) ? 'bg-white/20' : 'border border-white/20'}`}>
-              <Text className={`text-sm font-semibold ${n === status.position ? 'text-brand-navy' : 'text-slate-300'}`}>{n === status.position ? 'You' : n}</Text>
+              <Text className={`text-sm font-semibold ${n === status.position ? 'text-brand-navy' : 'text-slate-300'}`}>{n === status.position ? tr('queue.you') : n}</Text>
             </View>
           ))}
         </View>
       </View>
 
       <View className={`gap-1 rounded-2xl border p-4 ${outside ? 'border-brand-crimson/50 bg-brand-crimson/10' : 'border-white/10 bg-brand-navy'}`}>
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Location check</Text>
+        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">{tr('queue.location')}</Text>
         {location.status !== 'ready' ? (
           <Text className="text-sm text-red-200">
-            {location.status === 'loading' ? 'Finding your location…' : 'Location is off. Your place is lost if the app cannot confirm you are at the terminal.'}
+            {location.status === 'loading' ? tr('queue.location.finding') : tr('queue.location.off')}
           </Text>
         ) : (
           <Text className={`text-sm ${outside ? 'text-red-200' : 'text-slate-300'}`}>
             {t.your_distance_meters === null
-              ? 'Sending your first location…'
+              ? tr('queue.location.first')
               : outside
-                ? `You are ${t.your_distance_meters} m from the terminal. Go back within ${t.allowed_distance_meters} m or you will lose your place.`
-                : `At the terminal (${t.your_distance_meters} m, allowed ${t.allowed_distance_meters} m).`}
+                ? tr('queue.location.outside', { m: t.your_distance_meters, max: t.allowed_distance_meters })
+                : tr('queue.location.ok', { m: t.your_distance_meters, max: t.allowed_distance_meters })}
           </Text>
         )}
         <Text className="text-xs text-slate-500">
           {beat
             ? beat.error
-              ? `Last update failed: ${beat.error}`
-              : `Location shared at ${new Date(beat.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}`
-            : 'Shares your location every 30 seconds while this screen is open.'}
+              ? tr('queue.beat.failed', { error: beat.error })
+              : tr('queue.beat.at', { time: new Date(beat.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) })
+            : tr('queue.beat.note')}
         </Text>
       </View>
 
       <ErrorBox message={leave.error ? authErrorMessage(leave.error) : null} />
       {confirmLeave ? (
         <View className="gap-2 rounded-2xl border border-brand-crimson/40 bg-brand-crimson/10 p-4">
-          <Text className="text-sm text-white">Leave the queue? You will lose your place #{status.position}.</Text>
+          <Text className="text-sm text-white">{tr('queue.leave.confirm', { n: status.position ?? '' })}</Text>
           <View className="flex-row gap-2">
             <Pressable onPress={() => leave.mutate()} disabled={leave.isPending} accessibilityRole="button" className="flex-1 items-center rounded-xl bg-brand-crimson py-3">
-              <Text className="text-base font-semibold text-white">{leave.isPending ? 'Leaving…' : 'Leave queue'}</Text>
+              <Text className="text-base font-semibold text-white">{leave.isPending ? tr('queue.leaving') : tr('queue.leave')}</Text>
             </Pressable>
             <Pressable onPress={() => setConfirmLeave(false)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-white/20 py-3">
-              <Text className="text-base font-semibold text-white">Stay</Text>
+              <Text className="text-base font-semibold text-white">{tr('queue.stay')}</Text>
             </Pressable>
           </View>
         </View>
       ) : (
         <Pressable onPress={() => setConfirmLeave(true)} disabled={status.status === 'OFFERED'} accessibilityRole="button" className="items-center rounded-xl border border-white/20 py-3">
-          <Text className="text-base font-semibold text-slate-200">Leave queue</Text>
+          <Text className="text-base font-semibold text-slate-200">{tr('queue.leave')}</Text>
         </Pressable>
       )}
       <PreShiftSelfieModal

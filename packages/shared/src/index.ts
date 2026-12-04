@@ -18,6 +18,7 @@ export * from './legal';
 export { ID_TYPE_LABELS, IdentityCheckScreen } from './kyc/IdentityCheckScreen';
 export { type DeviceFix, type LocationState, useDeviceLocation } from './location/useDeviceLocation';
 export { LiveBadge } from './ui/LiveBadge';
+export { Text, TEXT_SCALE, useTextSizeStore } from './ui/Text';
 export { useBrandFonts } from './ui/fonts';
 export { LoginScreen, normalizePhone } from './ui/LoginScreen';
 

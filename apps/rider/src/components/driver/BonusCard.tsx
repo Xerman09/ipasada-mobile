@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { driverApi, type IncentiveGoal } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 /** "3 more passengers for today's ₱50 bonus", or the streak so far. */
 export function goalLine(g: IncentiveGoal): string {

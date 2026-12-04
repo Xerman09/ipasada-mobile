@@ -3,7 +3,8 @@ import { authErrorMessage, placesApi, type SavedPlace } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { AccountPage, ConfirmSheet, EmptyState, type IconName, Row, Section } from '../../components/account/AccountUI';
 

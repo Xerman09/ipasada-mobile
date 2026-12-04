@@ -2,7 +2,8 @@ import { accountApi, type AuthUser, authErrorMessage, ErrorBox, Field, isFutureD
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 /** Name parts saved at sign-up; older accounts only have a full name, split at the last space. */
 function nameParts(user: AuthUser): { first: string; middle: string; last: string } {

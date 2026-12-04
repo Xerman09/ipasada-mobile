@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { authErrorMessage, driverApi, type DriverTripBooking, type PhotoSource } from '@itrike/shared';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const peso = (n: number) => `₱${n.toFixed(2)}`;

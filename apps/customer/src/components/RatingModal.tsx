@@ -1,7 +1,7 @@
-import { authErrorMessage, ErrorBox, passengerApi, PrimaryButton } from '@itrike/shared';
+import { authErrorMessage, ErrorBox, passengerApi, PrimaryButton , Text } from '@itrike/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
 
 const WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 

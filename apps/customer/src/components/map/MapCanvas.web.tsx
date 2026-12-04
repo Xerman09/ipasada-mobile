@@ -1,6 +1,7 @@
 import type { LatLng } from '@itrike/shared';
 import { type ComponentRef, useRef, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { fitKey, type MapCanvasProps } from './mapTypes';
 

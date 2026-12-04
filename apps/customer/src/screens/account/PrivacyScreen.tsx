@@ -3,7 +3,8 @@ import { accountApi, authErrorMessage, type Consent } from '@itrike/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Share, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 

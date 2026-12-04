@@ -1,20 +1,31 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, type Me, type Preferences } from '@itrike/shared';
+import { accountApi, type AssistanceNeed, type Me, type Preferences, type TextSize, useTextSizeStore } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Switch, Text } from 'react-native';
+import { Text as PlainText, Switch, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 import { appVersionLabel } from '../../components/account/labels';
-import { type Locale, useLocaleStore, useT } from '../../i18n';
+import { LANGUAGES, type StringKey, useLocaleStore, useT } from '../../i18n';
 
-const LANGUAGES: { id: Locale; label: string; icon: 'language-outline' | 'chatbubbles-outline' }[] = [
-  { id: 'en', label: 'English', icon: 'language-outline' },
-  { id: 'fil', label: 'Filipino', icon: 'chatbubbles-outline' },
+const SIZES: { id: TextSize; label: StringKey; sample: number }[] = [
+  { id: 'NORMAL', label: 'display.size.normal', sample: 15 },
+  { id: 'LARGE', label: 'display.size.large', sample: 17 },
+  { id: 'XLARGE', label: 'display.size.xlarge', sample: 20 },
 ];
 
-/** Notifications and language, saved with PATCH /me/preferences; plus the app version. */
+export const ASSISTANCE: { id: AssistanceNeed; label: StringKey; icon: 'accessibility-outline' | 'walk-outline' | 'bag-handle-outline' }[] = [
+  { id: 'WHEELCHAIR', label: 'help.wheelchair', icon: 'accessibility-outline' },
+  { id: 'SENIOR', label: 'help.senior', icon: 'walk-outline' },
+  { id: 'BAGGAGE', label: 'help.baggage', icon: 'bag-handle-outline' },
+];
+
+/**
+ * Notifications, language, display (text size, simple mode) and the help usually needed on
+ * rides, saved with PATCH /me/preferences; plus the app version.
+ */
 export function SettingsScreen() {
   const router = useRouter();
   const t = useT();
@@ -32,6 +43,7 @@ export function SettingsScreen() {
       const before = queryClient.getQueryData<Me>(['me']);
       if (before?.preferences) queryClient.setQueryData<Me>(['me'], { ...before, preferences: { ...before.preferences, ...change } as Preferences });
       if (change.locale) useLocaleStore.getState().setLocale(change.locale);
+      if (change.text_size) useTextSizeStore.getState().setSize(change.text_size);
       return { before };
     },
     onError: (_e, _change, ctx) => {
@@ -39,6 +51,7 @@ export function SettingsScreen() {
       if (ctx?.before) {
         queryClient.setQueryData(['me'], ctx.before);
         useLocaleStore.getState().setLocale(ctx.before.preferences?.locale ?? 'en');
+        useTextSizeStore.getState().setSize(ctx.before.preferences?.text_size ?? 'NORMAL');
       }
     },
     onSuccess: (saved) => {
@@ -95,17 +108,83 @@ export function SettingsScreen() {
         />
       </Section>
 
-      <Section title={t('settings.language')} footer={locale === 'fil' ? t('settings.language.note') : undefined}>
+      <Section title={t('settings.language')} footer={locale !== 'en' ? t('settings.language.note') : undefined}>
         {LANGUAGES.map((l, i) => (
           <Row
             key={l.id}
-            icon={l.icon}
+            icon={l.id === 'en' ? 'language-outline' : 'chatbubbles-outline'}
             title={l.label}
+            subtitle={l.sub}
             onPress={l.id === locale ? undefined : () => save.mutate({ locale: l.id })}
             right={l.id === locale ? <Ionicons name="checkmark" size={20} color="#B45309" /> : null}
             last={i === LANGUAGES.length - 1}
           />
         ))}
+      </Section>
+
+      <Section title={t('display.textSize')} footer={t('display.textSize.footer')}>
+        {SIZES.map((o, i) => (
+          <Row
+            key={o.id}
+            icon="text-outline"
+            title={t(o.label)}
+            onPress={o.id === prefs?.text_size ? undefined : () => save.mutate({ text_size: o.id })}
+            right={
+              <View className="flex-row items-center gap-3">
+                {/* Not scaled: shows how big text is at that setting. */}
+                <PlainText className="font-jakarta-bold text-brand-navy" style={{ fontSize: o.sample }}>
+                  Aa
+                </PlainText>
+                <View style={{ width: 20 }}>{o.id === (prefs?.text_size ?? 'NORMAL') && <Ionicons name="checkmark" size={20} color="#B45309" />}</View>
+              </View>
+            }
+            last={i === SIZES.length - 1}
+          />
+        ))}
+      </Section>
+
+      <Section title={t('display.simple')} footer={t('display.simple.footer')}>
+        <Row
+          icon="happy-outline"
+          title={t('display.simple.title')}
+          subtitle={t('display.simple.sub')}
+          right={
+            <Switch
+              value={prefs?.simple_mode ?? false}
+              disabled={!prefs}
+              onValueChange={(on) => save.mutate({ simple_mode: on, ...(on && prefs?.text_size === 'NORMAL' ? { text_size: 'LARGE' as const } : {}) })}
+              trackColor={{ true: '#F59E0B', false: '#E2E8F0' }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel={t('display.simple.title')}
+            />
+          }
+          last
+        />
+      </Section>
+
+      <Section title={t('help.title')} footer={t('help.footer')}>
+        {ASSISTANCE.map((a, i) => {
+          const needs = prefs?.assistance_needs ?? [];
+          const on = needs.includes(a.id);
+          return (
+            <Row
+              key={a.id}
+              icon={a.icon}
+              title={t(a.label)}
+              right={
+                <Switch
+                  value={on}
+                  disabled={!prefs}
+                  onValueChange={(v) => save.mutate({ assistance_needs: v ? [...needs, a.id] : needs.filter((n) => n !== a.id) })}
+                  trackColor={{ true: '#F59E0B', false: '#E2E8F0' }}
+                  thumbColor="#FFFFFF"
+                  accessibilityLabel={t(a.label)}
+                />
+              }
+              last={i === ASSISTANCE.length - 1}
+            />
+          );
+        })}
       </Section>
 
       {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson">{t('settings.saveError')}</Text>}

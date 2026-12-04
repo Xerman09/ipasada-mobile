@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, authErrorMessage, normalizePhone } from '@itrike/shared';
+import { accountApi, authErrorMessage, normalizePhone , Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
 import { Page, Pill, Section } from '../../components/account/RiderUI';
 

@@ -1,16 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { AnnouncementBanner, type LatLng, placesApi, type SavedPlace, useAuthStore, useDeviceLocation } from '@itrike/shared';
+import { accountApi, AnnouncementBanner, type LatLng, placesApi, type SavedPlace, useAuthStore, useDeviceLocation } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { type ReactNode, useCallback, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, View } from 'react-native';
+import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdCard } from '../../ads/AdCard';
 import { TourAutoStart, useTourTarget } from '../../tour/AppTour';
 import { DestinationQRScannerModal } from '../../components/DestinationQRScannerModal';
 import { PickupMap } from '../../components/PickupMap';
+import { useT } from '../../i18n';
 import { FareEstimateSheet } from './FareEstimateSheet';
 
 /** The backend refuses anything less accurate (BookingOriginTrackerService::MAX_GPS_ACCURACY_METERS). */
@@ -19,19 +21,18 @@ const MAX_ACCURACY_METERS = 50;
 type IconName = keyof typeof Ionicons.glyphMap;
 
 /** "Good morning" before noon, "Good afternoon" until 6 pm, then "Good evening". */
-function greetingFor(date: Date): string {
+function greetingKey(date: Date) {
   const h = date.getHours();
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  return h < 12 ? ('home.morning' as const) : h < 18 ? ('home.afternoon' as const) : ('home.evening' as const);
 }
 
 /** White header with the greeting; the home tab draws its own instead of the navy bar. */
 function Header({ name }: { name: string }) {
+  const t = useT();
   return (
     <View className="bg-white px-5 pb-4 pt-5">
-      <Text className="font-jakarta-medium text-[14px] text-slate-500">
-        {greetingFor(new Date())}, {name}
-      </Text>
-      <Text className="mt-0.5 font-jakarta-extrabold text-[26px] leading-8 tracking-[-0.6px] text-brand-navy">Where to today?</Text>
+      <Text className="font-jakarta-medium text-[14px] text-slate-500">{t(greetingKey(new Date()), { name })}</Text>
+      <Text className="mt-0.5 font-jakarta-extrabold text-[26px] leading-8 tracking-[-0.6px] text-brand-navy">{t('home.whereTo')}</Text>
       <AnnouncementBanner className="mt-3" />
     </View>
   );
@@ -44,6 +45,7 @@ type DropoffPick = { point: LatLng; name: string | null; saved?: boolean };
  * A missing Home or Work explains how to add it (drop a pin, then "Save place").
  */
 function Shortcuts({ onPick }: { onPick: (p: DropoffPick) => void }) {
+  const t = useT();
   const places = useQuery({ queryKey: ['places'], queryFn: placesApi.list, staleTime: 60_000 });
   const [hint, setHint] = useState<string | null>(null);
   const saved = places.data?.saved ?? [];
@@ -53,21 +55,21 @@ function Shortcuts({ onPick }: { onPick: (p: DropoffPick) => void }) {
   const others = saved.filter((p) => p.label === 'OTHER').slice(0, 3);
   const pickSaved = (p: SavedPlace) => onPick({ point: { latitude: p.latitude, longitude: p.longitude }, name: p.name, saved: true });
 
-  const shortcut = (label: string, icon: keyof typeof Ionicons.glyphMap, place: SavedPlace | undefined) => (
+  const shortcut = (which: 'home' | 'work', icon: keyof typeof Ionicons.glyphMap, place: SavedPlace | undefined) => (
     <Pressable
-      key={label}
-      onPress={() => (place ? pickSaved(place) : setHint(`Drop a pin on your ${label.toLowerCase()} on the map, then tap “Save place”.`))}
+      key={which}
+      onPress={() => (place ? pickSaved(place) : setHint(t(which === 'home' ? 'home.hint.home' : 'home.hint.work')))}
       accessibilityRole="button"
-      accessibilityLabel={place ? `Go ${label === 'Home' ? 'home' : 'to work'}` : `Add ${label.toLowerCase()}`}
+      accessibilityLabel={place ? t(which === 'home' ? 'home.goHome' : 'home.goWork') : t(which === 'home' ? 'home.addHome' : 'home.addWork')}
       className="flex-1 flex-row items-center gap-2.5 rounded-2xl bg-slate-100 px-3.5 py-3 active:opacity-80"
     >
       <View className="size-8 items-center justify-center rounded-full bg-white">
         <Ionicons name={icon} size={16} color="#0F1E36" />
       </View>
       <View className="flex-1">
-        <Text className="font-jakarta-bold text-[15px] text-brand-navy">{label}</Text>
+        <Text className="font-jakarta-bold text-[15px] text-brand-navy">{t(which === 'home' ? 'fare.place.home' : 'fare.place.work')}</Text>
         <Text className="font-jakarta text-[12px] text-slate-500" numberOfLines={1}>
-          {place ? 'Tap to go' : 'Add'}
+          {place ? t('home.tapToGo') : t('home.add')}
         </Text>
       </View>
     </Pressable>
@@ -88,15 +90,15 @@ function Shortcuts({ onPick }: { onPick: (p: DropoffPick) => void }) {
   return (
     <View className="gap-2">
       <View className="flex-row gap-2.5">
-        {shortcut('Home', 'home', home)}
-        {shortcut('Work', 'briefcase', work)}
+        {shortcut('home', 'home', home)}
+        {shortcut('work', 'briefcase', work)}
       </View>
       {hint && <Text className="font-jakarta text-[13px] leading-5 text-slate-500">{hint}</Text>}
       {(others.length > 0 || recent.length > 0) && (
         <View>
           {others.map((p) => row(p.id, 'bookmark', p.name, () => pickSaved(p)))}
           {recent.map((r) =>
-            row(`${r.latitude},${r.longitude}`, 'time-outline', r.name ?? 'Pinned spot', () =>
+            row(`${r.latitude},${r.longitude}`, 'time-outline', r.name ?? t('home.pinned'), () =>
               onPick({ point: { latitude: r.latitude, longitude: r.longitude }, name: r.name }),
             ),
           )}
@@ -165,6 +167,10 @@ function EmptyState({
  */
 export function HomeMapScreen() {
   const user = useAuthStore((s) => s.user)!;
+  const t = useT();
+  // Phase 27: simple mode leaves out the ad.
+  const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me, staleTime: 60_000 });
+  const simple = me.data?.preferences?.simple_mode ?? false;
   const { state, retry, startTestLocation } = useDeviceLocation();
   const [dropoff, setDropoff] = useState<DropoffPick | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -172,7 +178,7 @@ export function HomeMapScreen() {
   const shortcutsTarget = useTourTarget('shortcuts');
   const qrTarget = useTourTarget('qr');
 
-  const name = user.first_name || user.full_name?.split(' ')[0] || 'there';
+  const name = user.first_name || user.full_name?.split(' ')[0] || '';
 
   // The white header needs dark status bar icons; the other tabs keep their navy bar.
   useFocusEffect(
@@ -193,7 +199,7 @@ export function HomeMapScreen() {
     return screen(
       <View className="flex-1 items-center justify-center gap-4 bg-white">
         <ActivityIndicator color="#F59E0B" size="large" />
-        <Text className="font-jakarta-medium text-[15px] text-slate-500">Finding your location…</Text>
+        <Text className="font-jakarta-medium text-[15px] text-slate-500">{t('home.finding')}</Text>
       </View>,
     );
   }
@@ -202,16 +208,10 @@ export function HomeMapScreen() {
     return screen(
       <EmptyState
         icon="locate"
-        title="Turn on precise location"
-        body={
-          state.canAskAgain
-            ? 'iPasada needs your exact spot so your driver can find you. Tap below and choose “Precise”.'
-            : Platform.OS === 'ios'
-              ? 'iPasada needs your exact spot so your driver can find you. In Settings › Location, turn on “Precise Location”.'
-              : 'iPasada needs your exact spot so your driver can find you. In Settings › Permissions › Location, turn on “Use precise location”.'
-        }
+        title={t('home.precise.title')}
+        body={state.canAskAgain ? t('home.precise.ask') : Platform.OS === 'ios' ? t('home.precise.ios') : t('home.precise.android')}
         onTestLocation={startTestLocation}
-        action={state.canAskAgain ? { label: 'Use precise location', onPress: retry } : { label: 'Open settings', onPress: () => Linking.openSettings() }}
+        action={state.canAskAgain ? { label: t('home.precise.use'), onPress: retry } : { label: t('home.openSettings'), onPress: () => Linking.openSettings() }}
       />,
     );
   }
@@ -220,24 +220,20 @@ export function HomeMapScreen() {
     return screen(
       <EmptyState
         icon="location"
-        title={state.blocked ? 'Location is blocked' : 'Turn on location'}
-        body={
-          state.blocked
-            ? 'Your browser is blocking location for this site. Click the icon at the left of the address bar, set Location to Allow, then tap Try again.'
-            : 'Your pickup is where you are, so your driver can find you.'
-        }
+        title={state.blocked ? t('home.blocked.title') : t('home.location.title')}
+        body={state.blocked ? t('home.blocked.body') : t('home.location.body')}
         onTestLocation={startTestLocation}
         action={
           state.canAskAgain
-            ? { label: 'Allow location', onPress: retry }
+            ? { label: t('home.location.allow'), onPress: retry }
             : Platform.OS === 'web'
-              ? { label: 'Try again', onPress: retry }
-              : { label: 'Open settings', onPress: () => Linking.openSettings() }
+              ? { label: t('common.tryAgain'), onPress: retry }
+              : { label: t('home.openSettings'), onPress: () => Linking.openSettings() }
         }
         note={
           <View className="mt-5 flex-row items-center gap-1.5">
             <Ionicons name="lock-closed" size={13} color="#94A3B8" />
-            <Text className="font-jakarta text-[13px] text-slate-500">Used only while you book and ride.</Text>
+            <Text className="font-jakarta text-[13px] text-slate-500">{t('home.location.note')}</Text>
           </View>
         }
       />,
@@ -248,9 +244,9 @@ export function HomeMapScreen() {
     return screen(
       <EmptyState
         icon="navigate-circle-outline"
-        title="Location is off"
+        title={t('home.off.title')}
         body={state.message}
-        action={{ label: 'Try again', onPress: retry }}
+        action={{ label: t('common.tryAgain'), onPress: retry }}
         onTestLocation={startTestLocation}
       />,
     );
@@ -258,14 +254,14 @@ export function HomeMapScreen() {
 
   const { fix } = state;
   const blocked = fix.mocked
-    ? { title: 'Mock location detected', body: 'Turn off any mock or fake location app, then come back. iPasada only books rides from your real location.' }
+    ? { title: t('home.mock.title'), body: t('home.mock.body') }
     : fix.accuracy > MAX_ACCURACY_METERS
       ? {
-          title: 'Waiting for a precise location',
+          title: t('home.waiting.title'),
           body:
             fix.accuracy > 1000
-              ? `Your phone is sharing only an approximate area (about ${Math.round(fix.accuracy / 1000)} km). Turn on precise location for this app or site in your phone's location settings.`
-              : `Your location is only accurate to about ${Math.round(fix.accuracy)} m. Move to an open area or turn on precise location (needs ${MAX_ACCURACY_METERS} m or better).`,
+              ? t('home.waiting.km', { km: Math.round(fix.accuracy / 1000) })
+              : t('home.waiting.m', { m: Math.round(fix.accuracy), max: MAX_ACCURACY_METERS }),
         }
       : null;
 
@@ -277,7 +273,7 @@ export function HomeMapScreen() {
         <PickupMap fix={fix} dropoff={dropoff?.point ?? null} onSelectDropoff={(point) => !blocked && setDropoff({ point, name: null })} />
         <View pointerEvents="none" className="absolute left-3 top-3 flex-row items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-sm">
           <View className={`size-2 rounded-full ${state.test ? 'bg-brand-amber' : 'bg-brand-emerald'}`} />
-          <Text className="font-jakarta-semibold text-xs text-slate-700">{state.test ? 'Test location' : `GPS ±${Math.round(fix.accuracy)} m`}</Text>
+          <Text className="font-jakarta-semibold text-xs text-slate-700">{state.test ? 'Test location' : t('home.gps', { m: Math.round(fix.accuracy) })}</Text>
         </View>
         {state.test && (
           <Pressable onPress={retry} accessibilityRole="button" className="absolute left-3 top-12 rounded-full bg-white px-3 py-1.5 shadow-sm">
@@ -302,10 +298,10 @@ export function HomeMapScreen() {
           <View {...shortcutsTarget}>
             <Shortcuts onPick={setDropoff} />
           </View>
-          <AdCard placement="RIDE_HOME" at={fix} variant="compact" />
+          {!simple && <AdCard placement="RIDE_HOME" at={fix} variant="compact" />}
           <View className="flex-row items-center justify-center gap-1.5 py-1">
             <Ionicons name="location-outline" size={14} color="#94A3B8" />
-            <Text className="font-jakarta text-[13px] text-slate-500">Or tap the map to drop a pin</Text>
+            <Text className="font-jakarta text-[13px] text-slate-500">{t('home.tapMap')}</Text>
           </View>
           <View {...qrTarget}>
             <Pressable
@@ -314,7 +310,7 @@ export function HomeMapScreen() {
               className="h-14 flex-row items-center justify-center gap-2 rounded-full bg-brand-navy active:opacity-90"
             >
               <Ionicons name="qr-code-outline" size={18} color="#FFFFFF" />
-              <Text className="font-jakarta-bold text-[16px] text-white">Scan destination QR</Text>
+              <Text className="font-jakarta-bold text-[16px] text-white">{t('home.scan')}</Text>
             </Pressable>
           </View>
         </View>

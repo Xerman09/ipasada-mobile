@@ -3,7 +3,8 @@ import { isAxiosError } from 'axios';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../ui/Text';
 
 import { type IdType, onboardingApi, type PhotoSource } from '../api';
 import { ErrorBox, PrimaryButton, TextLink, useAuthTone } from '../auth/AuthScaffold';

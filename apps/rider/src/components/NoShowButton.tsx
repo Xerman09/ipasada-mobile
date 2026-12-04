@@ -1,9 +1,9 @@
-import { authErrorMessage, driverApi } from '@itrike/shared';
+import { authErrorMessage, driverApi , Text } from '@itrike/shared';
 import NetInfo from '@react-native-community/netinfo';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { mmss, useNow } from '../hooks/useNow';
 

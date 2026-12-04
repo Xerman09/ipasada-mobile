@@ -2,7 +2,8 @@ import { authErrorMessage, type DocumentType, ErrorBox, Field, isFutureDate, onb
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 const DOCUMENTS: { type: DocumentType; label: string; hint: string; expires: boolean; optional?: boolean }[] = [
   { type: 'LTO_LICENSE', label: 'Driver’s license', hint: 'Front of your LTO professional license', expires: true },

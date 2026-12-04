@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { authErrorMessage, driverApi, type VehicleCareItem } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { Badge, Empty, Page, peso, Pill, Section, shortDate } from '../../components/account/RiderUI';
 

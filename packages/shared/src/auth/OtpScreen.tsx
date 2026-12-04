@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../ui/Text';
 
 import { authErrorMessage, sendOtp, useAuthStore } from '../stores/authStore';
 import { normalizePhone } from '../ui/LoginScreen';

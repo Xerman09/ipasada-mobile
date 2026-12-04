@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../ui/Text';
 
 import { getConfig } from '../config';
 import { LoginScreen } from '../ui/LoginScreen';

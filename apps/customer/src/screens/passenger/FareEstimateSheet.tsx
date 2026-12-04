@@ -1,4 +1,5 @@
 import {
+  type AssistanceNeed,
   authErrorMessage,
   type DeviceFix,
   type ErrandKind,
@@ -23,12 +24,21 @@ import { isAxiosError } from 'axios';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 import { ScheduleRideSheet } from '../../components/ScheduleRideSheet';
 import { Tier2KycPromptModal } from '../../components/Tier2KycPromptModal';
+import { type StringKey, useT } from '../../i18n';
 
 type Service = 'IRIDE' | 'WERIDE';
+
+/** Phase 27: help the passenger needs; a wheelchair needs iRide. Bags also mark the ride as having baggage. */
+const HELP: { id: AssistanceNeed; label: StringKey; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { id: 'BAGGAGE', label: 'fare.help.baggage', icon: 'bag-handle-outline' },
+  { id: 'WHEELCHAIR', label: 'help.wheelchair', icon: 'accessibility-outline' },
+  { id: 'SENIOR', label: 'help.senior', icon: 'walk-outline' },
+];
 
 const SERVICES: { id: Service; name: string; badge: string; active: string }[] = [
   { id: 'IRIDE', name: 'iRide', badge: 'bg-brand-amber', active: 'border-brand-amber' },
@@ -37,16 +47,16 @@ const SERVICES: { id: Service; name: string; badge: string; active: string }[] =
 
 /** Phase 24: a ride, or the driver buys something (pabili) or carries a parcel (padala). */
 type Mode = 'RIDE' | ErrandKind;
-const MODES: { id: Mode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { id: 'RIDE', label: 'Ride', icon: 'person-outline' },
-  { id: 'PABILI', label: 'Pabili', icon: 'bag-handle-outline' },
-  { id: 'PADALA', label: 'Padala', icon: 'cube-outline' },
+const MODES: { id: Mode; label: StringKey; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { id: 'RIDE', label: 'fare.mode.ride', icon: 'person-outline' },
+  { id: 'PABILI', label: 'fare.mode.pabili', icon: 'bag-handle-outline' },
+  { id: 'PADALA', label: 'fare.mode.padala', icon: 'cube-outline' },
 ];
 
 const inputClass = 'min-h-12 rounded-xl bg-slate-100 px-3 py-3 font-jakarta-medium text-[15px] text-brand-navy';
 
-const PAYMENTS: { id: PaymentMethod; label: string }[] = [
-  { id: 'CASH', label: 'Cash' },
+const PAYMENTS: { id: PaymentMethod; label: string | StringKey }[] = [
+  { id: 'CASH', label: 'common.cash' },
   { id: 'GCASH', label: 'GCash' },
   { id: 'MAYA', label: 'Maya' },
 ];
@@ -55,13 +65,14 @@ const peso = (n: number) => `₱${n.toFixed(2)}`;
 const km = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);
 
 function Breakdown({ quote }: { quote: FareQuote }) {
+  const t = useT();
   const rows: [string, number][] = [
-    ['Base fare', quote.base_fare],
-    [`Distance (${km(quote.distance_meters)})`, quote.excess_fare],
+    [t('fare.base'), quote.base_fare],
+    [t('fare.distance', { km: km(quote.distance_meters) }), quote.excess_fare],
   ];
-  if (quote.peak_surcharge > 0) rows.push([`Rush hour (×${quote.peak_multiplier.toFixed(2)})`, quote.peak_surcharge]);
-  if (quote.night_differential > 0) rows.push(['Night trip', quote.night_differential]);
-  if (quote.discount_amount > 0) rows.push([`${quote.discount_type} discount (20%)`, -quote.discount_amount]);
+  if (quote.peak_surcharge > 0) rows.push([t('fare.rushRow', { x: quote.peak_multiplier.toFixed(2) }), quote.peak_surcharge]);
+  if (quote.night_differential > 0) rows.push([t('fare.night'), quote.night_differential]);
+  if (quote.discount_amount > 0) rows.push([t('fare.discountRow', { type: quote.discount_type ?? '' }), -quote.discount_amount]);
 
   return (
     <View className="gap-1.5 rounded-xl bg-slate-50 p-3">
@@ -72,7 +83,7 @@ function Breakdown({ quote }: { quote: FareQuote }) {
         </View>
       ))}
       <View className="mt-1 flex-row justify-between border-t border-slate-200 pt-2">
-        <Text className="text-base font-semibold text-brand-navy">Total</Text>
+        <Text className="text-base font-semibold text-brand-navy">{t('fare.total')}</Text>
         <Text className="text-base font-semibold text-brand-navy">{peso(quote.total)}</Text>
       </View>
     </View>
@@ -98,6 +109,7 @@ function RewardPicker({
   choice: RewardChoice;
   onChoose: (c: RewardChoice) => void;
 }) {
+  const t = useT();
   const points = pointsDiscount(rewards.points, total);
   const vouchers = rewards.vouchers
     .filter((v) => !v.toda_id || v.toda_id === todaId)
@@ -120,10 +132,10 @@ function RewardPicker({
 
   return (
     <View className="gap-2">
-      <Text className="text-sm font-medium text-brand-navy">Rewards</Text>
-      <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel="Use a reward">
-        {chip('none', 'None', choice === null, () => onChoose(null))}
-        {points > 0 && chip('points', `Points · −${peso(points)}`, choice?.kind === 'POINTS', () => onChoose({ kind: 'POINTS' }))}
+      <Text className="text-sm font-medium text-brand-navy">{t('fare.rewards')}</Text>
+      <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('fare.rewards.use')}>
+        {chip('none', t('fare.rewards.none'), choice === null, () => onChoose(null))}
+        {points > 0 && chip('points', t('fare.rewards.points', { off: peso(points) }), choice?.kind === 'POINTS', () => onChoose({ kind: 'POINTS' }))}
         {vouchers.map(({ v, off }) =>
           chip(v.id, `${v.label} · −${peso(off)}`, choice?.kind === 'VOUCHER' && choice.id === v.id, () => onChoose({ kind: 'VOUCHER', id: v.id })),
         )}
@@ -143,6 +155,7 @@ function RewardPicker({
  * old one), or any other place with a name.
  */
 function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName: string | null }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [naming, setNaming] = useState(false);
@@ -162,7 +175,7 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
     return (
       <View className="flex-row items-center gap-1.5">
         <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-        <Text className="font-jakarta-semibold text-[13px] text-slate-600">Saved as {save.data.name}</Text>
+        <Text className="font-jakarta-semibold text-[13px] text-slate-600">{t('fare.saved', { name: save.data.name })}</Text>
       </View>
     );
   }
@@ -170,7 +183,7 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
     return (
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" hitSlop={8} className="flex-row items-center gap-1.5 self-start">
         <Ionicons name="bookmark-outline" size={15} color="#B45309" />
-        <Text className="font-jakarta-semibold text-[13px] text-amber-700">Save place</Text>
+        <Text className="font-jakarta-semibold text-[13px] text-amber-700">{t('fare.savePlace')}</Text>
       </Pressable>
     );
   }
@@ -191,19 +204,19 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
   return (
     <View className="gap-2">
       <View className="flex-row flex-wrap gap-2">
-        {chip('Home', 'home-outline', () => save.mutate('HOME'))}
-        {chip('Work', 'briefcase-outline', () => save.mutate('WORK'))}
-        {chip('Other', 'bookmark-outline', () => setNaming(true), naming)}
+        {chip(t('fare.place.home'), 'home-outline', () => save.mutate('HOME'))}
+        {chip(t('fare.place.work'), 'briefcase-outline', () => save.mutate('WORK'))}
+        {chip(t('fare.place.other'), 'bookmark-outline', () => setNaming(true), naming)}
       </View>
       {naming && (
         <View className="flex-row items-center gap-2">
           <TextInput
             value={name}
             onChangeText={setName}
-            placeholder="Name this place, e.g. Lola's house"
+            placeholder={t('fare.place.namePlaceholder')}
             placeholderTextColor="#94A3B8"
             maxLength={80}
-            accessibilityLabel="Place name"
+            accessibilityLabel={t('fare.place.name')}
             className="h-11 flex-1 rounded-xl bg-slate-100 px-3 font-jakarta-medium text-[15px] text-brand-navy"
           />
           <Pressable
@@ -212,7 +225,7 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
             accessibilityRole="button"
             className={`h-11 items-center justify-center rounded-xl px-4 ${name.trim() === '' ? 'bg-slate-100' : 'bg-brand-navy'}`}
           >
-            <Text className={`font-jakarta-bold text-[14px] ${name.trim() === '' ? 'text-slate-400' : 'text-white'}`}>Save</Text>
+            <Text className={`font-jakarta-bold text-[14px] ${name.trim() === '' ? 'text-slate-400' : 'text-white'}`}>{t('common.save')}</Text>
           </Pressable>
         </View>
       )}
@@ -236,19 +249,27 @@ export function FareEstimateSheet({
   onCancel: () => void;
 }) {
   const router = useRouter();
+  const t = useT();
   const queryClient = useQueryClient();
+  const prefs = queryClient.getQueryData<Me>(['me'])?.preferences;
+  // Phase 27: simple mode keeps to one ride type and the basics.
+  const simple = prefs?.simple_mode ?? false;
   const [mode, setMode] = useState<Mode>('RIDE');
   const [items, setItems] = useState('');
   const [budget, setBudget] = useState('');
   const [recipientName, setRecipientName] = useState('');
   const [recipientPhone, setRecipientPhone] = useState('');
   const [chosenService, setService] = useState<Service>('IRIDE');
+  // Start with the help saved under Settings; it can change per ride.
+  const [help, setHelp] = useState<AssistanceNeed[]>(() => prefs?.assistance_needs ?? []);
+  const wheelchair = help.includes('WHEELCHAIR');
   const errandKind = mode === 'RIDE' ? null : mode;
-  // Errands are always a solo trip.
-  const service: Service = errandKind ? 'IRIDE' : chosenService;
+  // Errands are always a solo trip, and so is a wheelchair or simple mode.
+  const service: Service = errandKind || wheelchair || simple ? 'IRIDE' : chosenService;
   // Start with the passenger's default (Account → Payment methods).
-  const [payment, setPayment] = useState<PaymentMethod>(() => queryClient.getQueryData<Me>(['me'])?.preferences?.default_payment_method ?? 'CASH');
-  const [baggage, setBaggage] = useState(false);
+  const [payment, setPayment] = useState<PaymentMethod>(() => prefs?.default_payment_method ?? 'CASH');
+  const baggage = help.includes('BAGGAGE');
+  const toggleHelp = (id: AssistanceNeed) => setHelp((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id]));
   // A landmark for the driver, as in JoyRide's notes: "blue gate beside the sari-sari store".
   const [note, setNote] = useState('');
   const [scheduling, setScheduling] = useState(false);
@@ -315,6 +336,7 @@ export function FareEstimateSheet({
         trip_type: option!.trip_type,
         payment_method: effectivePayment,
         has_baggage: errandKind ? false : baggage,
+        assistance: errandKind || help.length === 0 ? undefined : help,
         pickup_note: note.trim() || undefined,
         ...(toMe ? { pickup_address: dropoffName ?? undefined } : { dropoff_address: dropoffName ?? undefined }),
         errand: errandBody,
@@ -359,13 +381,13 @@ export function FareEstimateSheet({
     >
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">{toMe ? 'Buy from' : 'Drop-off'}</Text>
+          <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">{toMe ? t('fare.buyFrom') : t('fare.dropoff')}</Text>
           <Text className="text-base font-semibold text-brand-navy" numberOfLines={2}>
-            {dropoffName ?? `Pinned point (${dropoff.latitude.toFixed(5)}, ${dropoff.longitude.toFixed(5)})`}
+            {dropoffName ?? t('fare.pinned', { lat: dropoff.latitude.toFixed(5), lng: dropoff.longitude.toFixed(5) })}
           </Text>
           {estimate.data && (
             <Text className="text-sm text-slate-500">
-              {km(estimate.data.distance_meters)} straight line · {estimate.data.toda.name}
+              {t('fare.straightLine', { km: km(estimate.data.distance_meters) })} · {estimate.data.toda.name}
             </Text>
           )}
           {!saved && (
@@ -375,11 +397,12 @@ export function FareEstimateSheet({
           )}
         </View>
         <Pressable onPress={onCancel} accessibilityRole="button" hitSlop={8}>
-          <Text className="text-sm font-semibold text-brand-sky">Change</Text>
+          <Text className="text-sm font-semibold text-brand-sky">{t('fare.change')}</Text>
         </Pressable>
       </View>
 
-      <View className="flex-row gap-2 rounded-2xl bg-slate-100 p-1" accessibilityRole="radiogroup" accessibilityLabel="What do you need?">
+      {!simple && (
+      <View className="flex-row gap-2 rounded-2xl bg-slate-100 p-1" accessibilityRole="radiogroup" accessibilityLabel={t('fare.mode.label')}>
         {MODES.map((m) => {
           const on = mode === m.id;
           return (
@@ -392,27 +415,28 @@ export function FareEstimateSheet({
               className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-xl py-2 ${on ? 'bg-white' : ''}`}
             >
               <Ionicons name={m.icon} size={16} color={on ? '#0F1E36' : '#64748B'} />
-              <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-brand-navy' : 'text-slate-500'}`}>{m.label}</Text>
+              <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-brand-navy' : 'text-slate-500'}`}>{t(m.label)}</Text>
             </Pressable>
           );
         })}
       </View>
+      )}
 
       {estimate.isLoading ? (
         <View className="items-center py-6">
-          <ActivityIndicator color="#F59E0B" accessibilityLabel="Getting fares" />
+          <ActivityIndicator color="#F59E0B" accessibilityLabel={t('fare.loading')} />
         </View>
       ) : estimate.error ? (
         <>
           <ErrorBox message={authErrorMessage(estimate.error)} />
-          <PrimaryButton label="Try again" onPress={() => estimate.refetch()} />
+          <PrimaryButton label={t('common.tryAgain')} onPress={() => estimate.refetch()} />
         </>
       ) : estimate.data ? (
         <>
           {estimate.data.peak.active && (
             <View className="flex-row items-center gap-2 rounded-xl border border-brand-amber/50 bg-brand-amber/10 px-3 py-2" accessibilityRole="alert">
               <Text className="text-base">⚡</Text>
-              <Text className="flex-1 text-sm text-brand-navy">Rush hour: fares are ×{estimate.data.peak.multiplier.toFixed(2)} right now.</Text>
+              <Text className="flex-1 text-sm text-brand-navy">{t('fare.rush', { x: estimate.data.peak.multiplier.toFixed(2) })}</Text>
             </View>
           )}
 
@@ -420,145 +444,164 @@ export function FareEstimateSheet({
             <View className="gap-3 rounded-2xl border-2 border-brand-emerald/60 p-3">
               <View className="flex-row items-center justify-between">
                 <Text className="font-jakarta-semibold text-[15px] text-brand-navy">
-                  {errandKind === 'PABILI' ? 'Your driver buys it and brings it to you' : 'Your driver brings your parcel to the drop-off'}
+                  {errandKind === 'PABILI' ? t('fare.pabili.title') : t('fare.padala.title')}
                 </Text>
               </View>
               <Text className="text-xs text-slate-600">
-                Solo trip {option?.quote ? peso(option.quote.total) : '—'} + errand fee {peso(errandFee)}. The driver takes a photo at pickup and at delivery.
+                {t('fare.errand.fee', { trip: option?.quote ? peso(option.quote.total) : '—', fee: peso(errandFee) })}
               </Text>
               <View className="gap-1.5">
-                <Text className="text-sm font-medium text-brand-navy">{errandKind === 'PABILI' ? 'What to buy' : 'What is the parcel?'}</Text>
+                <Text className="text-sm font-medium text-brand-navy">{errandKind === 'PABILI' ? t('fare.pabili.what') : t('fare.padala.what')}</Text>
                 <TextInput
                   value={items}
                   onChangeText={setItems}
-                  placeholder={errandKind === 'PABILI' ? 'e.g. Biogesic x10, 1 bottle of water' : 'e.g. Small box of documents'}
+                  placeholder={errandKind === 'PABILI' ? t('fare.pabili.placeholder') : t('fare.padala.placeholder')}
                   placeholderTextColor="#94A3B8"
                   maxLength={500}
                   multiline
-                  accessibilityLabel={errandKind === 'PABILI' ? 'What to buy' : 'What is the parcel'}
+                  accessibilityLabel={errandKind === 'PABILI' ? t('fare.pabili.what') : t('fare.padala.what')}
                   className={inputClass}
                 />
               </View>
               {errandKind === 'PABILI' ? (
                 <View className="gap-1.5">
-                  <Text className="text-sm font-medium text-brand-navy">Most you will pay for the items (₱)</Text>
+                  <Text className="text-sm font-medium text-brand-navy">{t('fare.pabili.budget')}</Text>
                   <TextInput
                     value={budget}
                     onChangeText={setBudget}
                     keyboardType="decimal-pad"
-                    placeholder={`Up to ${peso(maxBudget)}`}
+                    placeholder={t('fare.pabili.upTo', { max: peso(maxBudget) })}
                     placeholderTextColor="#94A3B8"
-                    accessibilityLabel="Item budget in pesos"
+                    accessibilityLabel={t('fare.pabili.budget')}
                     className={inputClass}
                   />
                   <Text className="text-xs text-slate-500">
-                    The driver pays the store and shows you the receipt. Pay them back in cash with the fare.
+                    {t('fare.pabili.how')}
                   </Text>
-                  {budgetValue > maxBudget && <Text className="text-xs text-brand-crimson">The most is {peso(maxBudget)}.</Text>}
+                  {budgetValue > maxBudget && <Text className="text-xs text-brand-crimson">{t('fare.pabili.max', { max: peso(maxBudget) })}</Text>}
                 </View>
               ) : (
                 <View className="gap-2">
-                  <Text className="text-sm font-medium text-brand-navy">Who receives it</Text>
+                  <Text className="text-sm font-medium text-brand-navy">{t('fare.padala.who')}</Text>
                   <TextInput
                     value={recipientName}
                     onChangeText={setRecipientName}
-                    placeholder="Name"
+                    placeholder={t('fare.padala.name')}
                     placeholderTextColor="#94A3B8"
                     maxLength={120}
-                    accessibilityLabel="Receiver's name"
+                    accessibilityLabel={t('fare.padala.name')}
                     className={inputClass}
                   />
                   <TextInput
                     value={recipientPhone}
                     onChangeText={setRecipientPhone}
                     keyboardType="phone-pad"
-                    placeholder="Mobile number, e.g. 09171234567"
+                    placeholder={t('fare.padala.phone')}
                     placeholderTextColor="#94A3B8"
-                    accessibilityLabel="Receiver's mobile number"
+                    accessibilityLabel={t('fare.padala.phone')}
                     className={inputClass}
                   />
-                  {recipientPhone.trim() !== '' && !phoneOk && <Text className="text-xs text-brand-crimson">Enter a mobile number like 09171234567.</Text>}
+                  {recipientPhone.trim() !== '' && !phoneOk && <Text className="text-xs text-brand-crimson">{t('fare.padala.phoneError')}</Text>}
                 </View>
               )}
             </View>
           ) : (
-          <View className="flex-row gap-3" accessibilityRole="radiogroup" accessibilityLabel="Ride type">
-            {SERVICES.map((s) => {
+          <View className="flex-row gap-3" accessibilityRole="radiogroup" accessibilityLabel={t('fare.rideType')}>
+            {SERVICES.filter((s) => !simple || s.id === 'IRIDE').map((s) => {
               const o = estimate.data!.options[s.id];
               const selected = service === s.id;
+              const blocked = s.id === 'WERIDE' && wheelchair;
               return (
                 <Pressable
                   key={s.id}
                   onPress={() => setService(s.id)}
-                  disabled={!o.available}
+                  disabled={!o.available || blocked}
                   accessibilityRole="radio"
-                  accessibilityState={{ checked: selected, disabled: !o.available }}
+                  accessibilityState={{ checked: selected, disabled: !o.available || blocked }}
                   aria-checked={selected}
-                  className={`flex-1 gap-1 rounded-2xl border-2 p-3 ${selected ? s.active : 'border-slate-200'} ${o.available ? '' : 'opacity-50'}`}
+                  className={`flex-1 gap-1 rounded-2xl border-2 p-3 ${selected ? s.active : 'border-slate-200'} ${o.available && !blocked ? '' : 'opacity-50'}`}
                 >
                   <View className="flex-row items-center justify-between">
                     <Text className={`rounded-full px-2 py-0.5 text-xs font-semibold text-white ${s.badge}`}>{s.name}</Text>
                     <Text className="text-base font-semibold text-brand-navy">{o.quote ? peso(o.quote.total) : '—'}</Text>
                   </View>
-                  <Text className="text-xs text-slate-600">{o.note}</Text>
+                  <Text className="text-xs text-slate-600">{blocked
+                      ? t('fare.wheelchairSolo')
+                      : !o.available
+                        ? t('fare.unavailable')
+                        : s.id === 'IRIDE'
+                          ? t('fare.iride.note')
+                          : o.trip_type === 'WERIDE'
+                            ? t('fare.weride.terminal', { terminal: estimate.data!.terminal.name })
+                            : t('fare.weride.shared')}</Text>
                 </Pressable>
               );
             })}
           </View>
           )}
 
-          {option?.quote && <Breakdown quote={option.quote} />}
+          {option?.quote && !simple && <Breakdown quote={option.quote} />}
 
-          {option?.quote && rewards.data && (
+          {option?.quote && rewards.data && !simple && (
             <RewardPicker rewards={rewards.data} total={option.quote.total} todaId={estimate.data.toda.id} choice={reward} onChoose={setReward} />
           )}
           {(rewardOff > 0 || errandFee > 0) && (
             <View className="flex-row justify-between rounded-xl bg-emerald-50 px-3 py-2">
               <Text className="text-sm font-semibold text-emerald-800">
-                {[rewardOff > 0 ? `Reward −${peso(rewardOff)}` : null, errandFee > 0 ? `Errand fee +${peso(errandFee)}` : null].filter(Boolean).join(' · ')}
+                {[rewardOff > 0 ? t('fare.rewardOff', { off: peso(rewardOff) }) : null, errandFee > 0 ? t('fare.errandFee', { fee: peso(errandFee) }) : null].filter(Boolean).join(' · ')}
               </Text>
-              <Text className="text-sm font-semibold text-emerald-800">You pay {peso(toPay)}</Text>
+              <Text className="text-sm font-semibold text-emerald-800">{t('fare.youPay', { total: peso(toPay) })}</Text>
             </View>
           )}
 
           {!errandKind && (
-          <View className="flex-row items-center gap-3">
-            <View className="flex-1">
-              <Text className="text-sm font-medium text-brand-navy">I have bags that need space</Text>
+            <View className="gap-2">
+              <Text className="text-sm font-medium text-brand-navy">{t('fare.help.title')}</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {HELP.map((h) => {
+                  const on = help.includes(h.id);
+                  return (
+                    <Pressable
+                      key={h.id}
+                      onPress={() => toggleHelp(h.id)}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: on }}
+                      aria-checked={on}
+                      className={`min-h-11 flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-brand-navy bg-brand-navy' : 'border-slate-300 bg-white'}`}
+                    >
+                      <Ionicons name={h.icon} size={16} color={on ? '#FFFFFF' : '#0F1E36'} />
+                      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-white' : 'text-brand-navy'}`}>{t(h.label)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
               <Text className="text-xs text-slate-500">
-                {service === 'WERIDE' ? 'On a shared ride, big bags may take a seat.' : 'Your driver sees this before accepting.'}
+                {help.length > 0 ? t('fare.help.matched') : service === 'WERIDE' ? t('fare.help.weride') : t('fare.help.sub')}
               </Text>
             </View>
-            <Switch
-              value={baggage}
-              onValueChange={setBaggage}
-              accessibilityLabel="I have bags that need space"
-              trackColor={{ true: '#F59E0B', false: '#CBD5E1' }}
-            />
-          </View>
           )}
 
           <View className="gap-1.5">
-            <Text className="text-sm font-medium text-brand-navy">Note for your driver (optional)</Text>
+            <Text className="text-sm font-medium text-brand-navy">{t('fare.note')}</Text>
             <TextInput
               value={note}
               onChangeText={setNote}
-              placeholder={toMe ? 'Store name, or where to find it' : "Landmark, gate colour, where you're waiting"}
+              placeholder={toMe ? t('fare.note.store') : t('fare.note.placeholder')}
               placeholderTextColor="#94A3B8"
               maxLength={200}
               multiline
-              accessibilityLabel="Note for your driver"
+              accessibilityLabel={t('fare.note')}
               className="min-h-12 rounded-xl bg-slate-100 px-3 py-3 font-jakarta-medium text-[15px] text-brand-navy"
             />
-            <Text className="text-xs text-slate-500">{toMe ? 'Your driver sees this with the store.' : 'Your driver sees this with your pickup.'}</Text>
+            <Text className="text-xs text-slate-500">{toMe ? t('fare.note.storeSub') : t('fare.note.sub')}</Text>
           </View>
 
           <View className="gap-2">
-            <Text className="text-sm font-medium text-brand-navy">Payment</Text>
+            <Text className="text-sm font-medium text-brand-navy">{t('fare.payment')}</Text>
             {toMe ? (
-              <Text className="text-sm text-slate-600">Cash only for pabili, so the driver gets back what they paid for your items.</Text>
+              <Text className="text-sm text-slate-600">{t('fare.payment.pabili')}</Text>
             ) : (
-            <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel="Payment method">
+            <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('fare.payment')}>
               {PAYMENTS.map((p) => (
                 <Pressable
                   key={p.id}
@@ -568,7 +611,7 @@ export function FareEstimateSheet({
                   aria-checked={payment === p.id}
                   className={`flex-1 items-center rounded-xl border py-2.5 ${payment === p.id ? 'border-brand-navy bg-brand-navy' : 'border-slate-300'}`}
                 >
-                  <Text className={`text-sm font-semibold ${payment === p.id ? 'text-white' : 'text-brand-navy'}`}>{p.label}</Text>
+                  <Text className={`text-sm font-semibold ${payment === p.id ? 'text-white' : 'text-brand-navy'}`}>{p.label === 'common.cash' ? t('common.cash') : p.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -581,7 +624,7 @@ export function FareEstimateSheet({
               accessibilityRole="button"
               className="rounded-xl border border-brand-sky/40 bg-brand-sky/10 p-3"
             >
-              <Text className="text-sm text-brand-navy">This ride needs a verified account or payment ahead. Tap to see your options.</Text>
+              <Text className="text-sm text-brand-navy">{t('fare.upgrade')}</Text>
             </Pressable>
           )}
 
@@ -589,18 +632,21 @@ export function FareEstimateSheet({
           <PrimaryButton
             label={
               option?.quote
-                ? `Book ${errandKind === 'PABILI' ? 'pabili' : errandKind === 'PADALA' ? 'padala' : service === 'IRIDE' ? 'iRide' : 'weRide'} · ${peso(toPay)}${errandKind === 'PABILI' ? ' + items' : ''}`
-                : 'Book'
+                ? t(errandKind === 'PABILI' ? 'fare.book.pabili' : 'fare.book', {
+                    what: errandKind === 'PADALA' ? 'padala' : service === 'IRIDE' ? 'iRide' : 'weRide',
+                    total: peso(toPay),
+                  })
+                : t('fare.book.plain')
             }
-            busyLabel="Finding a tricycle"
+            busyLabel={t('fare.finding')}
             onPress={onBook}
             disabled={!option?.available || estimate.isPlaceholderData || !errandReady}
             busy={book.isPending}
           />
-          {!errandKind && (
+          {!errandKind && !simple && (
             <Pressable onPress={() => setScheduling(true)} accessibilityRole="button" className="flex-row items-center justify-center gap-2 py-2 active:opacity-70">
               <Ionicons name="calendar-outline" size={16} color="#0F1E36" />
-              <Text className="font-jakarta-semibold text-[15px] text-brand-navy">Book for later or repeat</Text>
+              <Text className="font-jakarta-semibold text-[15px] text-brand-navy">{t('fare.later')}</Text>
             </Pressable>
           )}
         </>
@@ -617,6 +663,7 @@ export function FareEstimateSheet({
           dropoff_address: dropoffName,
           pickup_note: note.trim() || null,
           has_baggage: baggage,
+          assistance: help,
         }}
       />
 

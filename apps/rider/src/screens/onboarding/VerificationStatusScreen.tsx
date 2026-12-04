@@ -1,8 +1,8 @@
-import { authErrorMessage, ErrorBox, onboardingApi, PrimaryButton, TextLink, useAuthStore } from '@itrike/shared';
+import { authErrorMessage, ErrorBox, onboardingApi, PrimaryButton, TextLink, useAuthStore , Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 /** The stage names used by the checklist, from the backend's verification_status. */
 const STAGES: Record<string, { stage: string; title: string; body: string; tone: string }> = {

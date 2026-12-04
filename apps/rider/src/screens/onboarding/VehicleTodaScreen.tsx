@@ -1,8 +1,8 @@
-import { authErrorMessage, ErrorBox, Field, onboardingApi, PrimaryButton, TextLink } from '@itrike/shared';
+import { authErrorMessage, ErrorBox, Field, onboardingApi, PrimaryButton, TextLink , Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 /** Plate formats on yellow tricycle plates: 123-ABC, 1234-AB, legacy AB-1234 (the server checks too). */
 const PLATE = /^(\d{3}[- ]?[A-Z]{3}|\d{4}[- ]?[A-Z]{2}|[A-Z]{2}[- ]?\d{4})$/;

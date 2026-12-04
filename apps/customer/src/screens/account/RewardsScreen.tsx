@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { authErrorMessage, rewardsApi } from '@itrike/shared';
+import { authErrorMessage, rewardsApi , Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Share, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Share, TextInput, View } from 'react-native';
 
 import { AccountPage, Badge, EmptyState, PillButton, Section } from '../../components/account/AccountUI';
 

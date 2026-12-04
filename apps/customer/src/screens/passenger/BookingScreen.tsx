@@ -1,15 +1,19 @@
-import { authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, useAuthStore, useChannel } from '@itrike/shared';
+import { authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, useAuthStore, useChannel , Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { AdCard } from '../../ads/AdCard';
 import { ConfirmSheet } from '../../components/account/AccountUI';
 import { BoardingPinCard } from '../../components/BoardingPinCard';
 import { ErrandStatusCard } from '../../components/ErrandStatusCard';
 import { RatingModal } from '../../components/RatingModal';
+import { type StringKey, useT } from '../../i18n';
 import { ActiveTripScreen } from './ActiveTripScreen';
+
+/** Phase 27: what the passenger asked help with, as shown back to them. */
+const HELP_LABEL: Record<string, StringKey> = { WHEELCHAIR: 'help.wheelchair', SENIOR: 'help.senior', BAGGAGE: 'fare.help.baggage' };
 
 const LIVE_STATUSES = ['PENDING', 'ACCEPTED', 'BOARDED'];
 
@@ -21,6 +25,7 @@ const LIVE_STATUSES = ['PENDING', 'ACCEPTED', 'BOARDED'];
 export function BookingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const t = useT();
   const user = useAuthStore((s) => s.user)!;
   const queryClient = useQueryClient();
   // Opens by itself once the ride is completed and not yet rated; "Skip" closes it.
@@ -62,7 +67,7 @@ export function BookingScreen() {
     return (
       <View className="flex-1 gap-4 bg-brand-canvas p-5">
         <ErrorBox message={authErrorMessage(query.error)} />
-        <PrimaryButton label="Try again" onPress={() => query.refetch()} />
+        <PrimaryButton label={t('common.tryAgain')} onPress={() => query.refetch()} />
       </View>
     );
   }
@@ -78,22 +83,25 @@ export function BookingScreen() {
   let title: string;
   let body: string;
   if (booking.status === 'CANCELLED') {
-    title = cancel.isSuccess ? 'Booking cancelled' : 'This booking was cancelled';
-    body = cancel.isSuccess
-      ? 'You were not charged. Book again whenever you are ready.'
-      : 'No driver took it, or you cancelled it. You were not charged.';
+    title = cancel.isSuccess ? t('booking.cancelled.mine') : t('booking.cancelled.title');
+    body = cancel.isSuccess ? t('booking.cancelled.mineBody') : t('booking.cancelled.body');
   } else if (booking.status === 'BOARDED') {
-    title = 'You are on your way';
-    body = 'Enjoy the ride. The live trip view is coming next.';
+    title = t('booking.onTheWay');
+    body = t('booking.onTheWay.body');
   } else if (booking.status === 'COMPLETED') {
-    title = 'Trip completed';
-    body = 'Thanks for riding with iPasada.';
+    title = t('booking.done');
+    body = t('booking.done.body');
   } else if (driver) {
-    title = `${driver.full_name?.split(' ')[0] ?? 'Your driver'} is coming`;
-    body = `Tricycle ${driver.plate_number ?? ''}${dispatch.passengers_on_trip && dispatch.passengers_on_trip > 1 ? ` · ${dispatch.passengers_on_trip} passengers on this ride` : ''}`.trim();
+    title = t('booking.coming', { name: driver.full_name?.split(' ')[0] ?? t('booking.yourDriver') });
+    body = [
+      t('booking.tricycle', { plate: driver.plate_number ?? '' }),
+      dispatch.passengers_on_trip && dispatch.passengers_on_trip > 1 ? t('booking.passengers', { n: dispatch.passengers_on_trip }) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   } else {
-    title = 'Finding your tricycle';
-    body = dispatch.mode === 'OFFER_SENT' ? 'A driver at the terminal is looking at your ride now.' : 'Asking the drivers in line at the nearest terminal.';
+    title = t('booking.finding');
+    body = dispatch.mode === 'OFFER_SENT' ? t('booking.finding.offer') : t('booking.finding.asking');
   }
 
   const searching = booking.status === 'PENDING' && !driver;
@@ -126,51 +134,54 @@ export function BookingScreen() {
           accessibilityRole="button"
           className="items-center rounded-xl border border-slate-300 py-3 active:bg-slate-100"
         >
-          <Text className="text-base font-semibold text-brand-crimson">Cancel booking</Text>
+          <Text className="text-base font-semibold text-brand-crimson">{t('booking.cancel')}</Text>
         </Pressable>
       )}
       {cancelError && <Text className="text-center text-sm text-brand-crimson">{cancelError}</Text>}
 
       <View className="gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
         <View className="flex-row justify-between">
-          <Text className="text-sm text-slate-600">{ride} fare</Text>
+          <Text className="text-sm text-slate-600">{t('booking.fare', { ride })}</Text>
           <Text className="text-sm font-semibold text-brand-navy">₱{booking.calculated_fare.toFixed(2)}</Text>
         </View>
         {booking.discount_amount_applied > 0 && (
           <Text className="text-xs text-brand-emerald">
-            Includes your {booking.discount_type} discount of ₱{booking.discount_amount_applied.toFixed(2)}
+            {t('booking.discount', { type: booking.discount_type ?? '', amount: booking.discount_amount_applied.toFixed(2) })}
           </Text>
         )}
-        {booking.has_baggage && <Text className="text-xs text-slate-500">You declared bags that need space.</Text>}
+        {(booking.assistance?.length ?? 0) > 0 ? (
+          <Text className="text-xs text-slate-500">{t('booking.help', { help: booking.assistance!.map((a) => t(HELP_LABEL[a] ?? 'fare.help.baggage')).join(', ') })}</Text>
+        ) : (
+          booking.has_baggage && <Text className="text-xs text-slate-500">{t('booking.bags')}</Text>
+        )}
         {booking.errand && booking.errand.errand_fee > 0 && (
-          <Text className="text-xs text-slate-500">Includes the ₱{booking.errand.errand_fee.toFixed(2)} errand fee.</Text>
+          <Text className="text-xs text-slate-500">{t('booking.errandFee', { fee: booking.errand.errand_fee.toFixed(2) })}</Text>
         )}
       </View>
 
       {booking.status === 'COMPLETED' &&
         (booking.rating ? (
           <Text className="text-center text-sm text-slate-600">
-            You rated this ride {'★'.repeat(booking.rating)}
-            {'☆'.repeat(5 - booking.rating)}. Thank you!
+            {t('booking.rated', { stars: '★'.repeat(booking.rating) + '☆'.repeat(5 - booking.rating) })}
           </Text>
         ) : (
-          <PrimaryButton label="Rate your driver" onPress={() => setRatingOpen(true)} />
+          <PrimaryButton label={t('booking.rate')} onPress={() => setRatingOpen(true)} />
         ))}
 
       {booking.status === 'COMPLETED' && (!!booking.rating || !ratingOpen) && <AdCard placement="TRIP_DONE" />}
 
       {(booking.status === 'CANCELLED' || booking.status === 'COMPLETED') && (
         <Pressable onPress={() => router.dismissTo('/')} accessibilityRole="button" className="items-center rounded-xl border border-slate-300 py-3">
-          <Text className="text-base font-semibold text-brand-navy">Back to the map</Text>
+          <Text className="text-base font-semibold text-brand-navy">{t('booking.backToMap')}</Text>
         </Pressable>
       )}
 
       <ConfirmSheet
         visible={confirmCancel}
-        title="Cancel this booking?"
-        body="It’s free while we’re still looking for a tricycle. Once a driver accepts, you can no longer cancel here."
-        confirmLabel="Cancel booking"
-        cancelLabel="Keep looking"
+        title={t('booking.cancel.title')}
+        body={t('booking.cancel.body')}
+        confirmLabel={t('booking.cancel')}
+        cancelLabel={t('booking.keepLooking')}
         destructive
         busy={cancel.isPending}
         onConfirm={() => cancel.mutate()}

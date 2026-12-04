@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, driverApi, inboxApi, scheduledRideApi, useAuthStore } from '@itrike/shared';
+import { accountApi, driverApi, inboxApi, scheduledRideApi, useAuthStore , Text } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Badge, ConfirmSheet, daysUntil, Page, peso, Row, Section } from '../components/account/RiderUI';
 import { useLocale, useT } from '../i18n';

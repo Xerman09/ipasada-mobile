@@ -5,6 +5,20 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-04
 
+- **More languages and inclusion (Phase 27)**: both apps are easier to use in your own language
+  and for older passengers.
+  - **Filipino on the ride flow:** the passenger app's home, fare, booking, trip and safety
+    screens, and the rider app's queue, ride offer and trip screens, are now in Filipino too.
+  - **Bisaya and Ilokano (drafts):** both apps can be switched to Cebuano or Ilocano. These are
+    first drafts of the menus and the ride flow and need review by native speakers; anything not
+    translated shows in English.
+  - **Text size:** a Normal, Large or Extra large setting in both apps, saved to the account.
+  - **Simple mode (passenger app):** bigger text, no ads, and only iRide when booking, for older
+    passengers or anyone who wants fewer choices.
+  - **Help on rides:** passengers can ask for room for a wheelchair, a hand for a senior, or
+    space for a lot of baggage, as a default in Settings or on each booking. Drivers see what was
+    asked for on the ride offer and during the trip.
+
 - **Complaints with deadlines (Phase 26)**: in the passenger app, My requests now shows who is
   handling each request (the TODA or iPasada support) and when to expect an answer, flags it
   when it runs late, and lists every step so far. Once a request is resolved, the passenger can

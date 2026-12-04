@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, Share, Text, View } from 'react-native';
+import { Platform, Pressable, Share, View } from 'react-native';
+import { Text } from '@itrike/shared';
 
 /**
  * "Share live trip" (Task 9.4): copies the public live-view link (/track/{share_token}) so a
