@@ -41,13 +41,13 @@ function Faq({ q, a, last }: { q: string; a: string; last?: boolean }) {
       onPress={() => setOpen(!open)}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
-      className={`px-4 py-4 active:bg-slate-50 ${last ? '' : 'border-b border-slate-100'}`}
+      className={`px-4 py-4 active:bg-surface-2 ${last ? '' : 'border-b border-line-soft'}`}
     >
       <View className="flex-row items-center gap-3">
-        <Text className="flex-1 font-jakarta-semibold text-[15px] text-brand-navy">{q}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#94A3B8" />
+        <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">{q}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} className="text-faint" />
       </View>
-      {open && <Text className="mt-2 font-jakarta text-[14px] leading-[21px] text-slate-600">{a}</Text>}
+      {open && <Text className="mt-2 font-jakarta text-[14px] leading-[21px] text-ink-3">{a}</Text>}
     </Pressable>
   );
 }
@@ -70,18 +70,18 @@ function LostItems() {
         const status = LOST_STATUS[item.status];
         const day = item.ride?.date ?? item.reported_at;
         return (
-          <View key={item.id} className={`gap-1.5 px-4 py-3.5 ${i === list.length - 1 ? '' : 'border-b border-slate-100'}`}>
+          <View key={item.id} className={`gap-1.5 px-4 py-3.5 ${i === list.length - 1 ? '' : 'border-b border-line-soft'}`}>
             <View className="flex-row items-start gap-3">
-              <Text className="flex-1 font-jakarta-semibold text-[15px] text-brand-navy" numberOfLines={2}>
+              <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink" numberOfLines={2}>
                 {item.description}
               </Text>
               <Badge label={status.label} tone={status.tone} />
             </View>
-            <Text className="font-jakarta text-[12px] text-slate-500">
+            <Text className="font-jakarta text-[12px] text-muted">
               Ride on {new Date(day).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
               {item.ride?.dropoff ? ` · to ${item.ride.dropoff}` : ''}
             </Text>
-            {item.note && <Text className="font-jakarta text-[14px] leading-5 text-slate-700">{item.note}</Text>}
+            {item.note && <Text className="font-jakarta text-[14px] leading-5 text-ink-2">{item.note}</Text>}
           </View>
         );
       })}

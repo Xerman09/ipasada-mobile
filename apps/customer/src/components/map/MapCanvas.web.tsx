@@ -1,7 +1,7 @@
 import type { LatLng } from '@itrike/shared';
 import { type ComponentRef, useRef, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
-import { Text } from '@itrike/shared';
+import { Text, useTheme } from '@itrike/shared';
 
 import { fitKey, type MapCanvasProps } from './mapTypes';
 
@@ -45,6 +45,8 @@ function fitZoom(points: LatLng[], width: number, height: number) {
   return MIN_ZOOM;
 }
 
+const DARK_TILES = 'invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55)';
+
 function Pin({ x, y, color, label }: { x: number; y: number; color: string; label: string }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x - 14, top: y - 34, alignItems: 'center' }} accessibilityLabel={label}>
@@ -55,6 +57,7 @@ function Pin({ x, y, color, label }: { x: number; y: number; color: string; labe
 }
 
 export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }: MapCanvasProps) {
+  const { isDark } = useTheme();
   const tapLayer = useRef<ComponentRef<typeof Pressable>>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   // The +/- buttons override the automatic zoom until the points to fit move.
@@ -93,10 +96,13 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }:
   const ring = circle ? { at: screen(circle.center), r: Math.max(6, circle.radius / metersPerPixel(circle.center.latitude, zoom)) } : null;
 
   return (
-    <View className="flex-1 overflow-hidden bg-slate-200" onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
-      {tiles.map((t) => (
-        <Image key={t.key} source={{ uri: t.uri }} style={{ position: 'absolute', left: t.x, top: t.y, width: TILE, height: TILE }} pointerEvents="none" />
-      ))}
+    <View className="flex-1 overflow-hidden bg-line" onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
+      {/* Dark mode: the same tile filter as the web portal's maps (light streets become dark). */}
+      <View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }, isDark ? ({ filter: DARK_TILES } as object) : null]}>
+        {tiles.map((t) => (
+          <Image key={t.key} source={{ uri: t.uri }} style={{ position: 'absolute', left: t.x, top: t.y, width: TILE, height: TILE }} pointerEvents="none" />
+        ))}
+      </View>
 
       {ring && (
         <View
@@ -134,17 +140,17 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }:
         }}
       />
 
-      <View className="absolute right-3 top-3 overflow-hidden rounded-xl border border-slate-300 bg-white">
-        <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={() => setZoom((z) => Math.min(MAX_ZOOM, z + 1))} className="h-10 w-10 items-center justify-center active:bg-slate-100">
-          <Text className="text-xl text-brand-navy">+</Text>
+      <View className="absolute right-3 top-3 overflow-hidden rounded-xl border border-line-strong bg-surface">
+        <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={() => setZoom((z) => Math.min(MAX_ZOOM, z + 1))} className="h-10 w-10 items-center justify-center active:bg-surface-3">
+          <Text className="text-xl text-ink">+</Text>
         </Pressable>
-        <View className="h-px bg-slate-200" />
-        <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={() => setZoom((z) => Math.max(MIN_ZOOM, z - 1))} className="h-10 w-10 items-center justify-center active:bg-slate-100">
-          <Text className="text-xl text-brand-navy">−</Text>
+        <View className="h-px bg-line" />
+        <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={() => setZoom((z) => Math.max(MIN_ZOOM, z - 1))} className="h-10 w-10 items-center justify-center active:bg-surface-3">
+          <Text className="text-xl text-ink">−</Text>
         </Pressable>
       </View>
 
-      <Text pointerEvents="none" className="absolute bottom-1 right-2 rounded bg-white/80 px-1 text-[10px] text-slate-600">
+      <Text pointerEvents="none" className="absolute bottom-1 right-2 rounded bg-surface/80 px-1 text-[10px] text-ink-3">
         © OpenStreetMap contributors
       </Text>
     </View>

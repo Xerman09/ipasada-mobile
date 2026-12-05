@@ -45,7 +45,7 @@ export function MyInformationScreen() {
     <AccountPage>
       <View className="items-center gap-2 pt-2">
         <Avatar name={data.full_name} size={80} />
-        <Text className="mt-2 font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-brand-navy">{data.full_name ?? 'Passenger'}</Text>
+        <Text className="mt-2 font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-ink">{data.full_name ?? 'Passenger'}</Text>
         {tier && (
           <Badge
             label={verified ? 'Verified passenger' : `${TIER_LABEL[tier] ?? tier} account`}
@@ -88,7 +88,7 @@ export function MyInformationScreen() {
           check?.status === 'REJECTED' && check.reasons?.length ? (
             <View className="mt-2 gap-1 px-1">
               {check.reasons.map((r) => (
-                <Text key={r} className="font-jakarta text-[13px] leading-5 text-brand-crimson">
+                <Text key={r} className="font-jakarta text-[13px] leading-5 text-brand-crimson dark:text-red-400">
                   • {r}
                 </Text>
               ))}

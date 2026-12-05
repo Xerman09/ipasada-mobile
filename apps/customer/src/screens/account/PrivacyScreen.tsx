@@ -53,11 +53,11 @@ export function PrivacyScreen() {
 
   return (
     <AccountPage>
-      <View className="flex-row items-start gap-3 rounded-2xl bg-emerald-50 p-4">
-        <Ionicons name="checkmark-circle" size={22} color="#047857" />
+      <View className="flex-row items-start gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-400/10 p-4">
+        <Ionicons name="checkmark-circle" size={22} className="text-emerald-700 dark:text-emerald-300" />
         <View className="flex-1">
-          <Text className="font-jakarta-bold text-[15px] text-brand-navy">You gave your consent at sign-up</Text>
-          <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-600">
+          <Text className="font-jakarta-bold text-[15px] text-ink">You gave your consent at sign-up</Text>
+          <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-ink-3">
             Under RA 10173 (Data Privacy Act of 2012) you can see, correct or delete your data at any time.
           </Text>
         </View>
@@ -88,7 +88,7 @@ export function PrivacyScreen() {
         title="Your data"
         footer={
           notice ? (
-            <Text className={`mt-2 px-1 font-jakarta text-[13px] leading-5 ${notice.ok ? 'text-emerald-700' : 'text-brand-crimson'}`}>{notice.text}</Text>
+            <Text className={`mt-2 px-1 font-jakarta text-[13px] leading-5 ${notice.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-brand-crimson dark:text-red-400'}`}>{notice.text}</Text>
           ) : (
             'The copy has your account, contacts, saved places, rides, ratings and consents. ID photos and GPS tracks are not included.'
           )

@@ -27,35 +27,35 @@ function RideRow({ ride, last, onCancel, onOpen }: { ride: ScheduledRide; last: 
           ? { label: 'Driver ready', tone: 'emerald' as const }
           : { label: 'Booked', tone: 'amber' as const };
   return (
-    <View className={`gap-2 px-4 py-3.5 ${last ? '' : 'border-b border-slate-100'}`}>
+    <View className={`gap-2 px-4 py-3.5 ${last ? '' : 'border-b border-line-soft'}`}>
       <View className="flex-row items-start gap-3">
         <View className="flex-1">
-          <Text className="font-jakarta-bold text-[16px] text-brand-navy">{when(ride.pickup_at)}</Text>
-          <Text className="font-jakarta text-[14px] text-slate-600" numberOfLines={1}>
+          <Text className="font-jakarta-bold text-[16px] text-ink">{when(ride.pickup_at)}</Text>
+          <Text className="font-jakarta text-[14px] text-ink-3" numberOfLines={1}>
             To {ride.dropoff.address ?? 'pinned drop-off'}
           </Text>
         </View>
         <Badge label={badge.label} tone={badge.tone} />
       </View>
       {ride.driver && (
-        <Text className="font-jakarta text-[13px] text-slate-600">
+        <Text className="font-jakarta text-[13px] text-ink-3">
           {ride.driver.first_name}
           {ride.driver.body_number ? ` · body no. ${ride.driver.body_number}` : ''}
           {ride.driver.plate_number ? ` · ${ride.driver.plate_number}` : ''} will pick you up.
         </Text>
       )}
       <View className="flex-row items-center gap-4">
-        {ride.estimated_fare !== null && <Text className="font-jakarta text-[13px] text-slate-500">About ₱{ride.estimated_fare.toFixed(0)} · cash</Text>}
-        {ride.repeats && <Text className="font-jakarta text-[13px] text-slate-500">Repeat ride</Text>}
+        {ride.estimated_fare !== null && <Text className="font-jakarta text-[13px] text-muted">About ₱{ride.estimated_fare.toFixed(0)} · cash</Text>}
+        {ride.repeats && <Text className="font-jakarta text-[13px] text-muted">Repeat ride</Text>}
         <View className="flex-1" />
         {ride.status === 'SCHEDULED' && (
           <Pressable onPress={onCancel} accessibilityRole="button" hitSlop={8}>
-            <Text className="font-jakarta-semibold text-[14px] text-brand-crimson">Cancel</Text>
+            <Text className="font-jakarta-semibold text-[14px] text-brand-crimson dark:text-red-400">Cancel</Text>
           </Pressable>
         )}
         {ride.status === 'DISPATCHED' && ride.booking_id && (
           <Pressable onPress={onOpen} accessibilityRole="button" hitSlop={8}>
-            <Text className="font-jakarta-semibold text-[14px] text-brand-navy">View ride ›</Text>
+            <Text className="font-jakarta-semibold text-[14px] text-ink">View ride ›</Text>
           </Pressable>
         )}
       </View>
@@ -81,7 +81,7 @@ export function BookedRidesScreen() {
 
   if (list.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -93,8 +93,8 @@ export function BookedRidesScreen() {
   return (
     <AccountPage>
       {note && (
-        <Pressable onPress={() => setNote(null)} className="rounded-2xl bg-slate-100 p-3" accessibilityRole="alert">
-          <Text className="font-jakarta text-[14px] text-brand-navy">{note}</Text>
+        <Pressable onPress={() => setNote(null)} className="rounded-2xl bg-surface-3 p-3" accessibilityRole="alert">
+          <Text className="font-jakarta text-[14px] text-ink">{note}</Text>
         </Pressable>
       )}
 
@@ -112,18 +112,18 @@ export function BookedRidesScreen() {
           {repeats.length > 0 && (
             <Section title="Repeat rides">
               {repeats.map((r, i) => (
-                <View key={r.id} className={`flex-row items-center gap-3 px-4 py-3.5 ${i === repeats.length - 1 ? '' : 'border-b border-slate-100'}`}>
-                  <Ionicons name="repeat" size={20} color="#0F1E36" />
+                <View key={r.id} className={`flex-row items-center gap-3 px-4 py-3.5 ${i === repeats.length - 1 ? '' : 'border-b border-line-soft'}`}>
+                  <Ionicons name="repeat" size={20} className="text-ink" />
                   <View className="flex-1">
-                    <Text className="font-jakarta-bold text-[15px] text-brand-navy">
+                    <Text className="font-jakarta-bold text-[15px] text-ink">
                       {r.days_label} · {r.pickup_time}
                     </Text>
-                    <Text className="font-jakarta text-[13px] text-slate-600" numberOfLines={1}>
+                    <Text className="font-jakarta text-[13px] text-ink-3" numberOfLines={1}>
                       To {r.dropoff.address ?? 'pinned drop-off'}
                     </Text>
                   </View>
                   <Pressable onPress={() => setStopping(r)} accessibilityRole="button" hitSlop={8}>
-                    <Text className="font-jakarta-semibold text-[14px] text-brand-crimson">Stop</Text>
+                    <Text className="font-jakarta-semibold text-[14px] text-brand-crimson dark:text-red-400">Stop</Text>
                   </Pressable>
                 </View>
               ))}

@@ -60,14 +60,14 @@ export function NotificationsScreen() {
 
   if (inbox.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
   }
   if (inbox.isError) {
     return (
-      <View className="flex-1 bg-brand-canvas">
+      <View className="flex-1 bg-canvas">
         <EmptyState icon="cloud-offline-outline" title="Couldn’t load your notifications" body={authErrorMessage(inbox.error)} action={{ label: 'Try again', onPress: () => inbox.refetch() }} />
       </View>
     );
@@ -75,7 +75,7 @@ export function NotificationsScreen() {
 
   return (
     <FlatList
-      className="flex-1 bg-brand-canvas"
+      className="flex-1 bg-canvas"
       contentContainerClassName="gap-2 px-4 pt-4"
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       data={inbox.data?.data ?? []}
@@ -89,24 +89,24 @@ export function NotificationsScreen() {
             onPress={to ? () => router.push(to) : undefined}
             disabled={!to}
             accessibilityRole={to ? 'button' : undefined}
-            className="flex-row gap-3 rounded-2xl border border-slate-100 bg-white p-4 active:bg-slate-50"
+            className="flex-row gap-3 rounded-2xl border border-line-soft bg-surface p-4 active:bg-surface-2"
           >
-            <View className="size-10 items-center justify-center rounded-full bg-slate-100">
-              <Ionicons name={ICON[item.type ?? ''] ?? 'notifications-outline'} size={18} color="#0F1E36" />
+            <View className="size-10 items-center justify-center rounded-full bg-surface-3">
+              <Ionicons name={ICON[item.type ?? ''] ?? 'notifications-outline'} size={18} className="text-ink" />
             </View>
             <View className="flex-1 gap-0.5">
               <View className="flex-row items-center gap-2">
-                <Text className="flex-1 font-jakarta-bold text-[15px] text-brand-navy">{item.title}</Text>
+                <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{item.title}</Text>
                 {!item.read && <View className="size-2 rounded-full bg-brand-amber" accessibilityLabel="New" />}
               </View>
-              <Text className="font-jakarta text-[14px] leading-5 text-slate-600">{item.body}</Text>
-              <Text className="mt-1 font-jakarta text-[12px] text-slate-500">{when(item.created_at)}</Text>
+              <Text className="font-jakarta text-[14px] leading-5 text-ink-3">{item.body}</Text>
+              <Text className="mt-1 font-jakarta text-[12px] text-muted">{when(item.created_at)}</Text>
             </View>
           </Pressable>
         );
       }}
       ListEmptyComponent={<EmptyState icon="notifications-outline" title="No notifications" body="Refunds, lost item updates, discount checks and support replies from the last 30 days show here." />}
-      ListFooterComponent={(inbox.data?.data.length ?? 0) > 0 ? <Text className="py-3 text-center font-jakarta text-[12px] text-slate-500">Showing the last 30 days</Text> : undefined}
+      ListFooterComponent={(inbox.data?.data.length ?? 0) > 0 ? <Text className="py-3 text-center font-jakarta text-[12px] text-muted">Showing the last 30 days</Text> : undefined}
     />
   );
 }

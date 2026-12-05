@@ -42,7 +42,7 @@ export function SavedPlacesScreen() {
 
   if (places.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -57,7 +57,7 @@ export function SavedPlacesScreen() {
 
   const removeButton = (p: SavedPlace) => (
     <Pressable onPress={() => setRemoving(p)} accessibilityRole="button" accessibilityLabel={`Remove ${p.name}`} hitSlop={10} className="p-1 active:opacity-60">
-      <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+      <Ionicons name="trash-outline" size={18} className="text-faint" />
     </Pressable>
   );
 
@@ -83,7 +83,7 @@ export function SavedPlacesScreen() {
         )}
       </Section>
 
-      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson">{error}</Text>}
+      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{error}</Text>}
 
       <ConfirmSheet
         visible={!!removing}

@@ -33,19 +33,19 @@ export function DeleteAccountScreen() {
   return (
     <AccountPage>
       <View className="items-center pt-4">
-        <View className="items-center justify-center rounded-full" style={{ width: 64, height: 64, backgroundColor: '#FEE2E2' }}>
-          <Ionicons name="trash-outline" size={28} color="#DC2626" />
+        <View className="items-center justify-center rounded-full bg-red-100 dark:bg-red-400/15" style={{ width: 64, height: 64 }}>
+          <Ionicons name="trash-outline" size={28} className="text-brand-crimson dark:text-red-400" />
         </View>
-        <Text className="mt-4 text-center font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-brand-navy">Delete your iPasada account</Text>
-        <Text className="mt-2 text-center font-jakarta text-[15px] leading-[22px] text-slate-500">This can’t be undone.</Text>
+        <Text className="mt-4 text-center font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-ink">Delete your iPasada account</Text>
+        <Text className="mt-2 text-center font-jakarta text-[15px] leading-[22px] text-muted">This can’t be undone.</Text>
       </View>
 
       <Section title="What happens">
         <View className="gap-3 p-4">
           {WHAT_HAPPENS.map((line) => (
             <View key={line} className="flex-row gap-2.5">
-              <View className="rounded-full" style={{ width: 6, height: 6, marginTop: 8, backgroundColor: '#94A3B8' }} />
-              <Text className="flex-1 font-jakarta text-[15px] leading-[22px] text-brand-navy">{line}</Text>
+              <View className="rounded-full bg-faint" style={{ width: 6, height: 6, marginTop: 8 }} />
+              <Text className="flex-1 font-jakarta text-[15px] leading-[22px] text-ink">{line}</Text>
             </View>
           ))}
         </View>

@@ -72,81 +72,81 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
   });
 
   const step = (delta: number) => setMinutes((m) => (m + delta + 24 * 60) % (24 * 60));
-  const chip = (on: boolean) => `rounded-full border px-3.5 py-2 ${on ? 'border-brand-amber bg-brand-amber' : 'border-slate-300 bg-white'}`;
+  const chip = (on: boolean) => `rounded-full border px-3.5 py-2 ${on ? 'border-brand-amber bg-brand-amber' : 'border-line-strong bg-surface'}`;
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView className="flex-1 bg-brand-canvas" edges={['top', 'bottom']}>
-        <View className="flex-row items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
-          <Text className="flex-1 font-jakarta-bold text-[18px] text-brand-navy">Book for later</Text>
+      <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+        <View className="flex-row items-center gap-3 border-b border-line bg-surface px-4 py-3">
+          <Text className="flex-1 font-jakarta-bold text-[18px] text-ink">Book for later</Text>
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}>
-            <Ionicons name="close" size={24} color="#475569" />
+            <Ionicons name="close" size={24} className="text-ink-3" />
           </Pressable>
         </View>
 
         <ScrollView contentContainerClassName="gap-5 p-5">
-          <View className="flex-row rounded-full bg-slate-100 p-1">
+          <View className="flex-row rounded-full bg-surface-3 p-1">
             {(['once', 'repeat'] as const).map((m) => (
-              <Pressable key={m} onPress={() => setMode(m)} accessibilityRole="tab" accessibilityState={{ selected: mode === m }} className={`flex-1 items-center rounded-full py-2 ${mode === m ? 'bg-white' : ''}`}>
-                <Text className="font-jakarta-semibold text-[14px] text-brand-navy">{m === 'once' ? 'One time' : 'Repeat'}</Text>
+              <Pressable key={m} onPress={() => setMode(m)} accessibilityRole="tab" accessibilityState={{ selected: mode === m }} className={`flex-1 items-center rounded-full py-2 ${mode === m ? 'bg-surface' : ''}`}>
+                <Text className="font-jakarta-semibold text-[14px] text-ink">{m === 'once' ? 'One time' : 'Repeat'}</Text>
               </Pressable>
             ))}
           </View>
 
           {mode === 'once' ? (
             <View className="gap-2">
-              <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-slate-500">Day</Text>
+              <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">Day</Text>
               <View className="flex-row flex-wrap gap-2">
                 {dayChoices.map((d) => (
                   <Pressable key={d.offset} onPress={() => setDayOffset(d.offset)} accessibilityRole="radio" accessibilityState={{ checked: dayOffset === d.offset }} className={chip(dayOffset === d.offset)}>
-                    <Text className="font-jakarta-semibold text-[14px] text-brand-navy">{d.label}</Text>
+                    <Text className="font-jakarta-semibold text-[14px] text-ink">{d.label}</Text>
                   </Pressable>
                 ))}
               </View>
             </View>
           ) : (
             <View className="gap-2">
-              <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-slate-500">Every</Text>
+              <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">Every</Text>
               <View className="flex-row flex-wrap gap-2">
                 {DAY_NAMES.map((n, i) => {
                   const iso = i + 1;
                   const on = days.includes(iso);
                   return (
                     <Pressable key={n} onPress={() => setDays((d) => (on ? d.filter((x) => x !== iso) : [...d, iso]))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} className={chip(on)}>
-                      <Text className="font-jakarta-semibold text-[14px] text-brand-navy">{n}</Text>
+                      <Text className="font-jakarta-semibold text-[14px] text-ink">{n}</Text>
                     </Pressable>
                   );
                 })}
               </View>
-              <Text className="font-jakarta text-[13px] text-slate-500">Rides are booked 2 days ahead. Stop it any time from Booked rides.</Text>
+              <Text className="font-jakarta text-[13px] text-muted">Rides are booked 2 days ahead. Stop it any time from Booked rides.</Text>
             </View>
           )}
 
           <View className="gap-2">
-            <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-slate-500">Pickup time</Text>
-            <View className="flex-row items-center justify-between rounded-2xl border border-slate-200 bg-white p-3">
-              <Pressable onPress={() => step(-60)} accessibilityRole="button" accessibilityLabel="One hour earlier" className="rounded-full bg-slate-100 px-3 py-2">
-                <Text className="font-jakarta-bold text-brand-navy">−1h</Text>
+            <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">Pickup time</Text>
+            <View className="flex-row items-center justify-between rounded-2xl border border-line bg-surface p-3">
+              <Pressable onPress={() => step(-60)} accessibilityRole="button" accessibilityLabel="One hour earlier" className="rounded-full bg-surface-3 px-3 py-2">
+                <Text className="font-jakarta-bold text-ink">−1h</Text>
               </Pressable>
-              <Pressable onPress={() => step(-15)} accessibilityRole="button" accessibilityLabel="15 minutes earlier" className="rounded-full bg-slate-100 px-3 py-2">
-                <Text className="font-jakarta-bold text-brand-navy">−15</Text>
+              <Pressable onPress={() => step(-15)} accessibilityRole="button" accessibilityLabel="15 minutes earlier" className="rounded-full bg-surface-3 px-3 py-2">
+                <Text className="font-jakarta-bold text-ink">−15</Text>
               </Pressable>
-              <Text className="font-jakarta-extrabold text-[26px] text-brand-navy" accessibilityLiveRegion="polite">
+              <Text className="font-jakarta-extrabold text-[26px] text-ink" accessibilityLiveRegion="polite">
                 {timeLabel(minutes)}
               </Text>
-              <Pressable onPress={() => step(15)} accessibilityRole="button" accessibilityLabel="15 minutes later" className="rounded-full bg-slate-100 px-3 py-2">
-                <Text className="font-jakarta-bold text-brand-navy">+15</Text>
+              <Pressable onPress={() => step(15)} accessibilityRole="button" accessibilityLabel="15 minutes later" className="rounded-full bg-surface-3 px-3 py-2">
+                <Text className="font-jakarta-bold text-ink">+15</Text>
               </Pressable>
-              <Pressable onPress={() => step(60)} accessibilityRole="button" accessibilityLabel="One hour later" className="rounded-full bg-slate-100 px-3 py-2">
-                <Text className="font-jakarta-bold text-brand-navy">+1h</Text>
+              <Pressable onPress={() => step(60)} accessibilityRole="button" accessibilityLabel="One hour later" className="rounded-full bg-surface-3 px-3 py-2">
+                <Text className="font-jakarta-bold text-ink">+1h</Text>
               </Pressable>
             </View>
-            {tooSoon && <Text className="font-jakarta text-[13px] text-brand-crimson">Pick a time at least {MIN_LEAD_MINUTES} minutes from now.</Text>}
+            {tooSoon && <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">Pick a time at least {MIN_LEAD_MINUTES} minutes from now.</Text>}
           </View>
 
-          <View className="gap-1 rounded-2xl bg-white p-4">
-            <Text className="font-jakarta text-[14px] text-slate-600">To {trip.dropoff_address ?? 'your pinned drop-off'}</Text>
-            <Text className="font-jakarta text-[13px] text-slate-500">
+          <View className="gap-1 rounded-2xl bg-surface p-4">
+            <Text className="font-jakarta text-[14px] text-ink-3">To {trip.dropoff_address ?? 'your pinned drop-off'}</Text>
+            <Text className="font-jakarta text-[13px] text-muted">
               iRide, paid in cash. A driver of your TODA may accept it ahead. We remind you 30 minutes before, and your tricycle is found 10 minutes before.
             </Text>
           </View>

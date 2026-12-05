@@ -56,10 +56,10 @@ export function AccountScreen() {
       <Pressable onPress={go('/me/info')} accessibilityRole="button" accessibilityLabel={t('account.info')} className="flex-row items-center gap-4 px-1 active:opacity-80">
         <Avatar name={name} />
         <View className="flex-1 gap-1">
-          <Text className="font-jakarta-extrabold text-[22px] tracking-[-0.4px] text-brand-navy" numberOfLines={1}>
+          <Text className="font-jakarta-extrabold text-[22px] tracking-[-0.4px] text-ink" numberOfLines={1}>
             {name}
           </Text>
-          <Text className="font-jakarta text-[14px] text-slate-500">{user.phone_number}</Text>
+          <Text className="font-jakarta text-[14px] text-muted">{user.phone_number}</Text>
           <View className="mt-1 flex-row flex-wrap gap-1.5">
             {profile && (
               <Badge
@@ -73,29 +73,29 @@ export function AccountScreen() {
             )}
           </View>
         </View>
-        <Ionicons name="chevron-forward" size={20} color="#CBD5E1" />
+        <Ionicons name="chevron-forward" size={20} className="text-line-strong dark:text-faint" />
       </Pressable>
 
       {profile?.is_suspended && (
-        <View className="flex-row items-start gap-3 rounded-2xl bg-red-50 p-4">
-          <Ionicons name="alert-circle" size={20} color="#DC2626" />
+        <View className="flex-row items-start gap-3 rounded-2xl bg-red-50 dark:bg-red-400/10 p-4">
+          <Ionicons name="alert-circle" size={20} className="text-brand-crimson dark:text-red-400" />
           <View className="flex-1">
-            <Text className="font-jakarta-bold text-[15px] text-brand-crimson">{t('account.paused.title')}</Text>
-            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-red-700">{t('account.paused.body')}</Text>
+            <Text className="font-jakarta-bold text-[15px] text-brand-crimson dark:text-red-400">{t('account.paused.title')}</Text>
+            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-red-700 dark:text-red-300">{t('account.paused.body')}</Text>
           </View>
         </View>
       )}
 
       {profile && !verified && (
-        <Pressable onPress={go('/verify-identity')} accessibilityRole="button" className="flex-row items-center gap-3 rounded-2xl bg-amber-50 p-4 active:opacity-80">
+        <Pressable onPress={go('/verify-identity')} accessibilityRole="button" className="flex-row items-center gap-3 rounded-2xl bg-amber-50 dark:bg-amber-400/10 p-4 active:opacity-80">
           <View className="size-10 items-center justify-center rounded-full bg-brand-amber/20">
-            <Ionicons name="shield-checkmark-outline" size={20} color="#B45309" />
+            <Ionicons name="shield-checkmark-outline" size={20} className="text-amber-700 dark:text-amber-300" />
           </View>
           <View className="flex-1">
-            <Text className="font-jakarta-bold text-[15px] text-brand-navy">{t('account.verify.title')}</Text>
-            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-600">{t('account.verify.body')}</Text>
+            <Text className="font-jakarta-bold text-[15px] text-ink">{t('account.verify.title')}</Text>
+            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-ink-3">{t('account.verify.body')}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#B45309" />
+          <Ionicons name="chevron-forward" size={18} className="text-amber-700 dark:text-amber-300" />
         </Pressable>
       )}
 
@@ -157,9 +157,9 @@ export function AccountScreen() {
 
       <View className="items-center gap-3">
         <Pressable onPress={go('/me/delete')} accessibilityRole="button" hitSlop={8}>
-          <Text className="font-jakarta-semibold text-[14px] text-slate-500 underline">{t('account.delete')}</Text>
+          <Text className="font-jakarta-semibold text-[14px] text-muted underline">{t('account.delete')}</Text>
         </Pressable>
-        <Text className="font-jakarta text-[12px] text-slate-500">iPasada {appVersionLabel()}</Text>
+        <Text className="font-jakarta text-[12px] text-muted">iPasada {appVersionLabel()}</Text>
       </View>
 
       <ConfirmSheet

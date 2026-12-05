@@ -18,10 +18,10 @@ export function LiveBadge({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   return (
     <View
       accessibilityLabel={`Live updates: ${text}`}
-      className={`flex-row items-center gap-1.5 self-start rounded-full px-2.5 py-1 ${tone === 'dark' ? 'bg-white/10' : 'bg-slate-100'}`}
+      className={`flex-row items-center gap-1.5 self-start rounded-full px-2.5 py-1 ${tone === 'dark' ? 'bg-white/10' : 'bg-surface-3'}`}
     >
       <View className={`h-2 w-2 rounded-full ${dot}`} />
-      <Text className={`text-xs font-medium ${tone === 'dark' ? 'text-slate-200' : 'text-slate-600'}`}>{text}</Text>
+      <Text className={`text-xs font-medium ${tone === 'dark' ? 'text-slate-200' : 'text-ink-3'}`}>{text}</Text>
     </View>
   );
 }

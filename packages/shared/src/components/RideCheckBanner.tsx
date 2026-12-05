@@ -6,6 +6,7 @@ import { Text } from '../ui/Text';
 
 import { type RideCheck, safetyApi } from '../api';
 import { getConfig } from '../config';
+import { useTheme } from '../theme/themeStore';
 import { authErrorMessage } from '../stores/authStore';
 
 /**
@@ -15,6 +16,8 @@ import { authErrorMessage } from '../stores/authStore';
  */
 export function RideCheckBanner({ check, refreshKey }: { check: RideCheck; refreshKey: readonly unknown[] }) {
   const dark = getConfig().app === 'rider';
+  // Passenger app in dark mode: icons take the rider app's colors for dark backgrounds.
+  const night = useTheme().isDark;
   const queryClient = useQueryClient();
   const [done, setDone] = useState<string | null>(null);
   const answer = useMutation({
@@ -27,9 +30,9 @@ export function RideCheckBanner({ check, refreshKey }: { check: RideCheck; refre
 
   if (done) {
     return (
-      <View className={`flex-row items-center gap-2 rounded-2xl p-3.5 ${dark ? 'bg-white/10' : 'bg-emerald-50'}`} accessibilityLiveRegion="polite">
-        <Ionicons name="checkmark-circle" size={18} color={dark ? '#6EE7B7' : '#047857'} />
-        <Text className={`flex-1 font-jakarta text-[14px] ${dark ? 'text-white' : 'text-emerald-900'}`}>{done}</Text>
+      <View className={`flex-row items-center gap-2 rounded-2xl p-3.5 ${dark ? 'bg-white/10' : 'bg-emerald-50 dark:bg-emerald-400/10'}`} accessibilityLiveRegion="polite">
+        <Ionicons name="checkmark-circle" size={18} color={dark || night ? '#6EE7B7' : '#047857'} />
+        <Text className={`flex-1 font-jakarta text-[14px] ${dark ? 'text-white' : 'text-emerald-900 dark:text-emerald-300'}`}>{done}</Text>
       </View>
     );
   }
@@ -42,10 +45,10 @@ export function RideCheckBanner({ check, refreshKey }: { check: RideCheck; refre
       accessibilityLiveRegion="assertive"
     >
       <View className="flex-row items-start gap-3">
-        <Ionicons name="shield-checkmark" size={22} color={dark ? '#FCD34D' : '#B45309'} />
+        <Ionicons name="shield-checkmark" size={22} color={dark || night ? '#FCD34D' : '#B45309'} />
         <View className="flex-1">
-          <Text className={`font-jakarta-bold text-[16px] ${dark ? 'text-white' : 'text-brand-navy'}`}>Is everything OK?</Text>
-          <Text className={`mt-0.5 font-jakarta text-[14px] leading-5 ${dark ? 'text-slate-200' : 'text-slate-700'}`}>{check.message}</Text>
+          <Text className={`font-jakarta-bold text-[16px] ${dark ? 'text-white' : 'text-ink'}`}>Is everything OK?</Text>
+          <Text className={`mt-0.5 font-jakarta text-[14px] leading-5 ${dark ? 'text-slate-200' : 'text-ink-2'}`}>{check.message}</Text>
         </View>
       </View>
       <View className="flex-row gap-2">
@@ -67,7 +70,7 @@ export function RideCheckBanner({ check, refreshKey }: { check: RideCheck; refre
           {answer.isPending && answer.variables === 'HELP' ? <ActivityIndicator color="#FFFFFF" /> : <Text className="font-jakarta-bold text-[15px] text-white">I need help</Text>}
         </Pressable>
       </View>
-      {answer.isError && <Text className="font-jakarta text-[13px] text-brand-crimson">{authErrorMessage(answer.error)}</Text>}
+      {answer.isError && <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(answer.error)}</Text>}
     </View>
   );
 }

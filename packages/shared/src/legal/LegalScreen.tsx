@@ -15,7 +15,7 @@ export function LegalScreen() {
 
   return (
     <ScrollView
-      className={dark ? 'bg-brand-navy' : 'bg-brand-canvas'}
+      className={dark ? 'bg-brand-navy' : 'bg-canvas'}
       contentContainerClassName="px-5 pt-2"
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
     >

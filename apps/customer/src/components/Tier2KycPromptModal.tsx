@@ -27,19 +27,19 @@ export function Tier2KycPromptModal({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/50">
-        <View className="gap-4 rounded-t-3xl bg-white p-5 pb-8" accessibilityViewIsModal>
+        <View className="gap-4 rounded-t-3xl bg-surface p-5 pb-8" accessibilityViewIsModal>
           <View className="gap-1">
-            <Text className="text-xl font-semibold text-brand-navy" accessibilityRole="header">
+            <Text className="text-xl font-semibold text-ink" accessibilityRole="header">
               One more step for this ride
             </Text>
-            <Text className="text-sm text-slate-600">To keep drivers safe, this ride needs a verified passenger or payment ahead of time.</Text>
+            <Text className="text-sm text-ink-3">To keep drivers safe, this ride needs a verified passenger or payment ahead of time.</Text>
           </View>
 
           {triggers.length > 0 && (
-            <View className="gap-1 rounded-xl bg-slate-100 p-3">
-              <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">Why</Text>
+            <View className="gap-1 rounded-xl bg-surface-3 p-3">
+              <Text className="text-xs font-semibold uppercase tracking-wide text-muted">Why</Text>
               {triggers.map((t) => (
-                <Text key={t.trigger} className="text-sm text-slate-700">
+                <Text key={t.trigger} className="text-sm text-ink-2">
                   • {t.detail}
                 </Text>
               ))}
@@ -48,18 +48,18 @@ export function Tier2KycPromptModal({
 
           {canVerify && (
             <Pressable onPress={onVerify} accessibilityRole="button" className="gap-0.5 rounded-2xl border-2 border-brand-amber bg-brand-amber/10 p-4 active:opacity-80">
-              <Text className="text-base font-semibold text-brand-navy">Verify your identity</Text>
-              <Text className="text-sm text-slate-600">A live selfie and a photo of a government ID. Takes about a minute, and you stay verified.</Text>
+              <Text className="text-base font-semibold text-ink">Verify your identity</Text>
+              <Text className="text-sm text-ink-3">A live selfie and a photo of a government ID. Takes about a minute, and you stay verified.</Text>
             </Pressable>
           )}
 
           {payMethods.length > 0 && (
             <View className="gap-2">
-              <Text className="text-sm font-medium text-brand-navy">Or pay ahead for this ride</Text>
+              <Text className="text-sm font-medium text-ink">Or pay ahead for this ride</Text>
               <View className="flex-row gap-3">
                 {payMethods.map((m) => (
-                  <Pressable key={m} onPress={() => onPayAhead(m)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-slate-300 py-3 active:bg-slate-100">
-                    <Text className="text-base font-semibold text-brand-navy">{m === 'GCASH' ? 'GCash' : 'Maya'}</Text>
+                  <Pressable key={m} onPress={() => onPayAhead(m)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-line-strong py-3 active:bg-surface-3">
+                    <Text className="text-base font-semibold text-ink">{m === 'GCASH' ? 'GCash' : 'Maya'}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -67,7 +67,7 @@ export function Tier2KycPromptModal({
           )}
 
           <Pressable onPress={onClose} accessibilityRole="button" className="items-center py-2">
-            <Text className="text-sm font-semibold text-slate-500">Not now</Text>
+            <Text className="text-sm font-semibold text-muted">Not now</Text>
           </Pressable>
         </View>
       </View>

@@ -131,36 +131,36 @@ export function AppTour() {
         accessibilityViewIsModal
         accessibilityLiveRegion="polite"
         onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}
-        className="gap-3 rounded-3xl bg-white p-5"
+        className="gap-3 rounded-3xl bg-surface p-5"
         style={{ position: 'absolute', left, top, width: cardWidth, elevation: 8, shadowColor: '#0F1E36', shadowOpacity: 0.2, shadowRadius: 16 }}
       >
         <View className="flex-row items-center gap-3">
-          <View className="items-center justify-center rounded-2xl" style={{ width: 44, height: 44, backgroundColor: '#FEF3C7' }}>
-            <Ionicons name={current.icon} size={22} color="#B45309" />
+          <View className="items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-400/15" style={{ width: 44, height: 44 }}>
+            <Ionicons name={current.icon} size={22} className="text-amber-700 dark:text-amber-300" />
           </View>
-          <Text className="flex-1 font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-slate-400">
+          <Text className="flex-1 font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-faint">
             {t('tour.progress', { n: step + 1, total: STEPS.length })}
           </Text>
           {!last && (
-            <Pressable onPress={close} accessibilityRole="button" hitSlop={10} className="rounded-full px-2 py-1 active:bg-slate-100">
-              <Text className="font-jakarta-semibold text-[14px] text-slate-500">{t('tour.skip')}</Text>
+            <Pressable onPress={close} accessibilityRole="button" hitSlop={10} className="rounded-full px-2 py-1 active:bg-surface-3">
+              <Text className="font-jakarta-semibold text-[14px] text-muted">{t('tour.skip')}</Text>
             </Pressable>
           )}
         </View>
-        <Text accessibilityRole="header" className="font-jakarta-extrabold text-[20px] leading-[26px] tracking-[-0.3px] text-brand-navy">
+        <Text accessibilityRole="header" className="font-jakarta-extrabold text-[20px] leading-[26px] tracking-[-0.3px] text-ink">
           {t(current.title)}
         </Text>
-        <Text className="font-jakarta text-[15px] leading-[22px] text-slate-600">{t(current.body)}</Text>
+        <Text className="font-jakarta text-[15px] leading-[22px] text-ink-3">{t(current.body)}</Text>
 
         <View className="mt-1 flex-row items-center gap-3">
           <View className="flex-1 flex-row gap-1.5">
             {STEPS.map((_, i) => (
-              <View key={i} className="rounded-full" style={{ height: 6, width: i === step ? 18 : 6, backgroundColor: i === step ? '#F59E0B' : '#E2E8F0' }} />
+              <View key={i} className={`rounded-full ${i === step ? 'bg-brand-amber' : 'bg-line'}`} style={{ height: 6, width: i === step ? 18 : 6 }} />
             ))}
           </View>
           {step > 0 && (
-            <Pressable onPress={() => goTo(step - 1)} accessibilityRole="button" className="h-11 justify-center rounded-full px-4 active:bg-slate-100">
-              <Text className="font-jakarta-semibold text-[15px] text-brand-navy">{t('tour.back')}</Text>
+            <Pressable onPress={() => goTo(step - 1)} accessibilityRole="button" className="h-11 justify-center rounded-full px-4 active:bg-surface-3">
+              <Text className="font-jakarta-semibold text-[15px] text-ink">{t('tour.back')}</Text>
             </Pressable>
           )}
           <Pressable
@@ -169,7 +169,7 @@ export function AppTour() {
             className="h-11 flex-row items-center justify-center gap-1.5 rounded-full bg-brand-amber px-5 active:opacity-80"
           >
             <Text className="font-jakarta-bold text-[15px] text-brand-navy">{last ? t('tour.done') : step === 0 ? t('tour.start') : t('tour.next')}</Text>
-            <Ionicons name={last ? 'checkmark' : 'arrow-forward'} size={16} color="#0F1E36" />
+            <Ionicons name={last ? 'checkmark' : 'arrow-forward'} size={16} className="text-brand-navy" />
           </Pressable>
         </View>
       </View>

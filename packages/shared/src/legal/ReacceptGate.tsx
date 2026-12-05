@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { contentApi, type PublishedLegalDocument } from '../api';
 import { getConfig } from '../config';
+import { useTheme } from '../theme/themeStore';
 import { useAuthStore } from '../stores/authStore';
 import { LegalDocumentView } from './LegalDocumentView';
 
@@ -19,6 +20,8 @@ export function ReacceptGate() {
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
   const dark = getConfig().app === 'rider';
+  // Passenger app in dark mode: icons take the rider app's colors for dark backgrounds.
+  const night = useTheme().isDark;
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [reading, setReading] = useState<PublishedLegalDocument | null>(null);
@@ -38,17 +41,17 @@ export function ReacceptGate() {
   const docs = pending.data ?? [];
   if (!user || docs.length === 0) return null;
 
-  const text = dark ? 'text-white' : 'text-brand-navy';
-  const muted = dark ? 'text-slate-300' : 'text-slate-600';
-  const card = dark ? 'border-white/10 bg-brand-slate' : 'border-slate-100 bg-white';
+  const text = dark ? 'text-white' : 'text-ink';
+  const muted = dark ? 'text-slate-300' : 'text-ink-3';
+  const card = dark ? 'border-white/10 bg-brand-slate' : 'border-line-soft bg-surface';
 
   return (
     <Modal visible animationType="slide" onRequestClose={() => setReading(null)}>
-      <View className={`flex-1 ${dark ? 'bg-brand-navy' : 'bg-brand-canvas'}`} style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
+      <View className={`flex-1 ${dark ? 'bg-brand-navy' : 'bg-canvas'}`} style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
         {reading ? (
           <>
             <Pressable onPress={() => setReading(null)} accessibilityRole="button" className="flex-row items-center gap-1 px-5 pb-3 active:opacity-60">
-              <Ionicons name="chevron-back" size={20} color={dark ? '#FFFFFF' : '#0F1E36'} />
+              <Ionicons name="chevron-back" size={20} color={dark || night ? '#FFFFFF' : '#0F1E36'} />
               <Text className={`font-jakarta-semibold text-[15px] ${text}`}>Back</Text>
             </Pressable>
             <ScrollView contentContainerClassName="px-5 pb-6">
@@ -74,11 +77,11 @@ export function ReacceptGate() {
                   </Text>
                   {!!d.change_summary && <Text className={`font-jakarta text-[14px] leading-5 ${muted}`}>{d.change_summary}</Text>}
                   <Pressable onPress={() => setReading(d)} accessibilityRole="button" className="self-start active:opacity-60">
-                    <Text className="font-jakarta-semibold text-[14px] text-brand-sky">Read the full {d.title}</Text>
+                    <Text className="font-jakarta-semibold text-[14px] text-brand-sky dark:text-sky-400">Read the full {d.title}</Text>
                   </Pressable>
                 </View>
               ))}
-              {accept.isError && <Text className="font-jakarta text-[13px] text-brand-crimson">That didn’t go through. Check your connection and try again.</Text>}
+              {accept.isError && <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">That didn’t go through. Check your connection and try again.</Text>}
             </ScrollView>
             <View className="gap-2 px-5">
               <Pressable

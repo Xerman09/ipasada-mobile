@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text as PlainText, Switch, View } from 'react-native';
-import { Text } from '@itrike/shared';
+import { Text, useTheme } from '@itrike/shared';
 
 import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 import { appVersionLabel } from '../../components/account/labels';
@@ -27,6 +27,7 @@ export const ASSISTANCE: { id: AssistanceNeed; label: StringKey; icon: 'accessib
  * rides, saved with PATCH /me/preferences; plus the app version.
  */
 export function SettingsScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const t = useT();
   const queryClient = useQueryClient();
@@ -69,7 +70,7 @@ export function SettingsScreen() {
           icon="notifications-outline"
           title={t('settings.rideUpdates')}
           subtitle={t('settings.rideUpdates.sub')}
-          right={<Switch value disabled trackColor={{ true: '#FCD34D', false: '#E2E8F0' }} thumbColor="#FFFFFF" />}
+          right={<Switch value disabled trackColor={{ true: '#FCD34D', false: colors.line }} thumbColor="#FFFFFF" />}
         />
         <Row
           icon="megaphone-outline"
@@ -80,7 +81,7 @@ export function SettingsScreen() {
               value={prefs?.notify_promos ?? false}
               disabled={!prefs}
               onValueChange={(on) => save.mutate({ notify_promos: on })}
-              trackColor={{ true: '#F59E0B', false: '#E2E8F0' }}
+              trackColor={{ true: '#F59E0B', false: colors.line }}
               thumbColor="#FFFFFF"
               accessibilityLabel={t('settings.promos')}
             />
@@ -99,7 +100,7 @@ export function SettingsScreen() {
               value={prefs?.auto_share_trips ?? false}
               disabled={!prefs}
               onValueChange={(on) => save.mutate({ auto_share_trips: on })}
-              trackColor={{ true: '#F59E0B', false: '#E2E8F0' }}
+              trackColor={{ true: '#F59E0B', false: colors.line }}
               thumbColor="#FFFFFF"
               accessibilityLabel={t('settings.autoShare')}
             />
@@ -116,7 +117,7 @@ export function SettingsScreen() {
             title={l.label}
             subtitle={l.sub}
             onPress={l.id === locale ? undefined : () => save.mutate({ locale: l.id })}
-            right={l.id === locale ? <Ionicons name="checkmark" size={20} color="#B45309" /> : null}
+            right={l.id === locale ? <Ionicons name="checkmark" size={20} className="text-amber-700 dark:text-amber-300" /> : null}
             last={i === LANGUAGES.length - 1}
           />
         ))}
@@ -132,10 +133,10 @@ export function SettingsScreen() {
             right={
               <View className="flex-row items-center gap-3">
                 {/* Not scaled: shows how big text is at that setting. */}
-                <PlainText className="font-jakarta-bold text-brand-navy" style={{ fontSize: o.sample }}>
+                <PlainText className="font-jakarta-bold text-ink" style={{ fontSize: o.sample }}>
                   Aa
                 </PlainText>
-                <View style={{ width: 20 }}>{o.id === (prefs?.text_size ?? 'NORMAL') && <Ionicons name="checkmark" size={20} color="#B45309" />}</View>
+                <View style={{ width: 20 }}>{o.id === (prefs?.text_size ?? 'NORMAL') && <Ionicons name="checkmark" size={20} className="text-amber-700 dark:text-amber-300" />}</View>
               </View>
             }
             last={i === SIZES.length - 1}
@@ -153,7 +154,7 @@ export function SettingsScreen() {
               value={prefs?.simple_mode ?? false}
               disabled={!prefs}
               onValueChange={(on) => save.mutate({ simple_mode: on, ...(on && prefs?.text_size === 'NORMAL' ? { text_size: 'LARGE' as const } : {}) })}
-              trackColor={{ true: '#F59E0B', false: '#E2E8F0' }}
+              trackColor={{ true: '#F59E0B', false: colors.line }}
               thumbColor="#FFFFFF"
               accessibilityLabel={t('display.simple.title')}
             />
@@ -176,7 +177,7 @@ export function SettingsScreen() {
                   value={on}
                   disabled={!prefs}
                   onValueChange={(v) => save.mutate({ assistance_needs: v ? [...needs, a.id] : needs.filter((n) => n !== a.id) })}
-                  trackColor={{ true: '#F59E0B', false: '#E2E8F0' }}
+                  trackColor={{ true: '#F59E0B', false: colors.line }}
                   thumbColor="#FFFFFF"
                   accessibilityLabel={t(a.label)}
                 />
@@ -187,7 +188,7 @@ export function SettingsScreen() {
         })}
       </Section>
 
-      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson">{t('settings.saveError')}</Text>}
+      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{t('settings.saveError')}</Text>}
 
       <Section title={t('settings.privacy')}>
         <Row icon="lock-closed-outline" title={t('account.privacy')} subtitle={t('settings.privacy.sub')} onPress={() => router.push('/me/privacy')} last />

@@ -63,9 +63,9 @@ export function NewSupportRequestScreen() {
                 onPress={() => setCategory(c.id)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                className={`rounded-full border px-3.5 py-2 ${on ? 'border-brand-amber bg-amber-50' : 'border-slate-200 bg-white'}`}
+                className={`rounded-full border px-3.5 py-2 ${on ? 'border-brand-amber bg-amber-50 dark:bg-amber-400/10' : 'border-line bg-surface'}`}
               >
-                <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-amber-800' : 'text-brand-navy'}`}>{c.label}</Text>
+                <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-amber-800 dark:text-amber-300' : 'text-ink'}`}>{c.label}</Text>
               </Pressable>
             );
           })}
@@ -79,7 +79,7 @@ export function NewSupportRequestScreen() {
               <ActivityIndicator color="#F59E0B" />
             </View>
           ) : (rides.data?.data ?? []).length === 0 ? (
-            <Text className="p-4 font-jakarta text-[14px] text-slate-500">No rides yet.</Text>
+            <Text className="p-4 font-jakarta text-[14px] text-muted">No rides yet.</Text>
           ) : (
             (rides.data?.data ?? []).slice(0, 5).map((r, i, list) => {
               const on = r.id === bookingId;
@@ -89,13 +89,13 @@ export function NewSupportRequestScreen() {
                   onPress={() => setBookingId(on ? null : r.id)}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on }}
-                  className={`flex-row items-center gap-3 px-4 py-3 active:bg-slate-50 ${i === list.length - 1 ? '' : 'border-b border-slate-100'}`}
+                  className={`flex-row items-center gap-3 px-4 py-3 active:bg-surface-2 ${i === list.length - 1 ? '' : 'border-b border-line-soft'}`}
                 >
                   <View className="flex-1">
-                    <Text className="font-jakarta-semibold text-[15px] text-brand-navy" numberOfLines={1}>
+                    <Text className="font-jakarta-semibold text-[15px] text-ink" numberOfLines={1}>
                       {r.dropoff.address ?? 'Pinned drop-off'}
                     </Text>
-                    <Text className="font-jakarta text-[13px] text-slate-500">
+                    <Text className="font-jakarta text-[13px] text-muted">
                       {shortDate(r.created_at)} · ₱{r.fare}
                     </Text>
                   </View>
@@ -121,14 +121,14 @@ export function NewSupportRequestScreen() {
             placeholderTextColor="#94A3B8"
             accessibilityLabel="Message"
             textAlignVertical="top"
-            className="rounded-xl border border-slate-300 px-4 py-3 font-jakarta text-base text-brand-navy"
+            className="rounded-xl border border-line-strong px-4 py-3 font-jakarta text-base text-ink"
             style={{ minHeight: 140 }}
           />
         </View>
       </Section>
 
       {category === 'SAFETY' && (
-        <Text className="px-1 font-jakarta text-[13px] leading-5 text-brand-crimson">If you are in danger now, use SOS on your ride screen or call 911.</Text>
+        <Text className="px-1 font-jakarta text-[13px] leading-5 text-brand-crimson dark:text-red-400">If you are in danger now, use SOS on your ride screen or call 911.</Text>
       )}
       <ErrorBox message={error} />
       <PillButton
@@ -147,7 +147,7 @@ export function SupportRequestsScreen() {
 
   if (tickets.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -183,28 +183,28 @@ function TicketCard({ ticket: t }: { ticket: SupportTicket }) {
   const status = STATUS[t.status];
 
   return (
-    <View className="gap-2 rounded-2xl border border-slate-100 bg-white p-4">
+    <View className="gap-2 rounded-2xl border border-line-soft bg-surface p-4">
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="flex-1 font-jakarta-bold text-[15px] text-brand-navy">{LABEL[t.category] ?? t.category}</Text>
+        <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{LABEL[t.category] ?? t.category}</Text>
         <Badge label={t.is_late ? 'Late' : status.label} tone={t.is_late ? 'amber' : status.tone} />
       </View>
-      <Text className="font-jakarta text-[13px] text-slate-500">
+      <Text className="font-jakarta text-[13px] text-muted">
         Sent {shortDate(t.created_at)} · {t.owner_label}
       </Text>
       {t.due_at && (
-        <Text className={`font-jakarta-semibold text-[13px] ${t.is_late ? 'text-red-600' : 'text-slate-600'}`}>
+        <Text className={`font-jakarta-semibold text-[13px] ${t.is_late ? 'text-red-600 dark:text-red-300' : 'text-ink-3'}`}>
           {t.is_late ? `Running late. It was due ${dateTime(t.due_at)}; iPasada support is following up.` : `Reply expected by ${dateTime(t.due_at)}`}
         </Text>
       )}
-      <Text className="font-jakarta text-[14px] leading-5 text-slate-700" numberOfLines={4}>
+      <Text className="font-jakarta text-[14px] leading-5 text-ink-2" numberOfLines={4}>
         {t.message}
       </Text>
       {t.reply && (
-        <View className="mt-1 gap-1 rounded-xl bg-amber-50 p-3">
-          <Text className="font-jakarta-bold text-[13px] text-amber-800">
+        <View className="mt-1 gap-1 rounded-xl bg-amber-50 dark:bg-amber-400/10 p-3">
+          <Text className="font-jakarta-bold text-[13px] text-amber-800 dark:text-amber-300">
             Reply{t.replied_at ? ` · ${shortDate(t.replied_at)}` : ''}
           </Text>
-          <Text className="font-jakarta text-[14px] leading-5 text-brand-navy">{t.reply}</Text>
+          <Text className="font-jakarta text-[14px] leading-5 text-ink">{t.reply}</Text>
         </View>
       )}
 
@@ -215,17 +215,17 @@ function TicketCard({ ticket: t }: { ticket: SupportTicket }) {
           accessibilityState={{ expanded: showSteps }}
           className="min-h-[44px] flex-row items-center gap-1"
         >
-          <Text className="font-jakarta-semibold text-[13px] text-brand-navy">{showSteps ? 'Hide steps' : `See all steps (${t.steps.length})`}</Text>
-          <Ionicons name={showSteps ? 'chevron-up' : 'chevron-down'} size={14} color="#0F172A" />
+          <Text className="font-jakarta-semibold text-[13px] text-ink">{showSteps ? 'Hide steps' : `See all steps (${t.steps.length})`}</Text>
+          <Ionicons name={showSteps ? 'chevron-up' : 'chevron-down'} size={14} className="text-ink" />
         </Pressable>
       )}
       {showSteps && (
-        <View className="gap-3 border-l-2 border-slate-200 pl-3">
+        <View className="gap-3 border-l-2 border-line pl-3">
           {t.steps.map((s, i) => (
             <View key={`${s.kind}-${i}`} className="gap-0.5">
-              <Text className="font-jakarta-bold text-[13px] text-brand-navy">{s.label}</Text>
-              <Text className="font-jakarta text-[12px] text-slate-500">{dateTime(s.at)}</Text>
-              {s.note ? <Text className="font-jakarta text-[13px] leading-5 text-slate-700">{s.note}</Text> : null}
+              <Text className="font-jakarta-bold text-[13px] text-ink">{s.label}</Text>
+              <Text className="font-jakarta text-[12px] text-muted">{dateTime(s.at)}</Text>
+              {s.note ? <Text className="font-jakarta text-[13px] leading-5 text-ink-2">{s.note}</Text> : null}
             </View>
           ))}
         </View>
@@ -233,7 +233,7 @@ function TicketCard({ ticket: t }: { ticket: SupportTicket }) {
 
       {t.rating ? (
         <View className="flex-row items-center gap-1">
-          <Text className="font-jakarta text-[13px] text-slate-600">You rated how this was handled</Text>
+          <Text className="font-jakarta text-[13px] text-ink-3">You rated how this was handled</Text>
           <Stars value={t.rating} />
         </View>
       ) : t.can_rate ? (
@@ -264,8 +264,8 @@ function RateTicket({ id }: { id: string }) {
   });
 
   return (
-    <View className="mt-1 gap-2 rounded-xl bg-slate-50 p-3">
-      <Text className="font-jakarta-bold text-[13px] text-brand-navy">How well was this handled?</Text>
+    <View className="mt-1 gap-2 rounded-xl bg-surface-2 p-3">
+      <Text className="font-jakarta-bold text-[13px] text-ink">How well was this handled?</Text>
       <View className="flex-row gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <Pressable
@@ -289,7 +289,7 @@ function RateTicket({ id }: { id: string }) {
             placeholder="Anything to add? (optional)"
             placeholderTextColor="#94A3B8"
             accessibilityLabel="Comment about how it was handled"
-            className="rounded-xl border border-slate-300 bg-white px-4 py-3 font-jakarta text-base text-brand-navy"
+            className="rounded-xl border border-line-strong bg-surface px-4 py-3 font-jakarta text-base text-ink"
           />
           {rate.isError && <ErrorBox message={authErrorMessage(rate.error)} />}
           <PillButton label={rate.isPending ? 'Sending…' : 'Send rating'} onPress={() => rate.mutate()} disabled={rate.isPending} />

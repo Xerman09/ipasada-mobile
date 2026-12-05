@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { AppUpdateModal, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useIntroStore, useThemeStore } from '@itrike/shared';
+import { AppUpdateModal, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useIntroStore, useTheme, useThemeStore } from '@itrike/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -10,21 +10,25 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LocaleSync } from '../i18n';
 
-const header = {
-  headerShown: true,
-  headerStyle: { backgroundColor: '#0F1E36' },
-  headerTintColor: '#FFFFFF',
-  headerShadowVisible: false,
-  headerBackButtonDisplayMode: 'minimal',
-} as const;
-
-/** Account sub-screens: a light header, like Grab's account pages. */
-const accountHeader = {
-  ...header,
-  headerStyle: { backgroundColor: '#FFFFFF' },
-  headerTintColor: '#0F1E36',
-  headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
-} as const;
+/** Ride screens: a navy header in light mode, the dark surface in dark mode. */
+function useHeaders() {
+  const { isDark, colors } = useTheme();
+  const header = {
+    headerShown: true,
+    headerStyle: { backgroundColor: isDark ? colors.surface : '#0F1E36' },
+    headerTintColor: isDark ? colors.ink : '#FFFFFF',
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: 'minimal',
+  } as const;
+  /** Account sub-screens: a plain header on the page color, like Grab's account pages. */
+  const accountHeader = {
+    ...header,
+    headerStyle: { backgroundColor: colors.surface },
+    headerTintColor: colors.ink,
+    headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
+  } as const;
+  return { header, accountHeader, isDark, colors };
+}
 
 const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/info', 'My information'],
@@ -56,11 +60,12 @@ export default function RootLayout() {
   const markIntroSeen = useIntroStore((s) => s.markSeen);
   const themeReady = useThemeStore((s) => s.hydrated);
   const hydrateTheme = useThemeStore((s) => s.hydrate);
+  const { header, accountHeader, isDark, colors } = useHeaders();
 
   useEffect(() => {
     hydrate();
     hydrateIntro();
-    // The passenger app is light until its screens get dark colors (dark-mode phase 5).
+    // Light until the theme switch lands in Settings (dark-mode phase 7); a saved choice wins.
     void hydrateTheme('light');
   }, [hydrate, hydrateIntro, hydrateTheme]);
 
@@ -71,7 +76,7 @@ export default function RootLayout() {
 
   if (!isHydrated || !fontsReady || introSeen === null || !themeReady) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading" />
       </View>
     );
@@ -81,7 +86,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <LocaleSync />
       <SafeAreaProvider>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F8FAFC' } }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
           {/* A first launch shows the intro slides (welcome) before sign-in. */}
           <Stack.Protected guard={!!user} redirectTo={introSeen ? '/sign-in' : '/welcome'}>
             <Stack.Screen name="(tabs)" />
@@ -95,7 +100,7 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
         </Stack>
-        <StatusBar style={user ? 'light' : 'dark'} />
+        <StatusBar style={user || isDark ? 'light' : 'dark'} />
         {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
         <AppUpdateModal app="customer" />
         {/* Asks signed-in passengers to accept a changed Terms or Privacy Policy. */}

@@ -53,7 +53,7 @@ const MODES: { id: Mode; label: StringKey; icon: keyof typeof Ionicons.glyphMap 
   { id: 'PADALA', label: 'fare.mode.padala', icon: 'cube-outline' },
 ];
 
-const inputClass = 'min-h-12 rounded-xl bg-slate-100 px-3 py-3 font-jakarta-medium text-[15px] text-brand-navy';
+const inputClass = 'min-h-12 rounded-xl bg-surface-3 px-3 py-3 font-jakarta-medium text-[15px] text-ink';
 
 const PAYMENTS: { id: PaymentMethod; label: string | StringKey }[] = [
   { id: 'CASH', label: 'common.cash' },
@@ -75,16 +75,16 @@ function Breakdown({ quote }: { quote: FareQuote }) {
   if (quote.discount_amount > 0) rows.push([t('fare.discountRow', { type: quote.discount_type ?? '' }), -quote.discount_amount]);
 
   return (
-    <View className="gap-1.5 rounded-xl bg-slate-50 p-3">
+    <View className="gap-1.5 rounded-xl bg-surface-2 p-3">
       {rows.map(([label, amount]) => (
         <View key={label} className="flex-row justify-between">
-          <Text className="text-sm text-slate-600">{label}</Text>
-          <Text className={`text-sm ${amount < 0 ? 'text-brand-emerald' : 'text-slate-700'}`}>{amount < 0 ? `−${peso(-amount)}` : peso(amount)}</Text>
+          <Text className="text-sm text-ink-3">{label}</Text>
+          <Text className={`text-sm ${amount < 0 ? 'text-brand-emerald' : 'text-ink-2'}`}>{amount < 0 ? `−${peso(-amount)}` : peso(amount)}</Text>
         </View>
       ))}
-      <View className="mt-1 flex-row justify-between border-t border-slate-200 pt-2">
-        <Text className="text-base font-semibold text-brand-navy">{t('fare.total')}</Text>
-        <Text className="text-base font-semibold text-brand-navy">{peso(quote.total)}</Text>
+      <View className="mt-1 flex-row justify-between border-t border-line pt-2">
+        <Text className="text-base font-semibold text-ink">{t('fare.total')}</Text>
+        <Text className="text-base font-semibold text-ink">{peso(quote.total)}</Text>
       </View>
     </View>
   );
@@ -124,15 +124,15 @@ function RewardPicker({
       accessibilityRole="radio"
       accessibilityState={{ checked: on }}
       aria-checked={on}
-      className={`rounded-full border px-3 py-2 ${on ? 'border-brand-emerald bg-emerald-50' : 'border-slate-200 bg-white'}`}
+      className={`rounded-full border px-3 py-2 ${on ? 'border-brand-emerald bg-emerald-50 dark:bg-emerald-400/10' : 'border-line bg-surface'}`}
     >
-      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-emerald-800' : 'text-brand-navy'}`}>{label}</Text>
+      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-emerald-800 dark:text-emerald-300' : 'text-ink'}`}>{label}</Text>
     </Pressable>
   );
 
   return (
     <View className="gap-2">
-      <Text className="text-sm font-medium text-brand-navy">{t('fare.rewards')}</Text>
+      <Text className="text-sm font-medium text-ink">{t('fare.rewards')}</Text>
       <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('fare.rewards.use')}>
         {chip('none', t('fare.rewards.none'), choice === null, () => onChoose(null))}
         {points > 0 && chip('points', t('fare.rewards.points', { off: peso(points) }), choice?.kind === 'POINTS', () => onChoose({ kind: 'POINTS' }))}
@@ -175,15 +175,15 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
     return (
       <View className="flex-row items-center gap-1.5">
         <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-        <Text className="font-jakarta-semibold text-[13px] text-slate-600">{t('fare.saved', { name: save.data.name })}</Text>
+        <Text className="font-jakarta-semibold text-[13px] text-ink-3">{t('fare.saved', { name: save.data.name })}</Text>
       </View>
     );
   }
   if (!open) {
     return (
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" hitSlop={8} className="flex-row items-center gap-1.5 self-start">
-        <Ionicons name="bookmark-outline" size={15} color="#B45309" />
-        <Text className="font-jakarta-semibold text-[13px] text-amber-700">{t('fare.savePlace')}</Text>
+        <Ionicons name="bookmark-outline" size={15} className="text-amber-700 dark:text-amber-300" />
+        <Text className="font-jakarta-semibold text-[13px] text-amber-700 dark:text-amber-300">{t('fare.savePlace')}</Text>
       </Pressable>
     );
   }
@@ -194,10 +194,10 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
       onPress={onPress}
       disabled={save.isPending}
       accessibilityRole="button"
-      className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-brand-amber bg-amber-50' : 'border-slate-200 bg-white'}`}
+      className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-brand-amber bg-amber-50 dark:bg-amber-400/10' : 'border-line bg-surface'}`}
     >
-      <Ionicons name={icon} size={14} color="#0F1E36" />
-      <Text className="font-jakarta-semibold text-[13px] text-brand-navy">{label}</Text>
+      <Ionicons name={icon} size={14} className="text-ink" />
+      <Text className="font-jakarta-semibold text-[13px] text-ink">{label}</Text>
     </Pressable>
   );
 
@@ -217,19 +217,19 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
             placeholderTextColor="#94A3B8"
             maxLength={80}
             accessibilityLabel={t('fare.place.name')}
-            className="h-11 flex-1 rounded-xl bg-slate-100 px-3 font-jakarta-medium text-[15px] text-brand-navy"
+            className="h-11 flex-1 rounded-xl bg-surface-3 px-3 font-jakarta-medium text-[15px] text-ink"
           />
           <Pressable
             onPress={() => save.mutate('OTHER')}
             disabled={name.trim() === '' || save.isPending}
             accessibilityRole="button"
-            className={`h-11 items-center justify-center rounded-xl px-4 ${name.trim() === '' ? 'bg-slate-100' : 'bg-brand-navy'}`}
+            className={`h-11 items-center justify-center rounded-xl px-4 ${name.trim() === '' ? 'bg-surface-3' : 'bg-brand-navy dark:bg-slate-100'}`}
           >
-            <Text className={`font-jakarta-bold text-[14px] ${name.trim() === '' ? 'text-slate-400' : 'text-white'}`}>{t('common.save')}</Text>
+            <Text className={`font-jakarta-bold text-[14px] ${name.trim() === '' ? 'text-faint' : 'text-white dark:text-brand-navy'}`}>{t('common.save')}</Text>
           </Pressable>
         </View>
       )}
-      {save.error && <Text className="font-jakarta text-[13px] text-brand-crimson">{authErrorMessage(save.error)}</Text>}
+      {save.error && <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(save.error)}</Text>}
     </View>
   );
 }
@@ -375,18 +375,18 @@ export function FareEstimateSheet({
 
   return (
     <ScrollView
-      className="max-h-[70%] rounded-t-3xl border border-slate-200 bg-white"
+      className="max-h-[70%] rounded-t-3xl border border-line bg-surface"
       contentContainerClassName="gap-4 p-4 pb-6"
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">{toMe ? t('fare.buyFrom') : t('fare.dropoff')}</Text>
-          <Text className="text-base font-semibold text-brand-navy" numberOfLines={2}>
+          <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{toMe ? t('fare.buyFrom') : t('fare.dropoff')}</Text>
+          <Text className="text-base font-semibold text-ink" numberOfLines={2}>
             {dropoffName ?? t('fare.pinned', { lat: dropoff.latitude.toFixed(5), lng: dropoff.longitude.toFixed(5) })}
           </Text>
           {estimate.data && (
-            <Text className="text-sm text-slate-500">
+            <Text className="text-sm text-muted">
               {t('fare.straightLine', { km: km(estimate.data.distance_meters) })} · {estimate.data.toda.name}
             </Text>
           )}
@@ -397,12 +397,12 @@ export function FareEstimateSheet({
           )}
         </View>
         <Pressable onPress={onCancel} accessibilityRole="button" hitSlop={8}>
-          <Text className="text-sm font-semibold text-brand-sky">{t('fare.change')}</Text>
+          <Text className="text-sm font-semibold text-brand-sky dark:text-sky-400">{t('fare.change')}</Text>
         </Pressable>
       </View>
 
       {!simple && (
-      <View className="flex-row gap-2 rounded-2xl bg-slate-100 p-1" accessibilityRole="radiogroup" accessibilityLabel={t('fare.mode.label')}>
+      <View className="flex-row gap-2 rounded-2xl bg-surface-3 p-1" accessibilityRole="radiogroup" accessibilityLabel={t('fare.mode.label')}>
         {MODES.map((m) => {
           const on = mode === m.id;
           return (
@@ -412,10 +412,10 @@ export function FareEstimateSheet({
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               aria-checked={on}
-              className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-xl py-2 ${on ? 'bg-white' : ''}`}
+              className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-xl py-2 ${on ? 'bg-surface' : ''}`}
             >
-              <Ionicons name={m.icon} size={16} color={on ? '#0F1E36' : '#64748B'} />
-              <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-brand-navy' : 'text-slate-500'}`}>{t(m.label)}</Text>
+              <Ionicons name={m.icon} size={16} className={on ? 'text-ink' : 'text-muted'} />
+              <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-ink' : 'text-muted'}`}>{t(m.label)}</Text>
             </Pressable>
           );
         })}
@@ -436,22 +436,22 @@ export function FareEstimateSheet({
           {estimate.data.peak.active && (
             <View className="flex-row items-center gap-2 rounded-xl border border-brand-amber/50 bg-brand-amber/10 px-3 py-2" accessibilityRole="alert">
               <Text className="text-base">⚡</Text>
-              <Text className="flex-1 text-sm text-brand-navy">{t('fare.rush', { x: estimate.data.peak.multiplier.toFixed(2) })}</Text>
+              <Text className="flex-1 text-sm text-ink">{t('fare.rush', { x: estimate.data.peak.multiplier.toFixed(2) })}</Text>
             </View>
           )}
 
           {errandKind ? (
             <View className="gap-3 rounded-2xl border-2 border-brand-emerald/60 p-3">
               <View className="flex-row items-center justify-between">
-                <Text className="font-jakarta-semibold text-[15px] text-brand-navy">
+                <Text className="font-jakarta-semibold text-[15px] text-ink">
                   {errandKind === 'PABILI' ? t('fare.pabili.title') : t('fare.padala.title')}
                 </Text>
               </View>
-              <Text className="text-xs text-slate-600">
+              <Text className="text-xs text-ink-3">
                 {t('fare.errand.fee', { trip: option?.quote ? peso(option.quote.total) : '—', fee: peso(errandFee) })}
               </Text>
               <View className="gap-1.5">
-                <Text className="text-sm font-medium text-brand-navy">{errandKind === 'PABILI' ? t('fare.pabili.what') : t('fare.padala.what')}</Text>
+                <Text className="text-sm font-medium text-ink">{errandKind === 'PABILI' ? t('fare.pabili.what') : t('fare.padala.what')}</Text>
                 <TextInput
                   value={items}
                   onChangeText={setItems}
@@ -465,7 +465,7 @@ export function FareEstimateSheet({
               </View>
               {errandKind === 'PABILI' ? (
                 <View className="gap-1.5">
-                  <Text className="text-sm font-medium text-brand-navy">{t('fare.pabili.budget')}</Text>
+                  <Text className="text-sm font-medium text-ink">{t('fare.pabili.budget')}</Text>
                   <TextInput
                     value={budget}
                     onChangeText={setBudget}
@@ -475,14 +475,14 @@ export function FareEstimateSheet({
                     accessibilityLabel={t('fare.pabili.budget')}
                     className={inputClass}
                   />
-                  <Text className="text-xs text-slate-500">
+                  <Text className="text-xs text-muted">
                     {t('fare.pabili.how')}
                   </Text>
-                  {budgetValue > maxBudget && <Text className="text-xs text-brand-crimson">{t('fare.pabili.max', { max: peso(maxBudget) })}</Text>}
+                  {budgetValue > maxBudget && <Text className="text-xs text-brand-crimson dark:text-red-400">{t('fare.pabili.max', { max: peso(maxBudget) })}</Text>}
                 </View>
               ) : (
                 <View className="gap-2">
-                  <Text className="text-sm font-medium text-brand-navy">{t('fare.padala.who')}</Text>
+                  <Text className="text-sm font-medium text-ink">{t('fare.padala.who')}</Text>
                   <TextInput
                     value={recipientName}
                     onChangeText={setRecipientName}
@@ -501,7 +501,7 @@ export function FareEstimateSheet({
                     accessibilityLabel={t('fare.padala.phone')}
                     className={inputClass}
                   />
-                  {recipientPhone.trim() !== '' && !phoneOk && <Text className="text-xs text-brand-crimson">{t('fare.padala.phoneError')}</Text>}
+                  {recipientPhone.trim() !== '' && !phoneOk && <Text className="text-xs text-brand-crimson dark:text-red-400">{t('fare.padala.phoneError')}</Text>}
                 </View>
               )}
             </View>
@@ -519,13 +519,13 @@ export function FareEstimateSheet({
                   accessibilityRole="radio"
                   accessibilityState={{ checked: selected, disabled: !o.available || blocked }}
                   aria-checked={selected}
-                  className={`flex-1 gap-1 rounded-2xl border-2 p-3 ${selected ? s.active : 'border-slate-200'} ${o.available && !blocked ? '' : 'opacity-50'}`}
+                  className={`flex-1 gap-1 rounded-2xl border-2 p-3 ${selected ? s.active : 'border-line'} ${o.available && !blocked ? '' : 'opacity-50'}`}
                 >
                   <View className="flex-row items-center justify-between">
                     <Text className={`rounded-full px-2 py-0.5 text-xs font-semibold text-white ${s.badge}`}>{s.name}</Text>
-                    <Text className="text-base font-semibold text-brand-navy">{o.quote ? peso(o.quote.total) : '—'}</Text>
+                    <Text className="text-base font-semibold text-ink">{o.quote ? peso(o.quote.total) : '—'}</Text>
                   </View>
-                  <Text className="text-xs text-slate-600">{blocked
+                  <Text className="text-xs text-ink-3">{blocked
                       ? t('fare.wheelchairSolo')
                       : !o.available
                         ? t('fare.unavailable')
@@ -546,17 +546,17 @@ export function FareEstimateSheet({
             <RewardPicker rewards={rewards.data} total={option.quote.total} todaId={estimate.data.toda.id} choice={reward} onChoose={setReward} />
           )}
           {(rewardOff > 0 || errandFee > 0) && (
-            <View className="flex-row justify-between rounded-xl bg-emerald-50 px-3 py-2">
-              <Text className="text-sm font-semibold text-emerald-800">
+            <View className="flex-row justify-between rounded-xl bg-emerald-50 dark:bg-emerald-400/10 px-3 py-2">
+              <Text className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
                 {[rewardOff > 0 ? t('fare.rewardOff', { off: peso(rewardOff) }) : null, errandFee > 0 ? t('fare.errandFee', { fee: peso(errandFee) }) : null].filter(Boolean).join(' · ')}
               </Text>
-              <Text className="text-sm font-semibold text-emerald-800">{t('fare.youPay', { total: peso(toPay) })}</Text>
+              <Text className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">{t('fare.youPay', { total: peso(toPay) })}</Text>
             </View>
           )}
 
           {!errandKind && (
             <View className="gap-2">
-              <Text className="text-sm font-medium text-brand-navy">{t('fare.help.title')}</Text>
+              <Text className="text-sm font-medium text-ink">{t('fare.help.title')}</Text>
               <View className="flex-row flex-wrap gap-2">
                 {HELP.map((h) => {
                   const on = help.includes(h.id);
@@ -567,22 +567,22 @@ export function FareEstimateSheet({
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
                       aria-checked={on}
-                      className={`min-h-11 flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-brand-navy bg-brand-navy' : 'border-slate-300 bg-white'}`}
+                      className={`min-h-11 flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-brand-navy bg-brand-navy dark:border-slate-100 dark:bg-slate-100' : 'border-line-strong bg-surface'}`}
                     >
-                      <Ionicons name={h.icon} size={16} color={on ? '#FFFFFF' : '#0F1E36'} />
-                      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-white' : 'text-brand-navy'}`}>{t(h.label)}</Text>
+                      <Ionicons name={h.icon} size={16} className={on ? 'text-white dark:text-brand-navy' : 'text-ink'} />
+                      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-white dark:text-brand-navy' : 'text-ink'}`}>{t(h.label)}</Text>
                     </Pressable>
                   );
                 })}
               </View>
-              <Text className="text-xs text-slate-500">
+              <Text className="text-xs text-muted">
                 {help.length > 0 ? t('fare.help.matched') : service === 'WERIDE' ? t('fare.help.weride') : t('fare.help.sub')}
               </Text>
             </View>
           )}
 
           <View className="gap-1.5">
-            <Text className="text-sm font-medium text-brand-navy">{t('fare.note')}</Text>
+            <Text className="text-sm font-medium text-ink">{t('fare.note')}</Text>
             <TextInput
               value={note}
               onChangeText={setNote}
@@ -591,15 +591,15 @@ export function FareEstimateSheet({
               maxLength={200}
               multiline
               accessibilityLabel={t('fare.note')}
-              className="min-h-12 rounded-xl bg-slate-100 px-3 py-3 font-jakarta-medium text-[15px] text-brand-navy"
+              className="min-h-12 rounded-xl bg-surface-3 px-3 py-3 font-jakarta-medium text-[15px] text-ink"
             />
-            <Text className="text-xs text-slate-500">{toMe ? t('fare.note.storeSub') : t('fare.note.sub')}</Text>
+            <Text className="text-xs text-muted">{toMe ? t('fare.note.storeSub') : t('fare.note.sub')}</Text>
           </View>
 
           <View className="gap-2">
-            <Text className="text-sm font-medium text-brand-navy">{t('fare.payment')}</Text>
+            <Text className="text-sm font-medium text-ink">{t('fare.payment')}</Text>
             {toMe ? (
-              <Text className="text-sm text-slate-600">{t('fare.payment.pabili')}</Text>
+              <Text className="text-sm text-ink-3">{t('fare.payment.pabili')}</Text>
             ) : (
             <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('fare.payment')}>
               {PAYMENTS.map((p) => (
@@ -609,9 +609,9 @@ export function FareEstimateSheet({
                   accessibilityRole="radio"
                   accessibilityState={{ checked: payment === p.id }}
                   aria-checked={payment === p.id}
-                  className={`flex-1 items-center rounded-xl border py-2.5 ${payment === p.id ? 'border-brand-navy bg-brand-navy' : 'border-slate-300'}`}
+                  className={`flex-1 items-center rounded-xl border py-2.5 ${payment === p.id ? 'border-brand-navy bg-brand-navy dark:border-slate-100 dark:bg-slate-100' : 'border-line-strong'}`}
                 >
-                  <Text className={`text-sm font-semibold ${payment === p.id ? 'text-white' : 'text-brand-navy'}`}>{p.label === 'common.cash' ? t('common.cash') : p.label}</Text>
+                  <Text className={`text-sm font-semibold ${payment === p.id ? 'text-white dark:text-brand-navy' : 'text-ink'}`}>{p.label === 'common.cash' ? t('common.cash') : p.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -624,7 +624,7 @@ export function FareEstimateSheet({
               accessibilityRole="button"
               className="rounded-xl border border-brand-sky/40 bg-brand-sky/10 p-3"
             >
-              <Text className="text-sm text-brand-navy">{t('fare.upgrade')}</Text>
+              <Text className="text-sm text-ink">{t('fare.upgrade')}</Text>
             </Pressable>
           )}
 
@@ -645,8 +645,8 @@ export function FareEstimateSheet({
           />
           {!errandKind && !simple && (
             <Pressable onPress={() => setScheduling(true)} accessibilityRole="button" className="flex-row items-center justify-center gap-2 py-2 active:opacity-70">
-              <Ionicons name="calendar-outline" size={16} color="#0F1E36" />
-              <Text className="font-jakarta-semibold text-[15px] text-brand-navy">{t('fare.later')}</Text>
+              <Ionicons name="calendar-outline" size={16} className="text-ink" />
+              <Text className="font-jakarta-semibold text-[15px] text-ink">{t('fare.later')}</Text>
             </Pressable>
           )}
         </>

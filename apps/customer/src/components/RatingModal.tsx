@@ -22,12 +22,12 @@ export function RatingModal({ bookingId, driverName, visible, onClose }: { booki
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 justify-end bg-black/50">
-        <View className="gap-4 rounded-t-3xl bg-white p-5 pb-8" accessibilityViewIsModal>
+        <View className="gap-4 rounded-t-3xl bg-surface p-5 pb-8" accessibilityViewIsModal>
           <View className="gap-1">
-            <Text className="text-xl font-semibold text-brand-navy" accessibilityRole="header">
+            <Text className="text-xl font-semibold text-ink" accessibilityRole="header">
               How was your ride{driverName ? ` with ${driverName}` : ''}?
             </Text>
-            <Text className="text-sm text-slate-600">Your rating helps the TODA keep rides safe and friendly.</Text>
+            <Text className="text-sm text-ink-3">Your rating helps the TODA keep rides safe and friendly.</Text>
           </View>
 
           <View className="items-center gap-1">
@@ -47,7 +47,7 @@ export function RatingModal({ bookingId, driverName, visible, onClose }: { booki
                 </Pressable>
               ))}
             </View>
-            <Text className="h-5 text-sm font-medium text-slate-600">{WORDS[stars]}</Text>
+            <Text className="h-5 text-sm font-medium text-ink-3">{WORDS[stars]}</Text>
           </View>
 
           <TextInput
@@ -58,14 +58,14 @@ export function RatingModal({ bookingId, driverName, visible, onClose }: { booki
             multiline
             maxLength={500}
             accessibilityLabel="Comment for the TODA, optional"
-            className="min-h-20 rounded-xl border border-slate-300 px-4 py-3 text-base text-brand-navy"
+            className="min-h-20 rounded-xl border border-line-strong px-4 py-3 text-base text-ink"
             style={{ textAlignVertical: 'top' }}
           />
 
           <ErrorBox message={rate.error ? authErrorMessage(rate.error) : null} />
           <PrimaryButton label="Send rating" busyLabel="Sending" onPress={() => rate.mutate()} disabled={stars === 0} busy={rate.isPending} />
           <Pressable onPress={onClose} accessibilityRole="button" className="items-center py-1">
-            <Text className="text-sm font-semibold text-slate-500">Skip</Text>
+            <Text className="text-sm font-semibold text-muted">Skip</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

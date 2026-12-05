@@ -12,12 +12,12 @@ export function useAuthTone() {
 
   return {
     dark,
-    screen: dark ? 'bg-brand-navy' : 'bg-brand-canvas',
-    title: dark ? 'text-white' : 'text-brand-navy',
-    body: dark ? 'text-slate-300' : 'text-slate-600',
-    label: dark ? 'text-slate-200' : 'text-brand-navy',
-    field: `rounded-xl border px-4 py-3.5 font-jakarta-medium text-base ${dark ? 'border-white/15 bg-brand-slate text-white' : 'border-slate-300 bg-white text-brand-navy'}`,
-    link: dark ? 'text-brand-amber' : 'text-amber-700',
+    screen: dark ? 'bg-brand-navy' : 'bg-canvas',
+    title: dark ? 'text-white' : 'text-ink',
+    body: dark ? 'text-slate-300' : 'text-ink-3',
+    label: dark ? 'text-slate-200' : 'text-ink',
+    field: `rounded-xl border px-4 py-3.5 font-jakarta-medium text-base ${dark ? 'border-white/15 bg-brand-slate text-white' : 'border-line-strong bg-surface text-ink'}`,
+    link: dark ? 'text-brand-amber' : 'text-amber-700 dark:text-amber-300',
     placeholder: dark ? '#94A3B8' : '#94A3B8',
   };
 }
@@ -58,7 +58,7 @@ export function ErrorBox({ message }: { message: string | null }) {
 
   return (
     <View accessibilityRole="alert" className="rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3">
-      <Text className={`font-jakarta-medium text-sm ${t.dark ? 'text-red-200' : 'text-brand-crimson'}`}>{message}</Text>
+      <Text className={`font-jakarta-medium text-sm ${t.dark ? 'text-red-200' : 'text-brand-crimson dark:text-red-400'}`}>{message}</Text>
     </View>
   );
 }
@@ -109,7 +109,7 @@ export function Section({ title, hint, children }: { title: string; hint?: strin
   return (
     <View className="gap-3.5">
       <View className="gap-0.5 pt-2">
-        <Text className={`font-jakarta-bold text-[13px] uppercase tracking-[1px] ${t.dark ? 'text-brand-amber' : 'text-amber-700'}`}>{title}</Text>
+        <Text className={`font-jakarta-bold text-[13px] uppercase tracking-[1px] ${t.dark ? 'text-brand-amber' : 'text-amber-700 dark:text-amber-300'}`}>{title}</Text>
         {hint && <Text className={`font-jakarta text-[13px] ${t.body}`}>{hint}</Text>}
       </View>
       {children}
@@ -144,10 +144,10 @@ export function Choice<T extends string>({
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               className={`h-12 flex-1 items-center justify-center rounded-xl border ${
-                on ? 'border-brand-amber bg-brand-amber/15' : t.dark ? 'border-white/15 bg-brand-slate' : 'border-slate-300 bg-white'
+                on ? 'border-brand-amber bg-brand-amber/15' : t.dark ? 'border-white/15 bg-brand-slate' : 'border-line-strong bg-surface'
               }`}
             >
-              <Text className={`font-jakarta-semibold text-[15px] ${on ? (t.dark ? 'text-brand-amber' : 'text-amber-800') : t.title}`}>{o.label}</Text>
+              <Text className={`font-jakarta-semibold text-[15px] ${on ? (t.dark ? 'text-brand-amber' : 'text-amber-800 dark:text-amber-300') : t.title}`}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -173,7 +173,7 @@ export function PasswordStrength({ password }: { password: string }) {
   const met = PASSWORD_RULES.filter((r) => r.test(password)).length;
   const level = password === '' ? 0 : met <= 2 ? 1 : met <= 3 ? 2 : met === 4 ? 3 : 4;
   const [name, color] = [
-    ['', 'bg-slate-300'],
+    ['', 'bg-line-strong'],
     ['Weak', 'bg-brand-crimson'],
     ['Fair', 'bg-amber-500'],
     ['Good', 'bg-sky-500'],
@@ -185,7 +185,7 @@ export function PasswordStrength({ password }: { password: string }) {
       <View className="flex-row items-center gap-2">
         <View className="flex-1 flex-row gap-1.5">
           {[1, 2, 3, 4].map((i) => (
-            <View key={i} className={`h-1.5 flex-1 rounded-full ${i <= level ? color : t.dark ? 'bg-white/10' : 'bg-slate-200'}`} />
+            <View key={i} className={`h-1.5 flex-1 rounded-full ${i <= level ? color : t.dark ? 'bg-white/10' : 'bg-line'}`} />
           ))}
         </View>
         <Text className={`w-14 text-right font-jakarta-semibold text-xs ${t.body}`} accessibilityLabel={name ? `Password strength: ${name}` : undefined}>
@@ -198,7 +198,7 @@ export function PasswordStrength({ password }: { password: string }) {
           return (
             <View key={r.label} className="flex-row items-center gap-2">
               <Ionicons name={ok ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={ok ? '#10B981' : t.dark ? '#64748B' : '#94A3B8'} />
-              <Text className={`font-jakarta text-[13px] ${ok ? (t.dark ? 'text-slate-200' : 'text-slate-700') : t.body}`}>{r.label}</Text>
+              <Text className={`font-jakarta text-[13px] ${ok ? (t.dark ? 'text-slate-200' : 'text-ink-2') : t.body}`}>{r.label}</Text>
             </View>
           );
         })}

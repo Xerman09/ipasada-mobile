@@ -58,20 +58,20 @@ const SLIDES: Slide[] = [
 function Illustration({ slide }: { slide: Slide }) {
   return (
     <View className="items-center justify-center" style={{ width: 240, height: 240 }}>
-      <View className="absolute rounded-full bg-amber-50" style={{ width: 240, height: 240 }} />
-      <View className="absolute rounded-full bg-amber-100" style={{ width: 168, height: 168 }} />
+      <View className="absolute rounded-full bg-amber-50 dark:bg-amber-400/10" style={{ width: 240, height: 240 }} />
+      <View className="absolute rounded-full bg-amber-100 dark:bg-amber-400/15" style={{ width: 168, height: 168 }} />
       <View className="items-center justify-center rounded-[28px] bg-brand-amber" style={{ width: 96, height: 96, transform: [{ rotate: '-6deg' }] }}>
-        <Ionicons name={slide.icon} size={46} color="#0F1E36" />
+        <Ionicons name={slide.icon} size={46} className="text-brand-navy" />
       </View>
-      <View className="absolute items-center justify-center rounded-2xl bg-white" style={{ width: 48, height: 48, top: 26, right: 22, elevation: 2, shadowColor: '#0F1E36', shadowOpacity: 0.08, shadowRadius: 8 }}>
+      <View className="absolute items-center justify-center rounded-2xl bg-surface" style={{ width: 48, height: 48, top: 26, right: 22, elevation: 2, shadowColor: '#0F1E36', shadowOpacity: 0.08, shadowRadius: 8 }}>
         <Ionicons name={slide.extras[0]} size={22} color="#F59E0B" />
       </View>
-      <View className="absolute items-center justify-center rounded-full bg-brand-navy" style={{ width: 44, height: 44, bottom: 34, left: 20 }}>
+      <View className="absolute items-center justify-center rounded-full bg-brand-navy dark:bg-surface-3" style={{ width: 44, height: 44, bottom: 34, left: 20 }}>
         <Ionicons name={slide.extras[1]} size={20} color="#FFFFFF" />
       </View>
-      <View className="absolute flex-row items-center gap-1.5 rounded-full bg-white px-3 py-1.5" style={{ bottom: 4, elevation: 2, shadowColor: '#0F1E36', shadowOpacity: 0.08, shadowRadius: 8 }}>
+      <View className="absolute flex-row items-center gap-1.5 rounded-full bg-surface px-3 py-1.5" style={{ bottom: 4, elevation: 2, shadowColor: '#0F1E36', shadowOpacity: 0.08, shadowRadius: 8 }}>
         <View className="rounded-full bg-brand-emerald" style={{ width: 7, height: 7 }} />
-        <Text className="font-jakarta-semibold text-[12px] text-brand-navy">{slide.chip}</Text>
+        <Text className="font-jakarta-semibold text-[12px] text-ink">{slide.chip}</Text>
       </View>
     </View>
   );
@@ -108,7 +108,7 @@ export function IntroScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
       <View className="h-14 flex-row items-center justify-between px-5">
         <View className="flex-row items-center gap-2">
           <View className="size-8 items-center justify-center rounded-[10px] bg-brand-amber">
@@ -117,8 +117,8 @@ export function IntroScreen() {
           <Text className="font-jakarta-extrabold text-[17px] tracking-[-0.4px] text-brand-navy">iPasada</Text>
         </View>
         {!last && (
-          <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel="Skip intro" hitSlop={10} className="rounded-full px-3 py-1.5 active:bg-slate-100">
-            <Text className="font-jakarta-semibold text-[15px] text-slate-500">Skip</Text>
+          <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel="Skip intro" hitSlop={10} className="rounded-full px-3 py-1.5 active:bg-surface-3">
+            <Text className="font-jakarta-semibold text-[15px] text-muted">Skip</Text>
           </Pressable>
         )}
       </View>
@@ -140,18 +140,18 @@ export function IntroScreen() {
           <View style={{ width, height: height || undefined }} className="items-center justify-center px-8" accessibilityLabel={`Slide ${i + 1} of ${SLIDES.length}`}>
             <View className="w-full max-w-[420px] items-center">
               <Illustration slide={item} />
-              <Text accessibilityRole="header" className="mt-10 text-center font-jakarta-extrabold text-[26px] leading-[32px] tracking-[-0.6px] text-brand-navy">
+              <Text accessibilityRole="header" className="mt-10 text-center font-jakarta-extrabold text-[26px] leading-[32px] tracking-[-0.6px] text-ink">
                 {item.title}
               </Text>
-              <Text className="mt-3 text-center font-jakarta text-base leading-6 text-slate-500">{item.body}</Text>
+              <Text className="mt-3 text-center font-jakarta text-base leading-6 text-muted">{item.body}</Text>
               {item.steps && (
-                <View className="mt-5 w-full gap-3 rounded-2xl bg-brand-canvas p-4">
+                <View className="mt-5 w-full gap-3 rounded-2xl bg-canvas p-4">
                   {item.steps.map((s, n) => (
                     <View key={s} className="flex-row items-center gap-3">
-                      <View className="items-center justify-center rounded-full bg-brand-navy" style={{ width: 28, height: 28 }}>
+                      <View className="items-center justify-center rounded-full bg-brand-navy dark:bg-surface-3" style={{ width: 28, height: 28 }}>
                         <Text className="font-jakarta-bold text-[13px] text-white">{n + 1}</Text>
                       </View>
-                      <Text className="flex-1 font-jakarta-medium text-[15px] text-brand-navy">{s}</Text>
+                      <Text className="flex-1 font-jakarta-medium text-[15px] text-ink">{s}</Text>
                     </View>
                   ))}
                 </View>
@@ -164,7 +164,7 @@ export function IntroScreen() {
       <View className="w-full max-w-[420px] gap-6 self-center px-6 pb-4 pt-2">
         <View className="flex-row justify-center gap-2" accessibilityLabel={`Slide ${index + 1} of ${SLIDES.length}`}>
           {SLIDES.map((s, i) => (
-            <View key={s.key} className={`h-2 rounded-full ${i === index ? 'w-6 bg-brand-amber' : 'w-2 bg-slate-200'}`} />
+            <View key={s.key} className={`h-2 rounded-full ${i === index ? 'w-6 bg-brand-amber' : 'w-2 bg-line'}`} />
           ))}
         </View>
         <Pressable
@@ -173,7 +173,7 @@ export function IntroScreen() {
           className="flex-row items-center justify-center gap-2 rounded-xl bg-brand-amber px-4 py-4 active:scale-[0.98]"
         >
           <Text className="font-jakarta-bold text-base text-brand-navy">{last ? 'Get started' : 'Next'}</Text>
-          <Ionicons name={last ? 'checkmark' : 'arrow-forward'} size={18} color="#0F1E36" />
+          <Ionicons name={last ? 'checkmark' : 'arrow-forward'} size={18} className="text-brand-navy" />
         </Pressable>
       </View>
     </SafeAreaView>

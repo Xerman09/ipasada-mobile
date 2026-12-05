@@ -10,7 +10,7 @@ function Photo({ url, label }: { url: string | null | undefined; label: string }
   return (
     <Pressable onPress={() => void Linking.openURL(url)} accessibilityRole="imagebutton" accessibilityLabel={`${label}. Opens the full photo.`} className="flex-1 gap-1">
       <Image source={{ uri: url }} style={{ width: '100%', aspectRatio: 1.2, borderRadius: 12 }} resizeMode="cover" />
-      <Text className="text-xs text-slate-500">{label}</Text>
+      <Text className="text-xs text-muted">{label}</Text>
     </Pressable>
   );
 }
@@ -32,31 +32,31 @@ export function ErrandStatusCard({ errand }: { errand: Errand }) {
         : 'Your driver will pick up the parcel';
 
   return (
-    <View className="gap-3 rounded-2xl border border-brand-emerald/40 bg-white p-4" accessibilityLiveRegion="polite">
+    <View className="gap-3 rounded-2xl border border-brand-emerald/40 bg-surface p-4" accessibilityLiveRegion="polite">
       <View className="flex-row items-center gap-2">
-        <Ionicons name={pabili ? 'bag-handle-outline' : 'cube-outline'} size={20} color="#047857" />
-        <Text className="flex-1 font-jakarta-semibold text-[15px] text-brand-navy">
+        <Ionicons name={pabili ? 'bag-handle-outline' : 'cube-outline'} size={20} className="text-emerald-700 dark:text-emerald-300" />
+        <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">
           {ERRAND_LABELS[errand.kind]} · {step}
         </Text>
       </View>
-      {errand.items && <Text className="text-sm text-slate-700">{errand.items}</Text>}
+      {errand.items && <Text className="text-sm text-ink-2">{errand.items}</Text>}
       {!pabili && errand.recipient_name && (
-        <Text className="text-sm text-slate-600">
+        <Text className="text-sm text-ink-3">
           For {errand.recipient_name}
           {errand.recipient_phone ? ` · ${errand.recipient_phone}` : ''}
         </Text>
       )}
       {pabili && (
-        <View className="gap-1 rounded-xl bg-slate-50 p-3">
+        <View className="gap-1 rounded-xl bg-surface-2 p-3">
           {errand.item_cost != null ? (
             <>
-              <Text className="text-sm text-slate-700">Items cost {peso(errand.item_cost)} (receipt in the photo)</Text>
+              <Text className="text-sm text-ink-2">Items cost {peso(errand.item_cost)} (receipt in the photo)</Text>
               {errand.amount_due != null && (
-                <Text className="font-jakarta-semibold text-[15px] text-brand-navy">Pay {peso(errand.amount_due)} in cash at delivery</Text>
+                <Text className="font-jakarta-semibold text-[15px] text-ink">Pay {peso(errand.amount_due)} in cash at delivery</Text>
               )}
             </>
           ) : (
-            <Text className="text-sm text-slate-700">
+            <Text className="text-sm text-ink-2">
               Budget up to {peso(errand.budget ?? 0)}. You pay the items back in cash with the fare.
             </Text>
           )}

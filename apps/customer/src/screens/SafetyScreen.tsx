@@ -38,27 +38,27 @@ export function SafetyScreen() {
   const full = list.length >= MAX_CONTACTS;
 
   return (
-    <ScrollView className="flex-1 bg-brand-canvas" contentContainerClassName="gap-4 p-4" keyboardShouldPersistTaps="handled">
-      <View className="rounded-2xl border border-slate-200 bg-white p-4">
-        <Text className="text-base font-semibold text-brand-navy">{t('account.contacts')}</Text>
-        <Text className="mt-1 text-sm text-slate-600">{t('safety.about', { max: MAX_CONTACTS })}</Text>
+    <ScrollView className="flex-1 bg-canvas" contentContainerClassName="gap-4 p-4" keyboardShouldPersistTaps="handled">
+      <View className="rounded-2xl border border-line bg-surface p-4">
+        <Text className="text-base font-semibold text-ink">{t('account.contacts')}</Text>
+        <Text className="mt-1 text-sm text-ink-3">{t('safety.about', { max: MAX_CONTACTS })}</Text>
 
         {contacts.isLoading ? (
           <ActivityIndicator className="mt-4 self-start" color="#F59E0B" />
         ) : list.length === 0 ? (
-          <Text className="mt-4 text-sm text-slate-500">{t('safety.none')}</Text>
+          <Text className="mt-4 text-sm text-muted">{t('safety.none')}</Text>
         ) : (
           list.map((c) => (
-            <View key={c.id} className="mt-3 flex-row items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+            <View key={c.id} className="mt-3 flex-row items-center justify-between rounded-xl bg-surface-2 px-3 py-2.5">
               <View>
-                <Text className="text-sm font-medium text-brand-navy">
+                <Text className="text-sm font-medium text-ink">
                   {c.contact_name}
-                  {c.relationship ? <Text className="font-normal text-slate-500"> · {c.relationship}</Text> : null}
+                  {c.relationship ? <Text className="font-normal text-muted"> · {c.relationship}</Text> : null}
                 </Text>
-                <Text className="text-sm text-slate-500">{c.contact_phone}</Text>
+                <Text className="text-sm text-muted">{c.contact_phone}</Text>
               </View>
               <Pressable onPress={() => remove.mutate(c.id)} accessibilityRole="button" accessibilityLabel={t('safety.removeName', { name: c.contact_name })} hitSlop={8}>
-                <Text className="text-sm font-medium text-brand-crimson">{t('safety.remove')}</Text>
+                <Text className="text-sm font-medium text-brand-crimson dark:text-red-400">{t('safety.remove')}</Text>
               </Pressable>
             </View>
           ))
@@ -66,15 +66,15 @@ export function SafetyScreen() {
       </View>
 
       {!full && (
-        <View className="gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-          <Text className="text-base font-semibold text-brand-navy">{t('safety.add')}</Text>
+        <View className="gap-3 rounded-2xl border border-line bg-surface p-4">
+          <Text className="text-base font-semibold text-ink">{t('safety.add')}</Text>
           <TextInput
             value={name}
             onChangeText={setName}
             placeholder={t('safety.name')}
             placeholderTextColor="#94A3B8"
             accessibilityLabel={t('safety.name')}
-            className="rounded-xl border border-slate-300 px-3 py-3 text-base text-brand-navy"
+            className="rounded-xl border border-line-strong px-3 py-3 text-base text-ink"
           />
           <TextInput
             value={relationship}
@@ -83,7 +83,7 @@ export function SafetyScreen() {
             placeholderTextColor="#94A3B8"
             accessibilityLabel={t('safety.relationship')}
             maxLength={50}
-            className="rounded-xl border border-slate-300 px-3 py-3 text-base text-brand-navy"
+            className="rounded-xl border border-line-strong px-3 py-3 text-base text-ink"
           />
           <TextInput
             value={phone}
@@ -92,16 +92,16 @@ export function SafetyScreen() {
             placeholderTextColor="#94A3B8"
             keyboardType="phone-pad"
             accessibilityLabel={t('safety.phone')}
-            className="rounded-xl border border-slate-300 px-3 py-3 text-base text-brand-navy"
+            className="rounded-xl border border-line-strong px-3 py-3 text-base text-ink"
           />
-          {error && <Text className="text-sm text-brand-crimson">{error}</Text>}
+          {error && <Text className="text-sm text-brand-crimson dark:text-red-400">{error}</Text>}
           <Pressable
             onPress={() => add.mutate()}
             disabled={!name.trim() || !phone.trim() || add.isPending}
             accessibilityRole="button"
-            className={`items-center rounded-xl px-3 py-3 ${!name.trim() || !phone.trim() ? 'bg-slate-200' : 'bg-brand-amber active:scale-[0.98]'}`}
+            className={`items-center rounded-xl px-3 py-3 ${!name.trim() || !phone.trim() ? 'bg-line' : 'bg-brand-amber active:scale-[0.98]'}`}
           >
-            <Text className="text-base font-semibold text-brand-navy">{add.isPending ? t('common.saving') : t('safety.save')}</Text>
+            <Text className={`text-base font-semibold ${!name.trim() || !phone.trim() ? 'text-muted' : 'text-brand-navy'}`}>{add.isPending ? t('common.saving') : t('safety.save')}</Text>
           </Pressable>
         </View>
       )}

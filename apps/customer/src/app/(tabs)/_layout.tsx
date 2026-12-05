@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useTheme } from '@itrike/shared';
 import { Tabs } from 'expo-router';
 import { type ColorValue, View } from 'react-native';
 
@@ -31,19 +32,21 @@ function icon(name: IconName, active: IconName, tour?: string) {
 /** Signed-in passenger app: Ride, Safety, Account. */
 export default function TabsLayout() {
   const t = useT();
+  const { isDark, colors } = useTheme();
 
   return (
     <>
       <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: '#0F1E36' },
-        headerTintColor: '#FFFFFF',
+        headerStyle: { backgroundColor: isDark ? colors.surface : '#0F1E36' },
+        headerTintColor: isDark ? colors.ink : '#FFFFFF',
         headerShadowVisible: false,
         headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
-        tabBarStyle: { backgroundColor: '#FFFFFF', borderTopColor: '#F1F5F9' },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors['line-soft'] },
         tabBarLabelStyle: { fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 11 },
-        tabBarInactiveTintColor: '#94A3B8',
-        tabBarActiveTintColor: '#B45309',
+        tabBarInactiveTintColor: isDark ? colors.muted : colors.faint,
+        // amber-700 on white, amber-300 on the dark surface
+        tabBarActiveTintColor: isDark ? '#FCD34D' : '#B45309',
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'iPasada', headerShown: false, tabBarLabel: t('tab.ride'), tabBarIcon: icon('navigate-outline', 'navigate') }} />

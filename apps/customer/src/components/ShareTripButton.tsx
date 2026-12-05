@@ -26,7 +26,7 @@ export function ShareTripButton({ url, driverName, plate }: { url: string; drive
         accessibilityLabel={copied ? 'Live trip link copied' : 'Share live trip: copy the link'}
         className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-brand-sky bg-brand-sky/10 px-3 py-3 active:opacity-80"
       >
-        <Text className="text-base font-semibold text-brand-sky" accessibilityLiveRegion="polite">
+        <Text className="text-base font-semibold text-brand-sky dark:text-sky-400" accessibilityLiveRegion="polite">
           {copied ? '✓ Link copied' : 'Share live trip'}
         </Text>
       </Pressable>
@@ -35,9 +35,9 @@ export function ShareTripButton({ url, driverName, plate }: { url: string; drive
           onPress={() => Share.share({ message })}
           accessibilityRole="button"
           accessibilityLabel="Send the live trip link"
-          className="items-center justify-center rounded-xl border border-slate-300 px-4 active:opacity-80"
+          className="items-center justify-center rounded-xl border border-line-strong px-4 active:opacity-80"
         >
-          <Text className="text-base font-semibold text-brand-navy">Send…</Text>
+          <Text className="text-base font-semibold text-ink">Send…</Text>
         </Pressable>
       )}
     </View>

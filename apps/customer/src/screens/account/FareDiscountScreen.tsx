@@ -63,7 +63,7 @@ export function FareDiscountScreen() {
 
   if (status.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -80,11 +80,11 @@ export function FareDiscountScreen() {
   return (
     <AccountPage>
       {active && (
-        <View className="flex-row items-start gap-3 rounded-2xl bg-emerald-50 p-4">
-          <Ionicons name="checkmark-circle" size={22} color="#047857" />
+        <View className="flex-row items-start gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-400/10 p-4">
+          <Ionicons name="checkmark-circle" size={22} className="text-emerald-700 dark:text-emerald-300" />
           <View className="flex-1">
-            <Text className="font-jakarta-bold text-[15px] text-brand-navy">20% off every ride</Text>
-            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-600">
+            <Text className="font-jakarta-bold text-[15px] text-ink">20% off every ride</Text>
+            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-ink-3">
               {TITLE[active.discount_type]} discount{active.expires_on ? `, until ${longDate(active.expires_on)}` : ''}. It’s already taken off the fares you see.
             </Text>
           </View>
@@ -95,10 +95,10 @@ export function FareDiscountScreen() {
         <Section title="Your request">
           <View className="gap-2 p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="font-jakarta-bold text-[15px] text-brand-navy">{TITLE[latest.discount_type]}</Text>
+              <Text className="font-jakarta-bold text-[15px] text-ink">{TITLE[latest.discount_type]}</Text>
               <Badge label="Being checked" tone="amber" />
             </View>
-            <Text className="font-jakarta text-[13px] leading-5 text-slate-500">
+            <Text className="font-jakarta text-[13px] leading-5 text-muted">
               ID ending in {latest.id_number_last4}. We usually check within a day and will notify you.
             </Text>
           </View>
@@ -106,10 +106,10 @@ export function FareDiscountScreen() {
       )}
 
       {rejected && latest && !formOpen && (
-        <View className="gap-1 rounded-2xl bg-red-50 p-4">
-          <Text className="font-jakarta-bold text-[15px] text-brand-crimson">We couldn’t approve your {TITLE[latest.discount_type].toLowerCase()} discount</Text>
-          {latest.rejection_reason && <Text className="font-jakarta text-[13px] leading-5 text-red-700">{latest.rejection_reason}</Text>}
-          <Text className="font-jakarta text-[13px] leading-5 text-red-700">Fix it below and send it again.</Text>
+        <View className="gap-1 rounded-2xl bg-red-50 dark:bg-red-400/10 p-4">
+          <Text className="font-jakarta-bold text-[15px] text-brand-crimson dark:text-red-400">We couldn’t approve your {TITLE[latest.discount_type].toLowerCase()} discount</Text>
+          {latest.rejection_reason && <Text className="font-jakarta text-[13px] leading-5 text-red-700 dark:text-red-300">{latest.rejection_reason}</Text>}
+          <Text className="font-jakarta text-[13px] leading-5 text-red-700 dark:text-red-300">Fix it below and send it again.</Text>
         </View>
       )}
 
@@ -124,11 +124,11 @@ export function FareDiscountScreen() {
                   onPress={() => setType(t.id)}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on }}
-                  className={`flex-row items-center gap-3 px-4 py-3.5 active:bg-slate-50 ${i === TYPES.length - 1 ? '' : 'border-b border-slate-100'}`}
+                  className={`flex-row items-center gap-3 px-4 py-3.5 active:bg-surface-2 ${i === TYPES.length - 1 ? '' : 'border-b border-line-soft'}`}
                 >
                   <View className="flex-1">
-                    <Text className="font-jakarta-semibold text-[15px] text-brand-navy">{t.title}</Text>
-                    <Text className="font-jakarta text-[13px] text-slate-500">{t.hint}</Text>
+                    <Text className="font-jakarta-semibold text-[15px] text-ink">{t.title}</Text>
+                    <Text className="font-jakarta text-[13px] text-muted">{t.hint}</Text>
                   </View>
                   <View
                     className="rounded-full border-2"
@@ -154,7 +154,7 @@ export function FareDiscountScreen() {
                 <View className="gap-2">
                   <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.6, borderRadius: 12 }} resizeMode="cover" accessibilityLabel="Your ID photo" />
                   <Pressable onPress={() => setPhoto(null)} accessibilityRole="button" className="self-start">
-                    <Text className="font-jakarta-semibold text-[14px] text-amber-700">Take it again</Text>
+                    <Text className="font-jakarta-semibold text-[14px] text-amber-700 dark:text-amber-300">Take it again</Text>
                   </Pressable>
                 </View>
               ) : (
@@ -168,7 +168,7 @@ export function FareDiscountScreen() {
 
           <ErrorBox message={error} />
           <PillButton label={send.isPending ? 'Sending…' : 'Send for checking'} onPress={() => send.mutate()} disabled={!valid || send.isPending} />
-          <Text className="px-1 font-jakarta text-[13px] leading-5 text-slate-500">Carry the same ID when you ride. Using someone else’s ID can get your account suspended.</Text>
+          <Text className="px-1 font-jakarta text-[13px] leading-5 text-muted">Carry the same ID when you ride. Using someone else’s ID can get your account suspended.</Text>
         </>
       ) : (
         <PillButton label={active ? 'Change or renew my discount' : 'Send a different ID'} variant="secondary" onPress={() => setFormOpen(true)} />

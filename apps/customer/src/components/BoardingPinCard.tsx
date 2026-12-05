@@ -7,12 +7,12 @@ import { Text } from '@itrike/shared';
  */
 export function BoardingPinCard({ pin }: { pin: string }) {
   return (
-    <View className="items-center gap-2 rounded-3xl bg-brand-navy px-5 py-6" accessible accessibilityLabel={`Boarding PIN ${pin.split('').join(' ')}`}>
+    <View className="items-center gap-2 rounded-3xl bg-brand-navy dark:bg-surface-3 px-5 py-6" accessible accessibilityLabel={`Boarding PIN ${pin.split('').join(' ')}`}>
       <Text className="text-xs font-semibold uppercase tracking-widest text-slate-300">Boarding PIN</Text>
       <View className="flex-row gap-3">
         {pin.split('').map((digit, i) => (
-          <View key={i} className="h-16 w-12 items-center justify-center rounded-xl bg-white">
-            <Text className="text-4xl font-bold text-brand-navy" style={{ fontVariant: ['tabular-nums'] }}>
+          <View key={i} className="h-16 w-12 items-center justify-center rounded-xl bg-surface">
+            <Text className="text-4xl font-bold text-ink" style={{ fontVariant: ['tabular-nums'] }}>
               {digit}
             </Text>
           </View>

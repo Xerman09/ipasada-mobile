@@ -13,7 +13,7 @@ export function LegalScreen() {
       {/* The document shows its own large title. */}
       <Stack.Screen options={{ title: '' }} />
       <LegalDocumentView doc={document} />
-      <Text className="px-1 font-jakarta text-[13px] leading-5 text-slate-500">This is the version in effect now.</Text>
+      <Text className="px-1 font-jakarta text-[13px] leading-5 text-muted">This is the version in effect now.</Text>
     </AccountPage>
   );
 }

@@ -11,7 +11,7 @@ export function AccountPage({ children, edges = false }: { children: ReactNode; 
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
-      className="flex-1 bg-brand-canvas"
+      className="flex-1 bg-canvas"
       contentContainerClassName="gap-6 px-4 pt-4"
       contentContainerStyle={{ paddingTop: edges ? insets.top + 16 : undefined, paddingBottom: insets.bottom + 32 }}
       keyboardShouldPersistTaps="handled"
@@ -25,10 +25,10 @@ export function AccountPage({ children, edges = false }: { children: ReactNode; 
 export function Section({ title, footer, children }: { title?: string; footer?: ReactNode; children: ReactNode }) {
   return (
     <View>
-      {title && <Text className="mb-2 px-1 font-jakarta-bold text-[12px] uppercase tracking-[0.8px] text-slate-500">{title}</Text>}
-      <View className="overflow-hidden rounded-2xl border border-slate-100 bg-white">{children}</View>
+      {title && <Text className="mb-2 px-1 font-jakarta-bold text-[12px] uppercase tracking-[0.8px] text-muted">{title}</Text>}
+      <View className="overflow-hidden rounded-2xl border border-line-soft bg-surface">{children}</View>
       {footer && typeof footer === 'string' ? (
-        <Text className="mt-2 px-1 font-jakarta text-[13px] leading-5 text-slate-500">{footer}</Text>
+        <Text className="mt-2 px-1 font-jakarta text-[13px] leading-5 text-muted">{footer}</Text>
       ) : (
         footer
       )}
@@ -39,19 +39,18 @@ export function Section({ title, footer, children }: { title?: string; footer?: 
 type Tone = 'neutral' | 'amber' | 'emerald' | 'crimson' | 'sky';
 
 const BADGE: Record<Tone, { box: string; text: string }> = {
-  neutral: { box: 'bg-slate-100', text: 'text-slate-600' },
-  amber: { box: 'bg-amber-100', text: 'text-amber-800' },
-  emerald: { box: 'bg-emerald-50', text: 'text-emerald-700' },
-  crimson: { box: 'bg-red-50', text: 'text-brand-crimson' },
-  sky: { box: 'bg-sky-50', text: 'text-sky-700' },
+  neutral: { box: 'bg-surface-3', text: 'text-ink-3' },
+  amber: { box: 'bg-amber-100 dark:bg-amber-400/15', text: 'text-amber-800 dark:text-amber-300' },
+  emerald: { box: 'bg-emerald-50 dark:bg-emerald-400/10', text: 'text-emerald-700 dark:text-emerald-300' },
+  crimson: { box: 'bg-red-50 dark:bg-red-400/10', text: 'text-brand-crimson dark:text-red-400' },
+  sky: { box: 'bg-sky-50 dark:bg-sky-400/10', text: 'text-sky-700 dark:text-sky-300' },
 };
 
 export function Badge({ label, tone = 'neutral', icon }: { label: string; tone?: Tone; icon?: IconName }) {
   const t = BADGE[tone];
-  const iconColor = { neutral: '#475569', amber: '#92400E', emerald: '#047857', crimson: '#DC2626', sky: '#0369A1' }[tone];
   return (
     <View className={`flex-row items-center gap-1 self-start rounded-full px-2.5 py-1 ${t.box}`}>
-      {icon && <Ionicons name={icon} size={12} color={iconColor} />}
+      {icon && <Ionicons name={icon} size={12} className={t.text} />}
       <Text className={`font-jakarta-semibold text-[12px] ${t.text}`}>{label}</Text>
     </View>
   );
@@ -85,31 +84,31 @@ export function Row({
   disabled?: boolean;
 }) {
   const body = (
-    <View className={`min-h-[56px] flex-row items-center gap-3 px-4 py-3 ${last ? '' : 'border-b border-slate-100'}`}>
+    <View className={`min-h-[56px] flex-row items-center gap-3 px-4 py-3 ${last ? '' : 'border-b border-line-soft'}`}>
       {icon && (
-        <View className={`size-9 items-center justify-center rounded-full ${destructive ? 'bg-red-50' : 'bg-slate-100'}`}>
-          <Ionicons name={icon} size={18} color={destructive ? '#DC2626' : '#0F1E36'} />
+        <View className={`size-9 items-center justify-center rounded-full ${destructive ? 'bg-red-50 dark:bg-red-400/10' : 'bg-surface-3'}`}>
+          <Ionicons name={icon} size={18} className={destructive ? 'text-brand-crimson dark:text-red-400' : 'text-ink'} />
         </View>
       )}
       <View className="flex-1">
-        <Text className={`font-jakarta-semibold text-[15px] ${destructive ? 'text-brand-crimson' : disabled ? 'text-slate-400' : 'text-brand-navy'}`}>
+        <Text className={`font-jakarta-semibold text-[15px] ${destructive ? 'text-brand-crimson dark:text-red-400' : disabled ? 'text-faint' : 'text-ink'}`}>
           {title}
         </Text>
-        {subtitle ? <Text className="mt-0.5 font-jakarta text-[13px] leading-[18px] text-slate-500">{subtitle}</Text> : null}
+        {subtitle ? <Text className="mt-0.5 font-jakarta text-[13px] leading-[18px] text-muted">{subtitle}</Text> : null}
       </View>
       {value ? (
-        <Text className="max-w-[55%] text-right font-jakarta-medium text-[14px] text-slate-600" numberOfLines={1}>
+        <Text className="max-w-[55%] text-right font-jakarta-medium text-[14px] text-ink-3" numberOfLines={1}>
           {value}
         </Text>
       ) : null}
       {right}
-      {onPress && !disabled && <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />}
+      {onPress && !disabled && <Ionicons name="chevron-forward" size={18} className="text-line-strong dark:text-faint" />}
     </View>
   );
 
   if (!onPress || disabled) return body;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} className="active:bg-slate-50">
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} className="active:bg-surface-2">
       {body}
     </Pressable>
   );
@@ -131,13 +130,13 @@ export function EmptyState({
 }) {
   return (
     <View className="items-center px-6 py-10">
-      <View className="size-20 items-center justify-center rounded-full bg-amber-50">
+      <View className="size-20 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-400/10">
         <View className="size-14 items-center justify-center rounded-full bg-brand-amber/20">
-          <Ionicons name={icon} size={28} color="#B45309" />
+          <Ionicons name={icon} size={28} className="text-amber-700 dark:text-amber-300" />
         </View>
       </View>
-      <Text className="mt-6 text-center font-jakarta-extrabold text-[20px] tracking-[-0.4px] text-brand-navy">{title}</Text>
-      <Text className="mt-2 text-center font-jakarta text-[15px] leading-[22px] text-slate-500">{body}</Text>
+      <Text className="mt-6 text-center font-jakarta-extrabold text-[20px] tracking-[-0.4px] text-ink">{title}</Text>
+      <Text className="mt-2 text-center font-jakarta text-[15px] leading-[22px] text-muted">{body}</Text>
       {action && <PillButton label={action.label} onPress={action.onPress} className="mt-7" />}
       {children}
     </View>
@@ -158,13 +157,13 @@ export function PillButton({
   className?: string;
 }) {
   const box = disabled
-    ? 'bg-slate-200'
+    ? 'bg-line'
     : variant === 'primary'
       ? 'bg-brand-amber'
       : variant === 'danger'
         ? 'bg-brand-crimson'
-        : 'border border-slate-200 bg-white';
-  const text = disabled ? 'text-slate-400' : variant === 'danger' ? 'text-white' : 'text-brand-navy';
+        : 'border border-line bg-surface';
+  const text = disabled ? 'text-faint' : variant === 'danger' ? 'text-white' : variant === 'primary' ? 'text-brand-navy' : 'text-ink';
   return (
     <Pressable
       onPress={onPress}
@@ -181,9 +180,9 @@ export function PillButton({
 /** A note explaining that something needs more backend work, so a placeholder never looks broken. */
 export function SoonNote({ children }: { children: string }) {
   return (
-    <View className="flex-row items-start gap-2 rounded-2xl bg-slate-100 px-4 py-3">
-      <Ionicons name="time-outline" size={16} color="#64748B" style={{ marginTop: 1 }} />
-      <Text className="flex-1 font-jakarta text-[13px] leading-5 text-slate-600">{children}</Text>
+    <View className="flex-row items-start gap-2 rounded-2xl bg-surface-3 px-4 py-3">
+      <Ionicons name="time-outline" size={16} className="text-muted" style={{ marginTop: 1 }} />
+      <Text className="flex-1 font-jakarta text-[13px] leading-5 text-ink-3">{children}</Text>
     </View>
   );
 }
@@ -215,12 +214,12 @@ export function ConfirmSheet({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable className="flex-1 justify-end bg-black/40" onPress={onCancel} accessibilityRole="button" accessibilityLabel="Close">
         <Pressable
-          className="gap-3 rounded-t-3xl bg-white px-5 pt-6"
+          className="gap-3 rounded-t-3xl bg-surface px-5 pt-6"
           style={{ paddingBottom: insets.bottom + 20 }}
           onPress={(e) => e.stopPropagation()}
         >
-          <Text className="font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-brand-navy">{title}</Text>
-          {body && <Text className="font-jakarta text-[15px] leading-[22px] text-slate-500">{body}</Text>}
+          <Text className="font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-ink">{title}</Text>
+          {body && <Text className="font-jakarta text-[15px] leading-[22px] text-muted">{body}</Text>}
           <PillButton label={busy ? 'Please wait…' : confirmLabel} onPress={onConfirm} disabled={busy} variant={destructive ? 'danger' : 'primary'} className="mt-3" />
           <PillButton label={cancelLabel} onPress={onCancel} variant="secondary" />
         </Pressable>

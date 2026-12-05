@@ -65,11 +65,11 @@ export function AdCard({ placement, at, variant = 'card', className = '' }: Prop
 
   const sponsored = (
     <View className="flex-row items-center gap-1.5">
-      <Text className="rounded-full bg-slate-100 px-1.5 py-0.5 font-jakarta-semibold text-[10px] uppercase tracking-wide text-slate-500">
+      <Text className="rounded-full bg-surface-3 px-1.5 py-0.5 font-jakarta-semibold text-[10px] uppercase tracking-wide text-muted">
         {t('ads.sponsored')}
       </Text>
       {ad.sponsor && (
-        <Text className="flex-1 font-jakarta text-[12px] text-slate-500" numberOfLines={1}>
+        <Text className="flex-1 font-jakarta text-[12px] text-muted" numberOfLines={1}>
           {ad.sponsor}
         </Text>
       )}
@@ -77,7 +77,7 @@ export function AdCard({ placement, at, variant = 'card', className = '' }: Prop
   );
   const close = (
     <Pressable onPress={hide} accessibilityRole="button" accessibilityLabel={t('ads.hide')} hitSlop={10} className="p-0.5 active:opacity-60">
-      <Ionicons name="close" size={16} color="#94A3B8" />
+      <Ionicons name="close" size={16} className="text-faint" />
     </Pressable>
   );
   const button = ad.cta_label && ad.cta_url && (
@@ -88,19 +88,19 @@ export function AdCard({ placement, at, variant = 'card', className = '' }: Prop
 
   if (variant === 'compact') {
     return (
-      <View ref={ref} collapsable={false} className={`flex-row gap-3 rounded-2xl border border-slate-200 bg-white p-2.5 ${className}`} accessibilityLabel={`${t('ads.sponsored')}: ${ad.title}`}>
-        {image && <Image source={{ uri: image }} accessibilityIgnoresInvertColors className="h-[60px] w-[96px] rounded-xl bg-slate-100" resizeMode="cover" />}
+      <View ref={ref} collapsable={false} className={`flex-row gap-3 rounded-2xl border border-line bg-surface p-2.5 ${className}`} accessibilityLabel={`${t('ads.sponsored')}: ${ad.title}`}>
+        {image && <Image source={{ uri: image }} accessibilityIgnoresInvertColors className="h-[60px] w-[96px] rounded-xl bg-surface-3" resizeMode="cover" />}
         <View className="flex-1 gap-0.5">
           <View className="flex-row items-start gap-1">
             <View className="flex-1">{sponsored}</View>
             {close}
           </View>
           <Pressable onPress={open} disabled={!ad.cta_url} accessibilityRole={ad.cta_url ? 'link' : undefined}>
-            <Text className="font-jakarta-bold text-[14px] leading-[18px] text-brand-navy" numberOfLines={2}>
+            <Text className="font-jakarta-bold text-[14px] leading-[18px] text-ink" numberOfLines={2}>
               {ad.title}
             </Text>
             {ad.cta_label && ad.cta_url && (
-              <Text className="mt-0.5 font-jakarta-semibold text-[12px] text-amber-700">{ad.cta_url.startsWith('tel:') ? t('ads.call') : t('ads.learnMore')} ›</Text>
+              <Text className="mt-0.5 font-jakarta-semibold text-[12px] text-amber-700 dark:text-amber-300">{ad.cta_url.startsWith('tel:') ? t('ads.call') : t('ads.learnMore')} ›</Text>
             )}
           </Pressable>
         </View>
@@ -109,15 +109,15 @@ export function AdCard({ placement, at, variant = 'card', className = '' }: Prop
   }
 
   return (
-    <View ref={ref} collapsable={false} className={`overflow-hidden rounded-2xl border border-slate-200 bg-white ${className}`} accessibilityLabel={`${t('ads.sponsored')}: ${ad.title}`}>
-      {image && <Image source={{ uri: image }} accessibilityIgnoresInvertColors className="aspect-[2/1] w-full bg-slate-100" resizeMode="cover" />}
+    <View ref={ref} collapsable={false} className={`overflow-hidden rounded-2xl border border-line bg-surface ${className}`} accessibilityLabel={`${t('ads.sponsored')}: ${ad.title}`}>
+      {image && <Image source={{ uri: image }} accessibilityIgnoresInvertColors className="aspect-[2/1] w-full bg-surface-3" resizeMode="cover" />}
       <View className="gap-1.5 p-3.5">
         <View className="flex-row items-center gap-1">
           <View className="flex-1">{sponsored}</View>
           {close}
         </View>
-        <Text className="font-jakarta-bold text-[15px] text-brand-navy">{ad.title}</Text>
-        {ad.body && <Text className="font-jakarta text-[13px] leading-[19px] text-slate-600">{ad.body}</Text>}
+        <Text className="font-jakarta-bold text-[15px] text-ink">{ad.title}</Text>
+        {ad.body && <Text className="font-jakarta text-[13px] leading-[19px] text-ink-3">{ad.body}</Text>}
         {button}
       </View>
     </View>

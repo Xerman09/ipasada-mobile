@@ -58,14 +58,14 @@ export function BookingScreen() {
 
   if (query.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
   }
   if (!query.data) {
     return (
-      <View className="flex-1 gap-4 bg-brand-canvas p-5">
+      <View className="flex-1 gap-4 bg-canvas p-5">
         <ErrorBox message={authErrorMessage(query.error)} />
         <PrimaryButton label={t('common.tryAgain')} onPress={() => query.refetch()} />
       </View>
@@ -108,16 +108,16 @@ export function BookingScreen() {
   const showPin = booking.status === 'PENDING' || booking.status === 'ACCEPTED';
 
   return (
-    <ScrollView className="flex-1 bg-brand-canvas" contentContainerClassName="gap-4 p-5">
+    <ScrollView className="flex-1 bg-canvas" contentContainerClassName="gap-4 p-5">
       <View className="flex-row justify-end">
         <LiveBadge />
       </View>
-      <View className="gap-2 rounded-2xl border border-slate-200 bg-white p-4" accessibilityLiveRegion="polite">
+      <View className="gap-2 rounded-2xl border border-line bg-surface p-4" accessibilityLiveRegion="polite">
         <View className="flex-row items-center gap-3">
           {searching && <ActivityIndicator color="#F59E0B" />}
-          <Text className="flex-1 text-xl font-semibold text-brand-navy">{title}</Text>
+          <Text className="flex-1 text-xl font-semibold text-ink">{title}</Text>
         </View>
-        <Text className="text-sm text-slate-600">{body}</Text>
+        <Text className="text-sm text-ink-3">{body}</Text>
       </View>
 
       {/* Phase 24: an errand has no boarding PIN; the driver takes photos instead. */}
@@ -132,17 +132,17 @@ export function BookingScreen() {
             setConfirmCancel(true);
           }}
           accessibilityRole="button"
-          className="items-center rounded-xl border border-slate-300 py-3 active:bg-slate-100"
+          className="items-center rounded-xl border border-line-strong py-3 active:bg-surface-3"
         >
-          <Text className="text-base font-semibold text-brand-crimson">{t('booking.cancel')}</Text>
+          <Text className="text-base font-semibold text-brand-crimson dark:text-red-400">{t('booking.cancel')}</Text>
         </Pressable>
       )}
-      {cancelError && <Text className="text-center text-sm text-brand-crimson">{cancelError}</Text>}
+      {cancelError && <Text className="text-center text-sm text-brand-crimson dark:text-red-400">{cancelError}</Text>}
 
-      <View className="gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
+      <View className="gap-1.5 rounded-2xl border border-line bg-surface p-4">
         <View className="flex-row justify-between">
-          <Text className="text-sm text-slate-600">{t('booking.fare', { ride })}</Text>
-          <Text className="text-sm font-semibold text-brand-navy">₱{booking.calculated_fare.toFixed(2)}</Text>
+          <Text className="text-sm text-ink-3">{t('booking.fare', { ride })}</Text>
+          <Text className="text-sm font-semibold text-ink">₱{booking.calculated_fare.toFixed(2)}</Text>
         </View>
         {booking.discount_amount_applied > 0 && (
           <Text className="text-xs text-brand-emerald">
@@ -150,18 +150,18 @@ export function BookingScreen() {
           </Text>
         )}
         {(booking.assistance?.length ?? 0) > 0 ? (
-          <Text className="text-xs text-slate-500">{t('booking.help', { help: booking.assistance!.map((a) => t(HELP_LABEL[a] ?? 'fare.help.baggage')).join(', ') })}</Text>
+          <Text className="text-xs text-muted">{t('booking.help', { help: booking.assistance!.map((a) => t(HELP_LABEL[a] ?? 'fare.help.baggage')).join(', ') })}</Text>
         ) : (
-          booking.has_baggage && <Text className="text-xs text-slate-500">{t('booking.bags')}</Text>
+          booking.has_baggage && <Text className="text-xs text-muted">{t('booking.bags')}</Text>
         )}
         {booking.errand && booking.errand.errand_fee > 0 && (
-          <Text className="text-xs text-slate-500">{t('booking.errandFee', { fee: booking.errand.errand_fee.toFixed(2) })}</Text>
+          <Text className="text-xs text-muted">{t('booking.errandFee', { fee: booking.errand.errand_fee.toFixed(2) })}</Text>
         )}
       </View>
 
       {booking.status === 'COMPLETED' &&
         (booking.rating ? (
-          <Text className="text-center text-sm text-slate-600">
+          <Text className="text-center text-sm text-ink-3">
             {t('booking.rated', { stars: '★'.repeat(booking.rating) + '☆'.repeat(5 - booking.rating) })}
           </Text>
         ) : (
@@ -171,8 +171,8 @@ export function BookingScreen() {
       {booking.status === 'COMPLETED' && (!!booking.rating || !ratingOpen) && <AdCard placement="TRIP_DONE" />}
 
       {(booking.status === 'CANCELLED' || booking.status === 'COMPLETED') && (
-        <Pressable onPress={() => router.dismissTo('/')} accessibilityRole="button" className="items-center rounded-xl border border-slate-300 py-3">
-          <Text className="text-base font-semibold text-brand-navy">{t('booking.backToMap')}</Text>
+        <Pressable onPress={() => router.dismissTo('/')} accessibilityRole="button" className="items-center rounded-xl border border-line-strong py-3">
+          <Text className="text-base font-semibold text-ink">{t('booking.backToMap')}</Text>
         </Pressable>
       )}
 

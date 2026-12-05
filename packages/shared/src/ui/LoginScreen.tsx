@@ -82,7 +82,7 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
   };
 
   return (
-    <SafeAreaView className={`flex-1 ${dark ? 'bg-brand-navy' : 'bg-white'}`}>
+    <SafeAreaView className={`flex-1 ${dark ? 'bg-brand-navy' : 'bg-surface'}`}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView contentContainerClassName="grow px-6 pb-6 pt-10" keyboardShouldPersistTaps="handled">
           <View className="w-full max-w-[420px] flex-1 self-center">
@@ -94,7 +94,7 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
               {badge && <Text className="font-jakarta-semibold text-[19px] tracking-[-0.2px] text-brand-amber">{badge}</Text>}
             </View>
 
-            <Text className={`mt-14 text-center font-jakarta-extrabold text-[34px] leading-[40px] tracking-[-1px] ${dark ? 'text-white' : 'text-brand-navy'}`}>
+            <Text className={`mt-14 text-center font-jakarta-extrabold text-[34px] leading-[40px] tracking-[-1px] ${dark ? 'text-white' : 'text-ink'}`}>
               {title}
             </Text>
             <Text className="mt-2.5 text-center font-jakarta text-[16px] leading-[24px]" style={{ color: muted }}>
@@ -149,7 +149,7 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
                 <View className="gap-3">
                   <View className="flex-row gap-2.5">
                     <Ionicons name="shield-checkmark-outline" size={18} color={dark ? '#F59E0B' : '#B45309'} />
-                    <Text className={`flex-1 font-jakarta text-[14px] leading-5 ${dark ? 'text-slate-300' : 'text-slate-600'}`}>{codeStep.message}</Text>
+                    <Text className={`flex-1 font-jakarta text-[14px] leading-5 ${dark ? 'text-slate-300' : 'text-ink-3'}`}>{codeStep.message}</Text>
                   </View>
                   <Field
                     dark={dark}
@@ -167,18 +167,18 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
                     onSubmitEditing={submit}
                   />
                   {codeStep.mockCode && (
-                    <Text className={`font-jakarta text-[13px] ${dark ? 'text-sky-300' : 'text-brand-sky'}`}>
+                    <Text className={`font-jakarta text-[13px] ${dark ? 'text-sky-300' : 'text-brand-sky dark:text-sky-400'}`}>
                       Local test server: the code is {codeStep.mockCode}. Real phones get it by SMS.
                     </Text>
                   )}
                   <Pressable onPress={() => void run()} disabled={busy} accessibilityRole="button" hitSlop={8} className="self-start">
-                    <Text className={`font-jakarta-semibold text-[14px] ${dark ? 'text-white' : 'text-brand-navy'}`}>Send a new code</Text>
+                    <Text className={`font-jakarta-semibold text-[14px] ${dark ? 'text-white' : 'text-ink'}`}>Send a new code</Text>
                   </Pressable>
                 </View>
               )}
 
               {error && (
-                <Text accessibilityRole="alert" className={`font-jakarta-medium text-[14px] leading-5 ${dark ? 'text-red-300' : 'text-brand-crimson'}`}>
+                <Text accessibilityRole="alert" className={`font-jakarta-medium text-[14px] leading-5 ${dark ? 'text-red-300' : 'text-brand-crimson dark:text-red-400'}`}>
                   {error}
                 </Text>
               )}
@@ -193,12 +193,12 @@ export function LoginScreen({ badge, title, subtitle, tone, footer }: Props) {
               accessibilityLabel="Sign in"
               accessibilityState={{ disabled: !canSubmit, busy }}
               className={`h-14 flex-row items-center justify-center gap-2 rounded-full active:opacity-80 ${
-                canSubmit || busy ? 'bg-brand-amber' : dark ? 'bg-white/10' : 'bg-slate-100'
+                canSubmit || busy ? 'bg-brand-amber' : dark ? 'bg-white/10' : 'bg-surface-3'
               }`}
             >
               {busy && <ActivityIndicator color={NAVY} />}
               <Text
-                className={`font-jakarta-bold text-[16px] tracking-[0.1px] ${canSubmit || busy ? 'text-brand-navy' : dark ? 'text-slate-500' : 'text-slate-400'}`}
+                className={`font-jakarta-bold text-[16px] tracking-[0.1px] ${canSubmit || busy ? 'text-brand-navy' : dark ? 'text-slate-500' : 'text-faint'}`}
               >
                 {busy ? 'Signing in' : codeStep ? 'Verify and sign in' : 'Sign in'}
               </Text>
@@ -227,11 +227,11 @@ function Field({ dark, id, label, prefix, trailing, ref, onFocus, onBlur, ...inp
 
   return (
     <View
-      className={`h-14 flex-row items-center rounded-2xl border px-4 ${dark ? 'bg-white/[0.06]' : 'bg-slate-100'} ${
+      className={`h-14 flex-row items-center rounded-2xl border px-4 ${dark ? 'bg-white/[0.06]' : 'bg-surface-3'} ${
         focused ? 'border-brand-amber' : 'border-transparent'
       }`}
     >
-      {prefix && <Text className={`mr-3 font-jakarta-semibold text-[17px] ${dark ? 'text-white' : 'text-brand-navy'}`}>{prefix}</Text>}
+      {prefix && <Text className={`mr-3 font-jakarta-semibold text-[17px] ${dark ? 'text-white' : 'text-ink'}`}>{prefix}</Text>}
       <TextInput
         ref={ref}
         nativeID={id}
@@ -246,7 +246,7 @@ function Field({ dark, id, label, prefix, trailing, ref, onFocus, onBlur, ...inp
           setFocused(false);
           onBlur?.(e);
         }}
-        className={`h-full flex-1 font-jakarta-medium text-[17px] ${dark ? 'text-white' : 'text-brand-navy'}`}
+        className={`h-full flex-1 font-jakarta-medium text-[17px] ${dark ? 'text-white' : 'text-ink'}`}
         style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
         {...input}
       />

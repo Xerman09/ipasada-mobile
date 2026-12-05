@@ -54,9 +54,9 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
 
   const rejection = isAxiosError(verify.error) ? (verify.error.response?.data as { reasons?: string[] } | undefined)?.reasons : undefined;
   const idLabel = ID_TYPE_LABELS[idType];
-  const card = t.dark ? 'border-white/10 bg-brand-slate' : 'border-slate-200 bg-white';
-  const outline = t.dark ? 'border-white/20' : 'border-slate-300';
-  const optionText = t.dark ? 'text-white' : 'text-brand-navy';
+  const card = t.dark ? 'border-white/10 bg-brand-slate' : 'border-line bg-surface';
+  const outline = t.dark ? 'border-white/20' : 'border-line-strong';
+  const optionText = t.dark ? 'text-white' : 'text-ink';
 
   const takeSelfie = async () => {
     const photo = await camera.current?.takePictureAsync({ quality: 0.7 });
@@ -172,9 +172,9 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
 
       {rejection?.length ? (
         <View className="gap-1 rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3">
-          <Text className={`text-sm font-semibold ${t.dark ? 'text-red-200' : 'text-brand-crimson'}`}>We could not verify you yet:</Text>
+          <Text className={`text-sm font-semibold ${t.dark ? 'text-red-200' : 'text-brand-crimson dark:text-red-400'}`}>We could not verify you yet:</Text>
           {rejection.map((r) => (
-            <Text key={r} className={`text-sm ${t.dark ? 'text-red-100' : 'text-brand-crimson'}`}>
+            <Text key={r} className={`text-sm ${t.dark ? 'text-red-100' : 'text-brand-crimson dark:text-red-400'}`}>
               • {r}
             </Text>
           ))}

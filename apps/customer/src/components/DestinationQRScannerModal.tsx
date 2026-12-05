@@ -50,29 +50,29 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close} presentationStyle="pageSheet">
-      <SafeAreaView className="flex-1 bg-brand-canvas" edges={['top', 'bottom']}>
+      <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
         <View className="flex-row items-center justify-between px-5 py-3">
-          <Text className="text-lg font-semibold text-brand-navy" accessibilityRole="header">
+          <Text className="text-lg font-semibold text-ink" accessibilityRole="header">
             Scan a destination poster
           </Text>
           <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close scanner" hitSlop={10}>
-            <Text className="text-base font-semibold text-brand-sky">Close</Text>
+            <Text className="text-base font-semibold text-brand-sky dark:text-sky-400">Close</Text>
           </Pressable>
         </View>
 
         <View className="flex-1 gap-4 px-5 pb-5">
           {result ? (
             result.qr_type === 'TERMINAL_CHECKIN' ? (
-              <View className="gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-                <Text className="text-base font-semibold text-brand-navy">This is a driver check-in code</Text>
-                <Text className="text-sm text-slate-600">Terminal posters are for tricycle drivers joining the queue. Look for the destination poster of the place you want to go.</Text>
+              <View className="gap-3 rounded-2xl border border-line bg-surface p-4">
+                <Text className="text-base font-semibold text-ink">This is a driver check-in code</Text>
+                <Text className="text-sm text-ink-3">Terminal posters are for tricycle drivers joining the queue. Look for the destination poster of the place you want to go.</Text>
                 <PrimaryButton label="Scan another poster" onPress={() => resolve.reset()} />
               </View>
             ) : (
-              <View className="gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-                <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500">Destination</Text>
-                <Text className="text-xl font-semibold text-brand-navy">{result.landmark_name}</Text>
-                {result.toda && <Text className="text-sm text-slate-600">Poster from {result.toda.name}</Text>}
+              <View className="gap-3 rounded-2xl border border-line bg-surface p-4">
+                <Text className="text-xs font-semibold uppercase tracking-wide text-muted">Destination</Text>
+                <Text className="text-xl font-semibold text-ink">{result.landmark_name}</Text>
+                {result.toda && <Text className="text-sm text-ink-3">Poster from {result.toda.name}</Text>}
                 <PrimaryButton
                   label="Set as my drop-off"
                   onPress={() => {
@@ -81,7 +81,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                   }}
                 />
                 <Pressable onPress={() => resolve.reset()} accessibilityRole="button" className="items-center py-2">
-                  <Text className="text-sm font-semibold text-brand-sky">Scan a different poster</Text>
+                  <Text className="text-sm font-semibold text-brand-sky dark:text-sky-400">Scan a different poster</Text>
                 </Pressable>
               </View>
             )
@@ -123,7 +123,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
               <ErrorBox message={notOurs ? 'That is not an iPasada poster code.' : resolve.error ? authErrorMessage(resolve.error) : null} />
 
               <View className="gap-2">
-                <Text className="text-sm font-medium text-brand-navy">No camera? Paste the poster link</Text>
+                <Text className="text-sm font-medium text-ink">No camera? Paste the poster link</Text>
                 <View className="flex-row gap-2">
                   <TextInput
                     value={pasted}
@@ -134,15 +134,15 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                     autoCorrect={false}
                     accessibilityLabel="Poster link"
                     onSubmitEditing={() => lookUp(pasted)}
-                    className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-brand-navy"
+                    className="flex-1 rounded-xl border border-line-strong bg-surface px-4 py-3 text-base text-ink"
                   />
                   <Pressable
                     onPress={() => lookUp(pasted)}
                     disabled={!pasted.trim()}
                     accessibilityRole="button"
-                    className={`justify-center rounded-xl px-4 ${pasted.trim() ? 'bg-brand-navy' : 'bg-slate-300'}`}
+                    className={`justify-center rounded-xl px-4 ${pasted.trim() ? 'bg-brand-navy dark:bg-slate-100' : 'bg-line-strong'}`}
                   >
-                    <Text className="text-base font-semibold text-white">Look up</Text>
+                    <Text className="text-base font-semibold text-white dark:text-brand-navy">Look up</Text>
                   </Pressable>
                 </View>
               </View>

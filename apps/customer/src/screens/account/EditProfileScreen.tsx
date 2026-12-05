@@ -14,7 +14,7 @@ export function EditProfileScreen() {
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   if (!me.data) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );

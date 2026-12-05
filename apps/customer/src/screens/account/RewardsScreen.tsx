@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, Share, TextInput, View } from 'react-nati
 
 import { AccountPage, Badge, EmptyState, PillButton, Section } from '../../components/account/AccountUI';
 
-const input = 'h-12 flex-1 rounded-xl bg-slate-100 px-4 font-jakarta-semibold text-[16px] uppercase tracking-[1px] text-brand-navy';
+const input = 'h-12 flex-1 rounded-xl bg-surface-3 px-4 font-jakarta-semibold text-[16px] uppercase tracking-[1px] text-ink';
 const date = (iso: string) => new Date(iso).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 
 /** A code box with a button: promo codes and a friend's invite code. */
@@ -41,13 +41,13 @@ function CodeEntry({ label, placeholder, maxLength, submit }: { label: string; p
           onPress={() => add.mutate()}
           disabled={code.trim().length < 4 || add.isPending}
           accessibilityRole="button"
-          className={`h-12 items-center justify-center rounded-xl px-5 ${code.trim().length < 4 ? 'bg-slate-100' : 'bg-brand-navy'}`}
+          className={`h-12 items-center justify-center rounded-xl px-5 ${code.trim().length < 4 ? 'bg-surface-3' : 'bg-brand-navy dark:bg-slate-100'}`}
         >
-          {add.isPending ? <ActivityIndicator color="#FFFFFF" /> : <Text className={`font-jakarta-bold text-[15px] ${code.trim().length < 4 ? 'text-slate-400' : 'text-white'}`}>Add</Text>}
+          {add.isPending ? <ActivityIndicator color="#FFFFFF" /> : <Text className={`font-jakarta-bold text-[15px] ${code.trim().length < 4 ? 'text-faint' : 'text-white dark:text-brand-navy'}`}>Add</Text>}
         </Pressable>
       </View>
-      {add.error ? <Text className="font-jakarta text-[13px] text-brand-crimson">{authErrorMessage(add.error)}</Text> : null}
-      {add.data ? <Text className="font-jakarta-semibold text-[13px] text-emerald-700">{add.data.message}</Text> : null}
+      {add.error ? <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(add.error)}</Text> : null}
+      {add.data ? <Text className="font-jakarta-semibold text-[13px] text-emerald-700 dark:text-emerald-300">{add.data.message}</Text> : null}
     </View>
   );
 }
@@ -79,7 +79,7 @@ export function RewardsScreen() {
 
   return (
     <AccountPage>
-      <View className="gap-1 rounded-2xl bg-brand-navy p-5">
+      <View className="gap-1 rounded-2xl bg-brand-navy dark:bg-surface-3 p-5">
         <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-slate-300">Your points</Text>
         <Text className="font-jakarta-extrabold text-[36px] text-white">{points.balance.toLocaleString('en-PH')}</Text>
         <Text className="font-jakarta text-[14px] leading-5 text-slate-300">
@@ -91,17 +91,17 @@ export function RewardsScreen() {
 
       <Section title="Vouchers" footer="Choose a voucher or your points on the fare sheet when you book. One per ride; a cancelled ride gives it back.">
         {vouchers.length === 0 ? (
-          <Text className="px-4 py-4 font-jakarta text-[14px] text-slate-500">No vouchers yet. Add a promo code below, or invite a friend.</Text>
+          <Text className="px-4 py-4 font-jakarta text-[14px] text-muted">No vouchers yet. Add a promo code below, or invite a friend.</Text>
         ) : (
           vouchers.map((v, i) => (
-            <View key={v.id} className={`flex-row items-center gap-3 px-4 py-3.5 ${i === vouchers.length - 1 ? '' : 'border-b border-slate-100'}`}>
-              <View className="size-10 items-center justify-center rounded-full bg-amber-100">
-                <Ionicons name={v.source === 'REFERRAL' ? 'gift-outline' : 'pricetag-outline'} size={18} color="#92400E" />
+            <View key={v.id} className={`flex-row items-center gap-3 px-4 py-3.5 ${i === vouchers.length - 1 ? '' : 'border-b border-line-soft'}`}>
+              <View className="size-10 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-400/15">
+                <Ionicons name={v.source === 'REFERRAL' ? 'gift-outline' : 'pricetag-outline'} size={18} className="text-amber-800 dark:text-amber-300" />
               </View>
               <View className="flex-1">
-                <Text className="font-jakarta-bold text-[15px] text-brand-navy">{v.label}</Text>
-                <Text className="font-jakarta text-[13px] text-slate-600">{v.description}</Text>
-                <Text className="font-jakarta text-[12px] text-slate-500">Use by {date(v.expires_at)}{v.toda_id ? ' · one TODA only' : ''}</Text>
+                <Text className="font-jakarta-bold text-[15px] text-ink">{v.label}</Text>
+                <Text className="font-jakarta text-[13px] text-ink-3">{v.description}</Text>
+                <Text className="font-jakarta text-[12px] text-muted">Use by {date(v.expires_at)}{v.toda_id ? ' · one TODA only' : ''}</Text>
               </View>
             </View>
           ))
@@ -119,8 +119,8 @@ export function RewardsScreen() {
         <View className="gap-3 p-4">
           <View className="flex-row items-center justify-between">
             <View>
-              <Text className="font-jakarta text-[13px] text-slate-500">Your code</Text>
-              <Text selectable className="font-jakarta-extrabold text-[24px] tracking-[2px] text-brand-navy">
+              <Text className="font-jakarta text-[13px] text-muted">Your code</Text>
+              <Text selectable className="font-jakarta-extrabold text-[24px] tracking-[2px] text-ink">
                 {referral.code}
               </Text>
             </View>
@@ -139,12 +139,12 @@ export function RewardsScreen() {
       {points.history.length > 0 && (
         <Section title="Points history">
           {points.history.map((h, i) => (
-            <View key={`${h.created_at}-${i}`} className={`flex-row items-center px-4 py-3 ${i === points.history.length - 1 ? '' : 'border-b border-slate-100'}`}>
+            <View key={`${h.created_at}-${i}`} className={`flex-row items-center px-4 py-3 ${i === points.history.length - 1 ? '' : 'border-b border-line-soft'}`}>
               <View className="flex-1">
-                <Text className="font-jakarta-semibold text-[14px] text-brand-navy">{h.note ?? h.reason}</Text>
-                <Text className="font-jakarta text-[12px] text-slate-500">{date(h.created_at)}</Text>
+                <Text className="font-jakarta-semibold text-[14px] text-ink">{h.note ?? h.reason}</Text>
+                <Text className="font-jakarta text-[12px] text-muted">{date(h.created_at)}</Text>
               </View>
-              <Text className={`font-jakarta-bold text-[15px] ${h.points >= 0 ? 'text-emerald-700' : 'text-slate-600'}`}>
+              <Text className={`font-jakarta-bold text-[15px] ${h.points >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-ink-3'}`}>
                 {h.points >= 0 ? '+' : '−'}
                 {Math.abs(h.points)}
               </Text>

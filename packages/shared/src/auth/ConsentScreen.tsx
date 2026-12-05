@@ -20,11 +20,11 @@ function Checkbox({ checked, onToggle, children }: { checked: boolean; onToggle:
       aria-checked={checked}
       accessibilityLabel={children}
       className={`flex-row items-start gap-3 rounded-2xl border p-4 active:opacity-80 ${
-        checked ? 'border-brand-amber bg-brand-amber/10' : t.dark ? 'border-white/10 bg-brand-slate' : 'border-slate-200 bg-white'
+        checked ? 'border-brand-amber bg-brand-amber/10' : t.dark ? 'border-white/10 bg-brand-slate' : 'border-line bg-surface'
       }`}
     >
       <View
-        className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border-2 ${checked ? 'border-brand-amber bg-brand-amber' : t.dark ? 'border-slate-400' : 'border-slate-400 bg-white'}`}
+        className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border-2 ${checked ? 'border-brand-amber bg-brand-amber' : t.dark ? 'border-slate-400' : 'border-slate-400 bg-surface'}`}
       >
         {checked && <Ionicons name="checkmark" size={16} color="#0F1E36" />}
       </View>
@@ -54,15 +54,15 @@ function SummaryCard({ doc, icon, title, tag, points }: { doc: LegalDocId; icon:
   const t = useAuthTone();
 
   return (
-    <View className={`overflow-hidden rounded-2xl border ${t.dark ? 'border-white/10 bg-brand-slate' : 'border-slate-200 bg-white'}`}>
+    <View className={`overflow-hidden rounded-2xl border ${t.dark ? 'border-white/10 bg-brand-slate' : 'border-line bg-surface'}`}>
       <View className="gap-3 p-4">
         <View className="flex-row items-center gap-3">
-          <View className={`h-10 w-10 items-center justify-center rounded-full ${t.dark ? 'bg-brand-amber/15' : 'bg-amber-50'}`}>
+          <View className={`h-10 w-10 items-center justify-center rounded-full ${t.dark ? 'bg-brand-amber/15' : 'bg-amber-50 dark:bg-amber-400/10'}`}>
             <Ionicons name={icon} size={20} color="#F59E0B" />
           </View>
           <View className="flex-1">
             <Text className={`font-jakarta-bold text-base ${t.title}`}>{title}</Text>
-            <Text className="font-jakarta-medium text-xs text-slate-400">{tag}</Text>
+            <Text className="font-jakarta-medium text-xs text-faint">{tag}</Text>
           </View>
         </View>
         {points.map((p) => (
@@ -76,10 +76,10 @@ function SummaryCard({ doc, icon, title, tag, points }: { doc: LegalDocId; icon:
         onPress={() => router.push({ pathname: '/legal', params: { doc } })}
         accessibilityRole="link"
         accessibilityLabel={`Read the full ${title}`}
-        className={`flex-row items-center justify-between border-t px-4 py-3.5 active:opacity-70 ${t.dark ? 'border-white/10' : 'border-slate-100'}`}
+        className={`flex-row items-center justify-between border-t px-4 py-3.5 active:opacity-70 ${t.dark ? 'border-white/10' : 'border-line-soft'}`}
       >
         <Text className={`font-jakarta-semibold text-sm ${t.link}`}>Read the full {title}</Text>
-        <Ionicons name="chevron-forward" size={16} color={t.dark ? '#F59E0B' : '#B45309'} />
+        <Ionicons name="chevron-forward" size={16} className={t.dark ? 'text-brand-amber' : 'text-amber-700 dark:text-amber-300'} />
       </Pressable>
     </View>
   );

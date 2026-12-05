@@ -55,17 +55,17 @@ async function whereAmI(fallback: LatLng): Promise<LatLng> {
 function StopList({ stops }: { stops: TripStop[] }) {
   const t = useT();
   return (
-    <View className="gap-2 rounded-2xl border border-slate-200 bg-white p-4">
-      <Text className="text-sm font-semibold text-brand-navy">{t('trip.stops')}</Text>
+    <View className="gap-2 rounded-2xl border border-line bg-surface p-4">
+      <Text className="text-sm font-semibold text-ink">{t('trip.stops')}</Text>
       {stops.map((s, i) => {
         const label = `${s.kind === 'PICKUP' ? t('trip.stop.pickup') : t('trip.stop.dropoff')} · ${s.mine ? t('trip.stop.you') : t('trip.stop.other')}`;
         const next = !s.done && stops.slice(0, i).every((p) => p.done);
         return (
           <View key={i} className="flex-row items-center gap-3" accessible accessibilityLabel={`${label}, ${s.done ? t('trip.stop.done') : next ? t('trip.stop.next') : t('trip.stop.later')}`}>
-            <View className={`h-6 w-6 items-center justify-center rounded-full ${s.done ? 'bg-brand-emerald' : next ? 'bg-brand-amber' : 'border-2 border-slate-300'}`}>
+            <View className={`h-6 w-6 items-center justify-center rounded-full ${s.done ? 'bg-brand-emerald' : next ? 'bg-brand-amber' : 'border-2 border-line-strong'}`}>
               {s.done && <Text className="text-xs font-bold text-white">✓</Text>}
             </View>
-            <Text className={`flex-1 text-sm ${s.mine ? 'font-semibold text-brand-navy' : 'text-slate-600'} ${s.done ? 'line-through opacity-60' : ''}`}>
+            <Text className={`flex-1 text-sm ${s.mine ? 'font-semibold text-ink' : 'text-ink-3'} ${s.done ? 'line-through opacity-60' : ''}`}>
               {label}
               {s.mine && s.location?.address ? ` (${s.location.address})` : ''}
             </Text>
@@ -131,7 +131,7 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
   ];
 
   return (
-    <View className="flex-1 bg-brand-canvas">
+    <View className="flex-1 bg-canvas">
       <View className="h-64">
         <MapCanvas accessibilityLabel={driverAt ? t('trip.map.driver', { name }) : t('trip.map.waiting')} markers={markers} fit={driverAt ? [driverAt, target] : [booking.pickup, booking.dropoff]} />
         <View className="absolute left-3 top-3">
@@ -142,21 +142,21 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
       <ScrollView contentContainerClassName="gap-4 p-4 pb-8">
         {safety?.ride_check && !safety.ride_check.answered && <RideCheckBanner check={safety.ride_check} refreshKey={['booking', booking.id]} />}
 
-        <View className="gap-1 rounded-2xl border border-slate-200 bg-white p-4" accessibilityLiveRegion="polite">
-          <Text className="text-xl font-semibold text-brand-navy">{title}</Text>
-          {detail && <Text className={`text-sm font-medium ${waiting ? 'text-brand-sky' : 'text-brand-crimson'}`}>{detail}</Text>}
-          <Text className="text-sm text-slate-600">
+        <View className="gap-1 rounded-2xl border border-line bg-surface p-4" accessibilityLiveRegion="polite">
+          <Text className="text-xl font-semibold text-ink">{title}</Text>
+          {detail && <Text className={`text-sm font-medium ${waiting ? 'text-brand-sky dark:text-sky-400' : 'text-brand-crimson dark:text-red-400'}`}>{detail}</Text>}
+          <Text className="text-sm text-ink-3">
             {[trip.driver.body_number && t('trip.body', { n: trip.driver.body_number }), trip.driver.plate_number && t('trip.plate', { plate: trip.driver.plate_number }), trip.driver.make_model]
               .filter(Boolean)
               .join(' · ')}
           </Text>
           {trip.driver.rating_avg !== null && (
-            <Text className="text-xs text-slate-500">
+            <Text className="text-xs text-muted">
               ★ {trip.driver.rating_avg.toFixed(1)}
               {trip.driver.total_trips ? ` · ${t('trip.trips', { n: trip.driver.total_trips })}` : ''}
             </Text>
           )}
-          {!driverAt && <Text className="text-xs text-slate-500">{t('trip.noLocation')}</Text>}
+          {!driverAt && <Text className="text-xs text-muted">{t('trip.noLocation')}</Text>}
         </View>
 
         {safety?.can_chat && (
@@ -164,16 +164,16 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
             onPress={() => setChatOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={`${t('trip.message', { name })}${safety.unread_messages ? `, ${t('account.notifications.new', { n: safety.unread_messages })}` : ''}`}
-            className="flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 active:bg-slate-50"
+            className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface p-4 active:bg-surface-2"
           >
-            <Ionicons name="chatbubble-ellipses-outline" size={20} color="#0F1E36" />
-            <Text className="flex-1 text-base font-semibold text-brand-navy">{t('trip.message', { name })}</Text>
+            <Ionicons name="chatbubble-ellipses-outline" size={20} className="text-ink" />
+            <Text className="flex-1 text-base font-semibold text-ink">{t('trip.message', { name })}</Text>
             {safety.unread_messages > 0 && (
               <View className="min-w-6 items-center rounded-full bg-brand-amber px-2 py-0.5">
                 <Text className="text-xs font-bold text-brand-navy">{safety.unread_messages}</Text>
               </View>
             )}
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} className="text-faint" />
           </Pressable>
         )}
 
@@ -186,19 +186,19 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
         <View className="gap-2">
           {sosResult ? (
             <View className="gap-2 rounded-2xl border border-brand-crimson/40 bg-brand-crimson/10 p-4" accessibilityRole="alert">
-              <Text className="text-base font-semibold text-brand-crimson">{t('trip.sos.sent')}</Text>
-              <Text className="text-sm text-slate-700">{sosResult.message}</Text>
+              <Text className="text-base font-semibold text-brand-crimson dark:text-red-400">{t('trip.sos.sent')}</Text>
+              <Text className="text-sm text-ink-2">{sosResult.message}</Text>
               <Pressable onPress={() => Linking.openURL('tel:911')} accessibilityRole="button" className="items-center rounded-xl bg-brand-crimson py-3">
                 <Text className="text-base font-semibold text-white">{t('trip.sos.call')}</Text>
               </Pressable>
               <Pressable onPress={() => sos.mutate()} accessibilityRole="button" className="items-center py-1">
-                <Text className="text-sm font-semibold text-brand-crimson">{t('trip.sos.again')}</Text>
+                <Text className="text-sm font-semibold text-brand-crimson dark:text-red-400">{t('trip.sos.again')}</Text>
               </Pressable>
             </View>
           ) : (
             <>
               <SosSlider onTrigger={() => sos.mutate()} busy={sos.isPending} />
-              <Text className="text-center text-xs text-slate-500">{t('trip.sos.about')}</Text>
+              <Text className="text-center text-xs text-muted">{t('trip.sos.about')}</Text>
             </>
           )}
           <ErrorBox message={sos.error ? authErrorMessage(sos.error) : null} />

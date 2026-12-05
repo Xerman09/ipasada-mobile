@@ -5,6 +5,22 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-05
 
+- **Dark mode, phase 5: the passenger app has a dark look**: every passenger screen now follows the
+  theme. It still opens in Light unless Dark was saved; the switch in Settings comes in phase 7.
+  - Screens and components use the role colors (`bg-surface`, `text-ink`, `text-muted`, ...) in place
+    of fixed white and slate. Tinted badges and notes get dark versions (`dark:bg-amber-400/10`,
+    `dark:text-amber-300`, ...). Text on amber buttons stays navy.
+  - Selected chips and the main navy buttons turn light with navy text in dark mode, so they still
+    stand out.
+  - Icons can take their color from a class now (`className="text-ink"`). `@itrike/shared` registers
+    this for Ionicons, so icons follow the theme like text does.
+  - Headers, the tab bar, the status bar and the page background read `useTheme()`.
+  - Maps go dark too. The browser map uses the same tile filter as the web portal. Google Maps gets a
+    night style, and Apple Maps follows the theme.
+  - The shared sign-in, consent, chat, ride-check, announcement and legal screens follow the theme in
+    the passenger app. The rider app's own dark colors there are unchanged. The update dialog now
+    follows the theme in both apps, so the rider app shows it dark.
+
 - **Dark mode, phase 4: theme foundation for both apps**: the apps can now switch between light and
   dark. Neither app looks different yet.
   - The role colors (`bg-surface`, `text-ink`, `border-line`, ...) now follow the theme. One file in

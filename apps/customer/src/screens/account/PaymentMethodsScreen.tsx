@@ -45,13 +45,13 @@ export function PaymentMethodsScreen() {
             title={m.title}
             subtitle={m.subtitle}
             onPress={m.id === shown ? undefined : () => save.mutate(m.id)}
-            right={m.id === shown ? <Ionicons name="checkmark-circle" size={22} color="#B45309" /> : null}
+            right={m.id === shown ? <Ionicons name="checkmark-circle" size={22} className="text-amber-700 dark:text-amber-300" /> : null}
             last={i === METHODS.length - 1}
           />
         ))}
       </Section>
 
-      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson">Couldn’t save. Check your connection and try again.</Text>}
+      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">Couldn’t save. Check your connection and try again.</Text>}
 
       <SoonNote>Linking your GCash or Maya account to iPasada is coming soon.</SoonNote>
     </AccountPage>

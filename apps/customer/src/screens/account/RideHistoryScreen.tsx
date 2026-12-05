@@ -27,21 +27,21 @@ function when(iso: string): string {
 function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void }) {
   const status = STATUS[ride.status];
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" className="gap-3 rounded-2xl border border-slate-100 bg-white p-4 active:bg-slate-50">
+    <Pressable onPress={onPress} accessibilityRole="button" className="gap-3 rounded-2xl border border-line-soft bg-surface p-4 active:bg-surface-2">
       <View className="flex-row items-center justify-between">
-        <Text className="font-jakarta-medium text-[13px] text-slate-500">{when(ride.created_at)}</Text>
-        <Text className="font-jakarta-extrabold text-[16px] text-brand-navy">{peso(ride.fare)}</Text>
+        <Text className="font-jakarta-medium text-[13px] text-muted">{when(ride.created_at)}</Text>
+        <Text className="font-jakarta-extrabold text-[16px] text-ink">{peso(ride.fare)}</Text>
       </View>
       <View className="gap-1.5">
         <View className="flex-row items-center gap-2.5">
           <View className="rounded-full bg-emerald-500" style={{ width: 8, height: 8 }} />
-          <Text className="flex-1 font-jakarta text-[14px] text-slate-600" numberOfLines={1}>
+          <Text className="flex-1 font-jakarta text-[14px] text-ink-3" numberOfLines={1}>
             {ride.pickup.address ?? 'Pickup point'}
           </Text>
         </View>
         <View className="flex-row items-center gap-2.5">
           <View className="rounded-full bg-brand-crimson" style={{ width: 8, height: 8 }} />
-          <Text className="flex-1 font-jakarta-semibold text-[15px] text-brand-navy" numberOfLines={1}>
+          <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink" numberOfLines={1}>
             {ride.dropoff.address ?? 'Pinned drop-off'}
           </Text>
         </View>
@@ -51,7 +51,7 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
         <Badge label={ride.trip_type === 'IRIDE' ? 'iRide' : 'weRide'} />
         {ride.refund && <Badge label={`Refunded ${peso(ride.refund.amount)}`} tone="emerald" icon="cash-outline" />}
         {ride.driver?.first_name && (
-          <Text className="font-jakarta text-[13px] text-slate-500">
+          <Text className="font-jakarta text-[13px] text-muted">
             {ride.driver.first_name}
             {ride.driver.plate_number ? ` · ${ride.driver.plate_number}` : ''}
           </Text>
@@ -59,7 +59,7 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
         {ride.rating ? (
           <View className="ml-auto flex-row items-center gap-1">
             <Ionicons name="star" size={13} color="#F59E0B" />
-            <Text className="font-jakarta-semibold text-[13px] text-brand-navy">{ride.rating}</Text>
+            <Text className="font-jakarta-semibold text-[13px] text-ink">{ride.rating}</Text>
           </View>
         ) : null}
       </View>
@@ -80,14 +80,14 @@ export function RideHistoryScreen() {
 
   if (rides.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-canvas">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
   }
   if (rides.isError) {
     return (
-      <View className="flex-1 bg-brand-canvas">
+      <View className="flex-1 bg-canvas">
         <EmptyState icon="cloud-offline-outline" title="Couldn’t load your rides" body={authErrorMessage(rides.error)} action={{ label: 'Try again', onPress: () => rides.refetch() }} />
       </View>
     );
@@ -96,7 +96,7 @@ export function RideHistoryScreen() {
   const items = rides.data?.pages.flatMap((p) => p.data) ?? [];
   return (
     <FlatList
-      className="flex-1 bg-brand-canvas"
+      className="flex-1 bg-canvas"
       contentContainerClassName="gap-3 px-4 pt-4"
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       data={items}

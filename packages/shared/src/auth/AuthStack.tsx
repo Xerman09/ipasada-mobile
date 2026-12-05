@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import type { ReactNode } from 'react';
 
 import { getConfig } from '../config';
+import { useTheme } from '../theme/themeStore';
 
 /**
  * The signed-out screens of either app: sign-in, then code, consent and details for a new account,
@@ -9,13 +10,15 @@ import { getConfig } from '../config';
  */
 export function AuthStack({ children }: { children?: ReactNode }) {
   const dark = getConfig().app === 'rider';
-  const background = dark ? '#0F1E36' : '#F8FAFC';
+  const { colors } = useTheme();
+  // The rider app stays navy until its own light mode (dark-mode phase 6).
+  const background = dark ? '#0F1E36' : colors.canvas;
 
   return (
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: background },
-        headerTintColor: dark ? '#FFFFFF' : '#0F1E36',
+        headerTintColor: dark ? '#FFFFFF' : colors.ink,
         headerShadowVisible: false,
         headerTitle: '',
         headerBackButtonDisplayMode: 'minimal',
