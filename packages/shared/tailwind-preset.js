@@ -2,22 +2,10 @@
  * iTrike shared brand tokens for NativeWind (keep in sync with itrike-backend/resources/css/app.css).
  * Each app: presets: [require('nativewind/preset'), require('@itrike/shared/tailwind-preset')]
  */
+const { roles } = require('./src/theme/roles');
 
-// Role colors for light and dark mode, the same names and values as the web portal's
-// (--canvas, --surface, --ink, ...). Light values are used as plain colors for now; the dark set is
-// wired in when the apps get a theme switch (dark-mode phase 4).
-const roles = {
-  light: {
-    canvas: '#F8FAFC', surface: '#FFFFFF', 'surface-2': '#F8FAFC', 'surface-3': '#F1F5F9',
-    line: '#E2E8F0', 'line-soft': '#F1F5F9', 'line-strong': '#CBD5E1',
-    ink: '#0F1E36', 'ink-2': '#334155', 'ink-3': '#475569', muted: '#64748B', faint: '#94A3B8',
-  },
-  dark: {
-    canvas: '#0A1322', surface: '#101B2D', 'surface-2': '#142136', 'surface-3': '#1B2A42',
-    line: '#23344E', 'line-soft': '#1B2A42', 'line-strong': '#314664',
-    ink: '#EEF2F8', 'ink-2': '#CBD5E1', 'ink-3': '#B6C2D3', muted: '#94A3B8', faint: '#6E809A',
-  },
-};
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ');
+const cssVars = (set) => Object.fromEntries(Object.entries(set).map(([name, hex]) => [`--${name}`, channels(hex)]));
 
 module.exports = {
   roles,
@@ -32,7 +20,9 @@ module.exports = {
         'jakarta-extrabold': ['PlusJakartaSans_800ExtraBold'],
       },
       colors: {
-        ...roles.light,
+        // Role colors (bg-surface, text-ink, border-line, ...) follow the app's theme: they read CSS
+        // variables that the base rule below sets for light and for dark. Opacity works (bg-ink/10).
+        ...Object.fromEntries(Object.keys(roles.light).map((name) => [name, `rgb(var(--${name}) / <alpha-value>)`])),
         brand: {
           navy: '#0F1E36',
           slate: '#1E3250',
@@ -46,4 +36,8 @@ module.exports = {
       },
     },
   },
+  plugins: [
+    // NativeWind reads ':root' as the light values and '.dark:root' as the dark ones (darkMode: 'class').
+    ({ addBase }) => addBase({ ':root': cssVars(roles.light), '.dark:root': cssVars(roles.dark) }),
+  ],
 };

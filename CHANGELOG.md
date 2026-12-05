@@ -5,6 +5,22 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-05
 
+- **Dark mode, phase 4: theme foundation for both apps**: the apps can now switch between light and
+  dark. Neither app looks different yet.
+  - The role colors (`bg-surface`, `text-ink`, `border-line`, ...) now follow the theme. One file in
+    `@itrike/shared` (`src/theme/roles.js`) holds the light and dark values. It feeds both the
+    Tailwind preset and the app code.
+  - New `useThemeStore` / `useTheme()` in `@itrike/shared`. They hold the System / Light / Dark choice,
+    save it on the phone (each app keeps its own), and apply it to NativeWind. A phone's own dialogs
+    and keyboard follow the choice too.
+  - `useTheme()` gives real color values for code that can't use classes, like headers, icons and
+    the status bar.
+  - Both apps load the saved choice before the first screen shows, so the theme never flashes.
+  - For now the passenger app defaults to Light and the rider app to Dark, the same as today. The
+    default becomes System once every screen is converted (phases 5 to 7).
+  - `userInterfaceStyle` is now `automatic` in both `app.json` files so System can follow the phone.
+    This needs a new native build.
+
 - **Dark mode, phase 1: shared color names**: the shared NativeWind preset now has role colors
   (`canvas`, `surface`, `ink`, `muted`, `line`, ...) with the same names and values as the web portal.
   - The light values work as plain classes today (`bg-surface`, `text-ink`); the matching dark set is

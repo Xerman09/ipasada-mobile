@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, useAuthStore, useBrandFonts } from '@itrike/shared';
+import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useThemeStore } from '@itrike/shared';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -140,16 +140,20 @@ export default function RootLayout() {
   const hydrate = useAuthStore((s) => s.hydrate);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const fontsReady = useBrandFonts();
+  const themeReady = useThemeStore((s) => s.hydrated);
+  const hydrateTheme = useThemeStore((s) => s.hydrate);
 
   useEffect(() => {
     hydrate();
-  }, [hydrate]);
+    // The rider app is dark until its screens get light colors (dark-mode phase 6).
+    void hydrateTheme('dark');
+  }, [hydrate, hydrateTheme]);
 
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <LocaleSync />
-        {isHydrated && fontsReady ? <RootNavigator /> : <Spinner />}
+        {isHydrated && fontsReady && themeReady ? <RootNavigator /> : <Spinner />}
         <StatusBar style="light" />
         {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
         <AppUpdateModal app="rider" />

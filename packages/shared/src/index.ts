@@ -12,6 +12,8 @@ export { tokenStorage } from './services/tokenStorage';
 
 export { authErrorMessage, type RegistrationDetails, sendOtp, useAuthStore, WrongAppError } from './stores/authStore';
 export { useIntroStore } from './stores/introStore';
+export { type ColorScheme, type ThemeChoice, useTheme, useThemeStore } from './theme/themeStore';
+export { type RoleColors, type RoleName, roles } from './theme/roles';
 export * from './auth';
 export * from './legal';
 

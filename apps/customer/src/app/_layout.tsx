@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { AppUpdateModal, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useIntroStore } from '@itrike/shared';
+import { AppUpdateModal, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useIntroStore, useThemeStore } from '@itrike/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -54,18 +54,22 @@ export default function RootLayout() {
   const introSeen = useIntroStore((s) => s.seen);
   const hydrateIntro = useIntroStore((s) => s.hydrate);
   const markIntroSeen = useIntroStore((s) => s.markSeen);
+  const themeReady = useThemeStore((s) => s.hydrated);
+  const hydrateTheme = useThemeStore((s) => s.hydrate);
 
   useEffect(() => {
     hydrate();
     hydrateIntro();
-  }, [hydrate, hydrateIntro]);
+    // The passenger app is light until its screens get dark colors (dark-mode phase 5).
+    void hydrateTheme('light');
+  }, [hydrate, hydrateIntro, hydrateTheme]);
 
   // Someone who has signed in on this device does not need the intro after signing out.
   useEffect(() => {
     if (user && introSeen === false) void markIntroSeen();
   }, [user, introSeen, markIntroSeen]);
 
-  if (!isHydrated || !fontsReady || introSeen === null) {
+  if (!isHydrated || !fontsReady || introSeen === null || !themeReady) {
     return (
       <View className="flex-1 items-center justify-center bg-brand-canvas">
         <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading" />
