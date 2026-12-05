@@ -3,6 +3,13 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-05
+
+- **Dark mode, phase 1: shared color names**: the shared NativeWind preset now has role colors
+  (`canvas`, `surface`, `ink`, `muted`, `line`, ...) with the same names and values as the web portal.
+  - The light values work as plain classes today (`bg-surface`, `text-ink`); the matching dark set is
+    ready for when the apps get their own light/dark switch (phase 4). Nothing changes on screen yet.
+
 ## 2026-12-04
 
 - **More languages and inclusion (Phase 27)**: both apps are easier to use in your own language
