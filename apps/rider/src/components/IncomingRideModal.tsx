@@ -121,15 +121,15 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
   return (
     <>
       <Modal visible={!!offer} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => undefined}>
-        <SafeAreaView className="flex-1 bg-brand-navy" edges={['top', 'bottom']}>
+        <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
           {offer && (
             <View className="flex-1 gap-5 p-5" accessibilityViewIsModal>
               <View className="gap-2">
-                <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber" accessibilityRole="header">
+                <Text className="text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-brand-amber" accessibilityRole="header">
                   {errand ? t('offer.newErrand', { kind: errand.kind === 'PABILI' ? 'pabili' : 'padala' }) : t('offer.new')}
                 </Text>
-                <Text className="text-3xl font-semibold text-white">₱{offer.fare.toFixed(2)}</Text>
-                <Text className="text-base text-slate-300">{ride}</Text>
+                <Text className="text-3xl font-semibold text-ink">₱{offer.fare.toFixed(2)}</Text>
+                <Text className="text-base text-ink-2">{ride}</Text>
               </View>
 
               <View
@@ -138,40 +138,40 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                 accessibilityLabel={expired ? t('offer.expired') : t('offer.secondsLeft', { n: seconds })}
                 className="gap-1"
               >
-                <View className="h-3 overflow-hidden rounded-full bg-white/10">
+                <View className="h-3 overflow-hidden rounded-full bg-ink/10">
                   <View
                     className={`h-full rounded-full ${seconds <= 5 ? 'bg-brand-crimson' : 'bg-brand-amber'}`}
                     style={{ width: `${Math.round(progress * 100)}%` }}
                   />
                 </View>
-                <Text className={`text-right text-sm font-semibold ${seconds <= 5 ? 'text-red-300' : 'text-slate-300'}`}>
+                <Text className={`text-right text-sm font-semibold ${seconds <= 5 ? 'text-red-600 dark:text-red-300' : 'text-ink-2'}`}>
                   {expired ? t('offer.timeUp') : t('offer.toAnswer', { n: seconds })}
                 </Text>
               </View>
 
-              <View className="gap-3 rounded-2xl border border-white/10 bg-brand-slate p-4">
+              <View className="gap-3 rounded-2xl border border-ink/10 bg-canvas p-4">
                 <View className="gap-0.5">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('offer.pickup')}</Text>
-                  <Text className="text-base font-medium text-white">{offer.pickup.address ?? t('offer.pinnedNear')}</Text>
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t('offer.pickup')}</Text>
+                  <Text className="text-base font-medium text-ink">{offer.pickup.address ?? t('offer.pinnedNear')}</Text>
                   {offer.pickup_distance_meters !== null && (
-                    <Text className="text-sm text-brand-amber">{t('offer.fromTerminal', { km: km(offer.pickup_distance_meters) })}</Text>
+                    <Text className="text-sm text-amber-700 dark:text-brand-amber">{t('offer.fromTerminal', { km: km(offer.pickup_distance_meters) })}</Text>
                   )}
                   {offer.pickup_note && (
-                    <View className="mt-1.5 flex-row gap-2 rounded-xl bg-white/10 px-3 py-2">
-                      <Ionicons name="chatbox-ellipses-outline" size={16} color="#F59E0B" />
-                      <Text className="flex-1 text-sm text-white">“{offer.pickup_note}”</Text>
+                    <View className="mt-1.5 flex-row gap-2 rounded-xl bg-ink/10 px-3 py-2">
+                      <Ionicons name="chatbox-ellipses-outline" size={16} className="text-amber-600 dark:text-brand-amber" />
+                      <Text className="flex-1 text-sm text-ink">“{offer.pickup_note}”</Text>
                     </View>
                   )}
                 </View>
                 <View className="gap-0.5">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('offer.dropoff')}</Text>
-                  <Text className="text-base font-medium text-white">{offer.dropoff.address ?? t('offer.pinned')}</Text>
-                  <Text className="text-sm text-slate-300">{t('offer.rideKm', { km: km(offer.ride_distance_meters) })}</Text>
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t('offer.dropoff')}</Text>
+                  <Text className="text-base font-medium text-ink">{offer.dropoff.address ?? t('offer.pinned')}</Text>
+                  <Text className="text-sm text-ink-2">{t('offer.rideKm', { km: km(offer.ride_distance_meters) })}</Text>
                 </View>
                 {errand && (
                   <View className="gap-1 rounded-xl border border-brand-emerald/40 bg-brand-emerald/10 px-3 py-2">
-                    <Text className="text-sm text-white">{errand.items}</Text>
-                    <Text className="text-sm font-medium text-brand-emerald">
+                    <Text className="text-sm text-ink">{errand.items}</Text>
+                    <Text className="text-sm font-medium text-emerald-700 dark:text-brand-emerald">
                       {t('offer.errandFee', { fee: errand.errand_fee.toFixed(2) })}
                       {errand.budget != null ? ` · ${t('offer.budget', { budget: errand.budget.toFixed(2) })}` : ''}
                     </Text>
@@ -182,7 +182,7 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                 ) : (
                   offer.has_baggage && (
                     <View className="rounded-xl border border-brand-amber/50 bg-brand-amber/10 px-3 py-2">
-                      <Text className="text-sm font-medium text-brand-amber">{t('offer.bags')}</Text>
+                      <Text className="text-sm font-medium text-amber-700 dark:text-brand-amber">{t('offer.bags')}</Text>
                     </View>
                   )
                 )}
@@ -195,9 +195,9 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                   <Pressable
                     onPress={() => finish(t('offer.missed'))}
                     accessibilityRole="button"
-                    className="items-center rounded-2xl bg-white/10 py-4"
+                    className="items-center rounded-2xl bg-ink/10 py-4"
                   >
-                    <Text className="text-base font-semibold text-white">{t('common.close')}</Text>
+                    <Text className="text-base font-semibold text-ink">{t('common.close')}</Text>
                   </Pressable>
                 ) : (
                   <>
@@ -214,11 +214,11 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                       onPress={() => decline.mutate()}
                       disabled={busy}
                       accessibilityRole="button"
-                      className="items-center rounded-2xl border border-white/20 py-4 active:opacity-80"
+                      className="items-center rounded-2xl border border-ink/20 py-4 active:opacity-80"
                     >
-                      <Text className="text-base font-semibold text-slate-200">{decline.isPending ? t('offer.declining') : t('offer.decline')}</Text>
+                      <Text className="text-base font-semibold text-ink-2">{decline.isPending ? t('offer.declining') : t('offer.decline')}</Text>
                     </Pressable>
-                    <Text className="text-center text-xs text-slate-400">{t('offer.declineNote')}</Text>
+                    <Text className="text-center text-xs text-muted">{t('offer.declineNote')}</Text>
                   </>
                 )}
               </View>
@@ -228,8 +228,8 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
       </Modal>
 
       {outcome && !offer && (
-        <Pressable onPress={() => setOutcome(null)} accessibilityRole="alert" className="absolute bottom-24 left-4 right-4 rounded-xl bg-brand-navy px-4 py-3">
-          <Text className="text-sm text-white">{outcome}</Text>
+        <Pressable onPress={() => setOutcome(null)} accessibilityRole="alert" className="absolute bottom-24 left-4 right-4 rounded-xl bg-surface px-4 py-3">
+          <Text className="text-sm text-ink">{outcome}</Text>
         </Pressable>
       )}
     </>

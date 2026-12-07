@@ -3,6 +3,24 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-07
+
+- **Dark mode, phase 6: the rider app has a light look**: every rider screen now follows the theme.
+  It still opens in Dark unless Light was saved; the switch in Settings comes in phase 7.
+  - Fixed navy, white and slate colors became the shared role colors. Pages use `bg-canvas` with
+    `bg-surface` cards, the same layering as the passenger app. The see-through white lines and
+    fills (`border-white/10`, `bg-white/10`) became `border-ink/10` and `bg-ink/10`, so dark mode
+    looks as before and light mode gets soft gray ones.
+  - Amber, red, green and blue text and icons use darker shades on white and the old light shades
+    in dark mode. Text on amber, red and green buttons stays as it was.
+  - Badges, rows and buttons in the rider account screens, the support chips and the shift switch
+    no longer use fixed colors.
+  - Headers are navy in light mode and the dark surface in dark mode, the same as the passenger app.
+    The tab bar and page background follow the theme.
+  - The shared sign-in, consent, legal, chat, ride-check, announcement and ID-check screens no
+    longer have a separate navy rider version. Both apps use the same theme colors there.
+  - Fixed the passenger sign-in logo text, which was navy on dark in dark mode.
+
 ## 2026-12-05
 
 - **Dark mode, phase 5: the passenger app has a dark look**: every passenger screen now follows the

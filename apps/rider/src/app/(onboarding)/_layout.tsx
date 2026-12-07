@@ -1,3 +1,4 @@
+import { useTheme } from '@itrike/shared';
 import { Stack } from 'expo-router';
 
 // The screen an applying driver lands on when sent to this group. Not "status": the Metro
@@ -6,14 +7,15 @@ export const unstable_settings = { anchor: 'application' };
 
 /** Driver application: a status hub plus the four steps it links to. */
 export default function OnboardingLayout() {
+  const { isDark, colors } = useTheme();
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: '#0F1E36' },
-        headerTintColor: '#FFFFFF',
+        headerStyle: { backgroundColor: isDark ? colors.surface : '#0F1E36' },
+        headerTintColor: isDark ? colors.ink : '#FFFFFF',
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
-        contentStyle: { backgroundColor: '#0F1E36' },
+        contentStyle: { backgroundColor: colors.canvas },
       }}
     >
       <Stack.Screen name="application"options={{ title: 'Driver application' }} />

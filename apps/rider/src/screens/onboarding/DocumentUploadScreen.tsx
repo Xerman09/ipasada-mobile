@@ -47,19 +47,19 @@ function DocumentRow({ doc, uploadedOn, onUploaded }: { doc: (typeof DOCUMENTS)[
   const ready = !!photo && (!doc.expires || isFutureDate(expiry));
 
   return (
-    <View className="gap-3 border-t border-white/10 px-4 py-4 first:border-t-0">
+    <View className="gap-3 border-t border-ink/10 px-4 py-4 first:border-t-0">
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} className="flex-row items-center gap-3">
-        <View className={`h-7 w-7 items-center justify-center rounded-full ${uploadedOn ? 'bg-brand-emerald' : 'border-2 border-slate-500'}`}>
+        <View className={`h-7 w-7 items-center justify-center rounded-full ${uploadedOn ? 'bg-brand-emerald' : 'border-2 border-line-strong'}`}>
           {uploadedOn && <Text className="text-xs font-bold text-white">✓</Text>}
         </View>
         <View className="flex-1">
-          <Text className="text-base font-medium text-white">
+          <Text className="text-base font-medium text-ink">
             {doc.label}
             {doc.optional ? ' (optional)' : ''}
           </Text>
-          <Text className="text-sm text-slate-400">{uploadedOn ? `Uploaded ${new Date(uploadedOn).toLocaleDateString()} · tap to replace` : doc.hint}</Text>
+          <Text className="text-sm text-muted">{uploadedOn ? `Uploaded ${new Date(uploadedOn).toLocaleDateString()} · tap to replace` : doc.hint}</Text>
         </View>
-        <Text className="text-lg text-slate-500">{open ? '⌄' : '›'}</Text>
+        <Text className="text-lg text-faint">{open ? '⌄' : '›'}</Text>
       </Pressable>
 
       {open && (
@@ -68,11 +68,11 @@ function DocumentRow({ doc, uploadedOn, onUploaded }: { doc: (typeof DOCUMENTS)[
             <Image source={{ uri: photo.uri }} className="h-40 w-full rounded-xl" resizeMode="contain" accessibilityLabel={`${doc.label} photo`} />
           ) : (
             <View className="flex-row gap-3">
-              <Pressable onPress={() => pick('camera')} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-white/20 py-3 active:opacity-70">
-                <Text className="text-sm font-medium text-white">Take photo</Text>
+              <Pressable onPress={() => pick('camera')} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-ink/20 py-3 active:opacity-70">
+                <Text className="text-sm font-medium text-ink">Take photo</Text>
               </Pressable>
-              <Pressable onPress={() => pick('library')} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-white/20 py-3 active:opacity-70">
-                <Text className="text-sm font-medium text-white">From gallery</Text>
+              <Pressable onPress={() => pick('library')} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-ink/20 py-3 active:opacity-70">
+                <Text className="text-sm font-medium text-ink">From gallery</Text>
               </Pressable>
             </View>
           )}
@@ -101,7 +101,7 @@ export function DocumentUploadScreen() {
 
   if (progress.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-navy">
+      <View className="flex-1 items-center justify-center bg-surface">
         <ActivityIndicator color="#F59E0B" />
       </View>
     );
@@ -110,9 +110,9 @@ export function DocumentUploadScreen() {
   const uploaded = new Map((progress.data?.documents ?? []).map((d) => [d.document_type, d.uploaded_at]));
 
   return (
-    <ScrollView className="flex-1 bg-brand-navy" contentContainerClassName="gap-4 p-5">
-      <Text className="text-sm text-slate-300">Clear photos of each document. They are stored encrypted. Only iPasada reviewers can open them; your TODA president sees which documents you sent and when they expire.</Text>
-      <View className="overflow-hidden rounded-2xl border border-white/10 bg-brand-slate">
+    <ScrollView className="flex-1 bg-surface" contentContainerClassName="gap-4 p-5">
+      <Text className="text-sm text-ink-2">Clear photos of each document. They are stored encrypted. Only iPasada reviewers can open them; your TODA president sees which documents you sent and when they expire.</Text>
+      <View className="overflow-hidden rounded-2xl border border-ink/10 bg-canvas">
         {DOCUMENTS.map((doc) => (
           <DocumentRow key={doc.type} doc={doc} uploadedOn={uploaded.get(doc.type)} onUploaded={() => queryClient.invalidateQueries({ queryKey: ['onboarding'] })} />
         ))}

@@ -38,13 +38,13 @@ function Faq({ q, a, last }: { q: string; a: string; last?: boolean }) {
       onPress={() => setOpen(!open)}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
-      className={`px-4 py-4 active:bg-white/5 ${last ? '' : 'border-b border-white/10'}`}
+      className={`px-4 py-4 active:bg-ink/5 ${last ? '' : 'border-b border-ink/10'}`}
     >
       <View className="flex-row items-center gap-3">
-        <Text className="flex-1 font-jakarta-semibold text-[15px] text-white">{q}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#64748B" />
+        <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">{q}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} className="text-muted dark:text-faint" />
       </View>
-      {open && <Text className="mt-2 font-jakarta text-[14px] leading-[21px] text-slate-300">{a}</Text>}
+      {open && <Text className="mt-2 font-jakarta text-[14px] leading-[21px] text-ink-2">{a}</Text>}
     </Pressable>
   );
 }

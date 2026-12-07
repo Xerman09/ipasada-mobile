@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Switch, View } from 'react-native';
-import { Text } from '@itrike/shared';
+import { Text, useTheme } from '@itrike/shared';
 
 import { BonusCard } from '../../components/driver/BonusCard';
 import { PreShiftSelfieModal } from '../../components/PreShiftSelfieModal';
@@ -30,21 +30,21 @@ function TerminalPicker({ location, retry, onJoin }: { location: LocationState; 
     <View className="mt-3 gap-2">
       {location.status !== 'ready' && (
         <Pressable onPress={retry} accessibilityRole="button" className="rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3">
-          <Text className="text-sm text-red-200">Turn on location to join a queue. The app checks that you are at the terminal. Tap to try again.</Text>
+          <Text className="text-sm text-red-700 dark:text-red-200">Turn on location to join a queue. The app checks that you are at the terminal. Tap to try again.</Text>
         </Pressable>
       )}
-      {location.status === 'ready' && location.fix.mocked && <Text className="text-sm text-red-200">Turn off mock location apps to join a queue.</Text>}
-      {terminals.error && <Text className="text-sm text-red-200">{authErrorMessage(terminals.error)}</Text>}
-      {terminals.data?.length === 0 && <Text className="text-sm text-slate-300">Your TODA has no open terminals right now.</Text>}
+      {location.status === 'ready' && location.fix.mocked && <Text className="text-sm text-red-700 dark:text-red-200">Turn off mock location apps to join a queue.</Text>}
+      {terminals.error && <Text className="text-sm text-red-700 dark:text-red-200">{authErrorMessage(terminals.error)}</Text>}
+      {terminals.data?.length === 0 && <Text className="text-sm text-ink-2">Your TODA has no open terminals right now.</Text>}
       {terminals.data?.map((t) => {
         const near = t.your_distance_meters !== null && t.your_distance_meters <= t.allowed_distance_meters;
         const ok = t.can_join && near && location.status === 'ready' && !location.fix.mocked;
         return (
-          <View key={t.id} className="gap-2 rounded-xl border border-white/10 bg-brand-slate p-3">
+          <View key={t.id} className="gap-2 rounded-xl border border-ink/10 bg-canvas p-3">
             <View className="flex-row items-center justify-between gap-2">
               <View className="flex-1">
-                <Text className="text-base font-medium text-white">{t.name}</Text>
-                <Text className="text-xs text-slate-400">
+                <Text className="text-base font-medium text-ink">{t.name}</Text>
+                <Text className="text-xs text-muted">
                   {t.drivers_in_line} in line{t.your_distance_meters !== null ? ` · ${km(t.your_distance_meters)} away` : ''}
                 </Text>
               </View>
@@ -53,15 +53,15 @@ function TerminalPicker({ location, retry, onJoin }: { location: LocationState; 
                 disabled={!ok}
                 accessibilityRole="button"
                 accessibilityLabel={`Join the queue at ${t.name}`}
-                className={`rounded-xl px-4 py-2.5 ${ok ? 'bg-brand-amber' : 'bg-white/10'}`}
+                className={`rounded-xl px-4 py-2.5 ${ok ? 'bg-brand-amber' : 'bg-ink/10'}`}
               >
-                <Text className={`text-sm font-semibold ${ok ? 'text-brand-navy' : 'text-slate-500'}`}>Join</Text>
+                <Text className={`text-sm font-semibold ${ok ? 'text-brand-navy' : 'text-faint'}`}>Join</Text>
               </Pressable>
             </View>
             {!t.can_join ? (
-              <Text className="text-xs text-red-200">{t.message}</Text>
+              <Text className="text-xs text-red-700 dark:text-red-200">{t.message}</Text>
             ) : (
-              !near && t.your_distance_meters !== null && <Text className="text-xs text-slate-400">Go to the terminal first (within {t.allowed_distance_meters} m).</Text>
+              !near && t.your_distance_meters !== null && <Text className="text-xs text-muted">Go to the terminal first (within {t.allowed_distance_meters} m).</Text>
             )}
           </View>
         );
@@ -76,6 +76,7 @@ function TerminalPicker({ location, retry, onJoin }: { location: LocationState; 
  * (IncomingRideModal in the root layout).
  */
 export function DriverDashboardScreen() {
+  const { colors } = useTheme();
   const user = useAuthStore((s) => s.user)!;
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -127,7 +128,7 @@ export function DriverDashboardScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-brand-slate"
+      className="flex-1 bg-canvas"
       contentContainerClassName="gap-4 p-4"
       refreshControl={
         <RefreshControl
@@ -145,16 +146,16 @@ export function DriverDashboardScreen() {
       <AnnouncementBanner />
       <View className="flex-row items-center justify-between">
         <View>
-          <Text className="text-xl font-semibold text-white">Hi {user.full_name?.split(' ')[0] ?? 'there'}</Text>
+          <Text className="text-xl font-semibold text-ink">Hi {user.full_name?.split(' ')[0] ?? 'there'}</Text>
           <LiveBadge />
         </View>
         <View className="flex-row items-center gap-2">
-          <Text className="text-sm font-medium text-slate-300">{onShift ? 'On shift' : 'Off shift'}</Text>
+          <Text className="text-sm font-medium text-ink-2">{onShift ? 'On shift' : 'Off shift'}</Text>
           <Switch
             value={onShift}
             onValueChange={toggleShift}
             disabled={status?.status === 'OFFERED' || !!ride}
-            trackColor={{ false: '#475569', true: '#10B981' }}
+            trackColor={{ false: colors['line-strong'], true: '#10B981' }}
             thumbColor="#FFFFFF"
             accessibilityLabel="On shift"
           />
@@ -163,14 +164,14 @@ export function DriverDashboardScreen() {
 
       {confirmOff && (
         <View className="gap-2 rounded-2xl border border-brand-crimson/40 bg-brand-crimson/10 p-4">
-          <Text className="text-sm text-white">Going off shift takes you out of the queue at {status?.terminal?.name}. You will lose your place #{status?.position}.</Text>
-          {leave.error && <Text className="text-sm text-red-200">{authErrorMessage(leave.error)}</Text>}
+          <Text className="text-sm text-ink">Going off shift takes you out of the queue at {status?.terminal?.name}. You will lose your place #{status?.position}.</Text>
+          {leave.error && <Text className="text-sm text-red-700 dark:text-red-200">{authErrorMessage(leave.error)}</Text>}
           <View className="flex-row gap-2">
             <Pressable onPress={() => leave.mutate()} disabled={leave.isPending} accessibilityRole="button" className="flex-1 items-center rounded-xl bg-brand-crimson py-3">
               <Text className="text-base font-semibold text-white">{leave.isPending ? 'Leaving…' : 'Go off shift'}</Text>
             </Pressable>
-            <Pressable onPress={() => setConfirmOff(false)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-white/20 py-3">
-              <Text className="text-base font-semibold text-white">Stay on</Text>
+            <Pressable onPress={() => setConfirmOff(false)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-ink/20 py-3">
+              <Text className="text-base font-semibold text-ink">Stay on</Text>
             </Pressable>
           </View>
         </View>
@@ -183,33 +184,33 @@ export function DriverDashboardScreen() {
           accessibilityLabel="Open your current trip"
           className="gap-2 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-4"
         >
-          <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald">
+          <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-brand-emerald">
             Trip in progress · {ride.bookings.length} passenger{ride.bookings.length === 1 ? '' : 's'}
           </Text>
-          <Text className="text-lg font-semibold text-white">
+          <Text className="text-lg font-semibold text-ink">
             {!nextStop
               ? 'Everyone is dropped off. Finish the trip.'
               : nextStop.status === 'BOARDED'
                 ? `Drop off ${nextStop.passenger.name} at ${nextStop.dropoff?.address ?? 'the pinned location'}`
                 : `Pick up ${nextStop.passenger.name} at ${nextStop.pickup?.address ?? 'the pinned location'}`}
           </Text>
-          <Text className="text-sm font-semibold text-brand-emerald">Open trip ›</Text>
+          <Text className="text-sm font-semibold text-emerald-700 dark:text-brand-emerald">Open trip ›</Text>
         </Pressable>
       )}
 
-      <View className="rounded-2xl border border-white/10 bg-brand-navy p-4">
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Credit wallet</Text>
+      <View className="rounded-2xl border border-ink/10 bg-surface p-4">
+        <Text className="text-xs font-semibold uppercase tracking-wide text-muted">Credit wallet</Text>
         {wallet.isLoading ? (
           <ActivityIndicator className="mt-3 self-start" color="#F59E0B" />
         ) : wallet.isError ? (
-          <Text className="mt-2 text-sm text-red-300">Could not load your wallet. Pull down to retry.</Text>
+          <Text className="mt-2 text-sm text-red-600 dark:text-red-300">Could not load your wallet. Pull down to retry.</Text>
         ) : (
           <>
-            <Text className={`mt-2 text-4xl font-semibold ${balance < 0 ? 'text-red-400' : 'text-white'}`}>₱{balance.toFixed(2)}</Text>
+            <Text className={`mt-2 text-4xl font-semibold ${balance < 0 ? 'text-red-600 dark:text-red-400' : 'text-ink'}`}>₱{balance.toFixed(2)}</Text>
             {wallet.data?.is_locked ? (
-              <Text className="mt-1 text-sm text-red-300">{wallet.data.message ?? 'Top up with your TODA to join a queue again.'}</Text>
+              <Text className="mt-1 text-sm text-red-600 dark:text-red-300">{wallet.data.message ?? 'Top up with your TODA to join a queue again.'}</Text>
             ) : (
-              <Text className="mt-1 text-sm text-slate-400">10% commission is taken from here after each trip.</Text>
+              <Text className="mt-1 text-sm text-muted">10% commission is taken from here after each trip.</Text>
             )}
           </>
         )}
@@ -217,22 +218,22 @@ export function DriverDashboardScreen() {
 
       <BonusCard />
 
-      <View className="rounded-2xl border border-white/10 bg-brand-navy p-4">
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">Terminal queue</Text>
+      <View className="rounded-2xl border border-ink/10 bg-surface p-4">
+        <Text className="text-xs font-semibold uppercase tracking-wide text-muted">Terminal queue</Text>
         {queue.isLoading ? (
           <ActivityIndicator className="mt-3 self-start" color="#F59E0B" />
         ) : status?.in_queue ? (
           <Pressable onPress={() => router.push('/queue')} accessibilityRole="button" accessibilityLabel={`You are number ${status.position} at ${status.terminal?.name}. Open the queue.`}>
-            <Text className="mt-2 text-5xl font-semibold text-brand-amber">#{status.position}</Text>
-            <Text className="mt-1 text-sm text-slate-300">
+            <Text className="mt-2 text-5xl font-semibold text-amber-700 dark:text-brand-amber">#{status.position}</Text>
+            <Text className="mt-1 text-sm text-ink-2">
               {status.status === 'OFFERED' ? 'You have a ride offer. Answer it now.' : `${status.terminal?.name} · ${status.drivers_ahead} ahead · about ${status.estimated_wait_minutes} min`}
             </Text>
-            <Text className="mt-2 text-sm font-semibold text-brand-amber">Open queue ›</Text>
+            <Text className="mt-2 text-sm font-semibold text-amber-700 dark:text-brand-amber">Open queue ›</Text>
           </Pressable>
         ) : onShift && !ride ? (
           <TerminalPicker location={location} retry={retry} onJoin={setJoining} />
         ) : (
-          <Text className="mt-2 text-base text-slate-300">{ride ? 'You are on a ride.' : 'Turn on your shift to join your terminal queue.'}</Text>
+          <Text className="mt-2 text-base text-ink-2">{ride ? 'You are on a ride.' : 'Turn on your shift to join your terminal queue.'}</Text>
         )}
       </View>
 

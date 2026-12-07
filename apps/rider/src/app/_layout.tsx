@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useThemeStore } from '@itrike/shared';
+import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useTheme, useThemeStore } from '@itrike/shared';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -14,13 +14,17 @@ import { LocaleSync } from '../i18n';
 import { startTripTracking, stopTripTracking } from '../services/locationTask';
 import { startOfflineSync } from '../services/offlineQueue';
 
-const header = {
-  headerShown: true,
-  headerStyle: { backgroundColor: '#0F1E36' },
-  headerTintColor: '#FFFFFF',
-  headerShadowVisible: false,
-  headerBackButtonDisplayMode: 'minimal',
-} as const;
+/** A navy header in light mode, the dark surface in dark mode (the same as the passenger app). */
+function useHeader() {
+  const { isDark, colors } = useTheme();
+  return {
+    headerShown: true,
+    headerStyle: { backgroundColor: isDark ? colors.surface : '#0F1E36' },
+    headerTintColor: isDark ? colors.ink : '#FFFFFF',
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: 'minimal',
+  } as const;
+}
 
 /** Account tab screens. */
 const ACCOUNT_SCREENS: [name: string, title: string][] = [
@@ -48,7 +52,7 @@ const WORKING_STATUSES = ['APPROVED', 'SUSPENDED', 'EXPIRED'];
 
 function Spinner() {
   return (
-    <View className="flex-1 items-center justify-center bg-brand-navy">
+    <View className="flex-1 items-center justify-center bg-canvas">
       <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading" />
     </View>
   );
@@ -82,6 +86,8 @@ function TripServices() {
 function RootNavigator() {
   const user = useAuthStore((s) => s.user);
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me, enabled: !!user });
+  const header = useHeader();
+  const { colors } = useTheme();
 
   if (user && me.isLoading) return <Spinner />;
 
@@ -92,29 +98,21 @@ function RootNavigator() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#1E3250' } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
         <Stack.Protected guard={working} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="trip"
             options={{
-              headerShown: true,
+              ...header,
               title: 'Current trip',
-              headerStyle: { backgroundColor: '#0F1E36' },
-              headerTintColor: '#FFFFFF',
-              headerShadowVisible: false,
-              headerBackButtonDisplayMode: 'minimal',
             }}
           />
           <Stack.Screen
             name="queue"
             options={{
-              headerShown: true,
+              ...header,
               title: 'Terminal queue',
-              headerStyle: { backgroundColor: '#0F1E36' },
-              headerTintColor: '#FFFFFF',
-              headerShadowVisible: false,
-              headerBackButtonDisplayMode: 'minimal',
             }}
           />
           {ACCOUNT_SCREENS.map(([name, title]) => (
@@ -142,10 +140,12 @@ export default function RootLayout() {
   const fontsReady = useBrandFonts();
   const themeReady = useThemeStore((s) => s.hydrated);
   const hydrateTheme = useThemeStore((s) => s.hydrate);
+  const { isDark } = useTheme();
+  const user = useAuthStore((s) => s.user);
 
   useEffect(() => {
     hydrate();
-    // The rider app is dark until its screens get light colors (dark-mode phase 6).
+    // Dark until the theme switch lands in Settings (dark-mode phase 7); a saved choice wins.
     void hydrateTheme('dark');
   }, [hydrate, hydrateTheme]);
 
@@ -154,7 +154,8 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <LocaleSync />
         {isHydrated && fontsReady && themeReady ? <RootNavigator /> : <Spinner />}
-        <StatusBar style="light" />
+        {/* Signed in, every screen has a navy or dark header; signed-out screens are light in light mode. */}
+        <StatusBar style={user || isDark ? 'light' : 'dark'} />
         {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
         <AppUpdateModal app="rider" />
       {/* Asks signed-in drivers to accept a changed Terms or Privacy Policy. */}

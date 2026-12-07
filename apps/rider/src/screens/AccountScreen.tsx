@@ -88,10 +88,10 @@ export function AccountScreen() {
           <Text className="font-jakarta-extrabold text-[23px] text-brand-navy">{initials}</Text>
         </View>
         <View className="flex-1 gap-1">
-          <Text className="font-jakarta-extrabold text-[21px] tracking-[-0.3px] text-white" numberOfLines={1}>
+          <Text className="font-jakarta-extrabold text-[21px] tracking-[-0.3px] text-ink" numberOfLines={1}>
             {name}
           </Text>
-          <Text className="font-jakarta text-[14px] text-slate-400">
+          <Text className="font-jakarta text-[14px] text-muted">
             {user.phone_number}
             {profile?.driver_code ? ` · ${profile.driver_code}` : ''}
           </Text>
@@ -104,12 +104,12 @@ export function AccountScreen() {
 
       {expiring.map((e) => (
         <Pressable key={e.what} onPress={go('/me/documents')} accessibilityRole="button" className="flex-row items-start gap-3 rounded-2xl p-4" style={{ backgroundColor: e.days < 0 ? 'rgba(220,38,38,0.18)' : 'rgba(245,158,11,0.15)' }}>
-          <Ionicons name="alert-circle" size={20} color={e.days < 0 ? '#FCA5A5' : '#FCD34D'} />
+          <Ionicons name="alert-circle" size={20} className={e.days < 0 ? 'text-red-600 dark:text-red-300' : 'text-amber-600 dark:text-amber-300'} />
           <View className="flex-1">
-            <Text className="font-jakarta-bold text-[15px] text-white">
+            <Text className="font-jakarta-bold text-[15px] text-ink">
               {e.days < 0 ? t('account.expired', { what: e.what }) : e.days === 1 ? t('account.expires.one', { what: e.what }) : t('account.expires', { what: e.what, n: e.days })}
             </Text>
-            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-slate-300">{e.days < 0 ? t('account.expired.body') : t('account.expires.body')}</Text>
+            <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-ink-2">{e.days < 0 ? t('account.expired.body') : t('account.expires.body')}</Text>
           </View>
         </Pressable>
       ))}
@@ -184,7 +184,7 @@ export function AccountScreen() {
         <Row icon="log-out-outline" title={t('account.signout')} destructive onPress={() => setConfirmOut(true)} last />
       </Section>
 
-      <Text className="text-center font-jakarta text-[12px] text-slate-500">iPasada Rider {appVersion()}</Text>
+      <Text className="text-center font-jakarta text-[12px] text-faint">iPasada Rider {appVersion()}</Text>
 
       <ConfirmSheet
         visible={confirmOut}

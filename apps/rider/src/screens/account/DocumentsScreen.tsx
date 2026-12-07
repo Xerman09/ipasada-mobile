@@ -37,7 +37,7 @@ export function DocumentsScreen() {
 
   if (me.isLoading || progress.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );

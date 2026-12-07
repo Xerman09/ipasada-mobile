@@ -4,21 +4,17 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getConfig } from '../config';
 
-/** The rider app is navy; the passenger app is light. */
+/** Sign-up screen classes. Role colors, so both apps follow light and dark mode. */
 export function useAuthTone() {
-  const dark = getConfig().app === 'rider';
-
   return {
-    dark,
-    screen: dark ? 'bg-brand-navy' : 'bg-canvas',
-    title: dark ? 'text-white' : 'text-ink',
-    body: dark ? 'text-slate-300' : 'text-ink-3',
-    label: dark ? 'text-slate-200' : 'text-ink',
-    field: `rounded-xl border px-4 py-3.5 font-jakarta-medium text-base ${dark ? 'border-white/15 bg-brand-slate text-white' : 'border-line-strong bg-surface text-ink'}`,
-    link: dark ? 'text-brand-amber' : 'text-amber-700 dark:text-amber-300',
-    placeholder: dark ? '#94A3B8' : '#94A3B8',
+    screen: 'bg-canvas',
+    title: 'text-ink',
+    body: 'text-ink-3',
+    label: 'text-ink',
+    field: `rounded-xl border px-4 py-3.5 font-jakarta-medium text-base border-line-strong bg-surface text-ink`,
+    link: 'text-amber-700 dark:text-amber-300',
+    placeholder: '#94A3B8',
   };
 }
 
@@ -58,7 +54,7 @@ export function ErrorBox({ message }: { message: string | null }) {
 
   return (
     <View accessibilityRole="alert" className="rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3">
-      <Text className={`font-jakarta-medium text-sm ${t.dark ? 'text-red-200' : 'text-brand-crimson dark:text-red-400'}`}>{message}</Text>
+      <Text className={`font-jakarta-medium text-sm text-brand-crimson dark:text-red-400`}>{message}</Text>
     </View>
   );
 }
@@ -109,7 +105,7 @@ export function Section({ title, hint, children }: { title: string; hint?: strin
   return (
     <View className="gap-3.5">
       <View className="gap-0.5 pt-2">
-        <Text className={`font-jakarta-bold text-[13px] uppercase tracking-[1px] ${t.dark ? 'text-brand-amber' : 'text-amber-700 dark:text-amber-300'}`}>{title}</Text>
+        <Text className={`font-jakarta-bold text-[13px] uppercase tracking-[1px] text-amber-700 dark:text-amber-300`}>{title}</Text>
         {hint && <Text className={`font-jakarta text-[13px] ${t.body}`}>{hint}</Text>}
       </View>
       {children}
@@ -144,10 +140,10 @@ export function Choice<T extends string>({
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               className={`h-12 flex-1 items-center justify-center rounded-xl border ${
-                on ? 'border-brand-amber bg-brand-amber/15' : t.dark ? 'border-white/15 bg-brand-slate' : 'border-line-strong bg-surface'
+                on ? 'border-brand-amber bg-brand-amber/15' : 'border-line-strong bg-surface'
               }`}
             >
-              <Text className={`font-jakarta-semibold text-[15px] ${on ? (t.dark ? 'text-brand-amber' : 'text-amber-800 dark:text-amber-300') : t.title}`}>{o.label}</Text>
+              <Text className={`font-jakarta-semibold text-[15px] ${on ? 'text-amber-800 dark:text-amber-300' : t.title}`}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -185,7 +181,7 @@ export function PasswordStrength({ password }: { password: string }) {
       <View className="flex-row items-center gap-2">
         <View className="flex-1 flex-row gap-1.5">
           {[1, 2, 3, 4].map((i) => (
-            <View key={i} className={`h-1.5 flex-1 rounded-full ${i <= level ? color : t.dark ? 'bg-white/10' : 'bg-line'}`} />
+            <View key={i} className={`h-1.5 flex-1 rounded-full ${i <= level ? color : 'bg-line'}`} />
           ))}
         </View>
         <Text className={`w-14 text-right font-jakarta-semibold text-xs ${t.body}`} accessibilityLabel={name ? `Password strength: ${name}` : undefined}>
@@ -197,8 +193,8 @@ export function PasswordStrength({ password }: { password: string }) {
           const ok = r.test(password);
           return (
             <View key={r.label} className="flex-row items-center gap-2">
-              <Ionicons name={ok ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={ok ? '#10B981' : t.dark ? '#64748B' : '#94A3B8'} />
-              <Text className={`font-jakarta text-[13px] ${ok ? (t.dark ? 'text-slate-200' : 'text-ink-2') : t.body}`}>{r.label}</Text>
+              <Ionicons name={ok ? 'checkmark-circle' : 'ellipse-outline'} size={16} className={ok ? 'text-brand-emerald' : 'text-faint'} />
+              <Text className={`font-jakarta text-[13px] ${ok ? 'text-ink-2' : t.body}`}>{r.label}</Text>
             </View>
           );
         })}

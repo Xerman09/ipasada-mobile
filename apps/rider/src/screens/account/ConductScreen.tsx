@@ -39,7 +39,7 @@ export function ConductScreen() {
 
   if (conduct.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -58,8 +58,8 @@ export function ConductScreen() {
     <Page>
       {active && (
         <View className="gap-1 rounded-2xl p-4" style={{ backgroundColor: 'rgba(220,38,38,0.18)' }} accessibilityRole="alert">
-          <Text className="font-jakarta-bold text-[16px] text-red-300">You are suspended</Text>
-          <Text className="font-jakarta text-[14px] leading-5 text-slate-200">
+          <Text className="font-jakarta-bold text-[16px] text-red-600 dark:text-red-300">You are suspended</Text>
+          <Text className="font-jakarta text-[14px] leading-5 text-ink-2">
             {active.suspended_until ? `Until ${when(active.suspended_until)}. ` : ''}It ends by itself. If you think it’s a mistake, contact your TODA or iPasada support.
           </Text>
         </View>
@@ -69,11 +69,11 @@ export function ConductScreen() {
         <Empty icon="shield-checkmark-outline" title="No notices" body="Warnings or suspensions from iPasada or your TODA would show here. Keep it up!" />
       ) : (
         notices.map((n) => (
-          <View key={n.id} className="gap-2 rounded-2xl border border-white/10 bg-brand-navy p-4">
+          <View key={n.id} className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4">
             <View className="flex-row items-center justify-between gap-2">
               <View className="flex-1 flex-row items-center gap-2">
-                <Ionicons name={n.action === 'SUSPENSION' ? 'ban-outline' : 'warning-outline'} size={18} color={n.action === 'SUSPENSION' ? '#FCA5A5' : '#FCD34D'} />
-                <Text className="flex-1 font-jakarta-bold text-[15px] text-white">{n.action === 'SUSPENSION' ? 'Suspension' : 'Warning'} · {CATEGORY[n.category]}</Text>
+                <Ionicons name={n.action === 'SUSPENSION' ? 'ban-outline' : 'warning-outline'} size={18} className={n.action === 'SUSPENSION' ? 'text-red-600 dark:text-red-300' : 'text-amber-600 dark:text-amber-300'} />
+                <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{n.action === 'SUSPENSION' ? 'Suspension' : 'Warning'} · {CATEGORY[n.category]}</Text>
               </View>
               {n.active ? (
                 <Badge label="In force" tone="crimson" />
@@ -81,8 +81,8 @@ export function ConductScreen() {
                 <Badge label={n.action === 'SUSPENSION' ? 'Ended' : 'Withdrawn'} tone="neutral" />
               ) : null}
             </View>
-            <Text className="font-jakarta text-[14px] leading-5 text-slate-200">{n.reason}</Text>
-            <Text className="font-jakarta text-[12px] text-slate-500">
+            <Text className="font-jakarta text-[14px] leading-5 text-ink-2">{n.reason}</Text>
+            <Text className="font-jakarta text-[12px] text-faint">
               {when(n.created_at)}
               {n.suspended_until ? ` · until ${when(n.suspended_until)}` : ''}
             </Text>

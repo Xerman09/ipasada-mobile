@@ -51,7 +51,7 @@ export function VehicleTodaScreen() {
 
   if (progress.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-navy">
+      <View className="flex-1 items-center justify-center bg-surface">
         <ActivityIndicator color="#F59E0B" />
       </View>
     );
@@ -67,11 +67,11 @@ export function VehicleTodaScreen() {
     engine.trim().length > 0;
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-brand-navy" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
-        <View className="rounded-2xl border border-white/10 bg-brand-slate p-4">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">TODA</Text>
-          <Text className="mt-1 text-base text-white">
+        <View className="rounded-2xl border border-ink/10 bg-canvas p-4">
+          <Text className="text-xs font-semibold uppercase tracking-wide text-muted">TODA</Text>
+          <Text className="mt-1 text-base text-ink">
             {progress.data?.toda ? `${progress.data.toda.name} · body number ${progress.data.toda.requested_body_number}` : 'Choose your TODA in step 1 first.'}
           </Text>
           <TextLink label="Change in step 1" onPress={() => router.push('/profile')} />

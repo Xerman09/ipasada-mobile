@@ -6,7 +6,6 @@ import { Text } from '../ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { contentApi, type PublishedLegalDocument } from '../api';
-import { getConfig } from '../config';
 import { useTheme } from '../theme/themeStore';
 import { useAuthStore } from '../stores/authStore';
 import { LegalDocumentView } from './LegalDocumentView';
@@ -19,8 +18,6 @@ import { LegalDocumentView } from './LegalDocumentView';
 export function ReacceptGate() {
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
-  const dark = getConfig().app === 'rider';
-  // Passenger app in dark mode: icons take the rider app's colors for dark backgrounds.
   const night = useTheme().isDark;
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
@@ -41,21 +38,21 @@ export function ReacceptGate() {
   const docs = pending.data ?? [];
   if (!user || docs.length === 0) return null;
 
-  const text = dark ? 'text-white' : 'text-ink';
-  const muted = dark ? 'text-slate-300' : 'text-ink-3';
-  const card = dark ? 'border-white/10 bg-brand-slate' : 'border-line-soft bg-surface';
+  const text = 'text-ink';
+  const muted = 'text-ink-3';
+  const card = 'border-line-soft bg-surface';
 
   return (
     <Modal visible animationType="slide" onRequestClose={() => setReading(null)}>
-      <View className={`flex-1 ${dark ? 'bg-brand-navy' : 'bg-canvas'}`} style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
+      <View className={`flex-1 bg-canvas`} style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
         {reading ? (
           <>
             <Pressable onPress={() => setReading(null)} accessibilityRole="button" className="flex-row items-center gap-1 px-5 pb-3 active:opacity-60">
-              <Ionicons name="chevron-back" size={20} color={dark || night ? '#FFFFFF' : '#0F1E36'} />
+              <Ionicons name="chevron-back" size={20} color={night ? '#FFFFFF' : '#0F1E36'} />
               <Text className={`font-jakarta-semibold text-[15px] ${text}`}>Back</Text>
             </Pressable>
             <ScrollView contentContainerClassName="px-5 pb-6">
-              <LegalDocumentView doc={reading} dark={dark} />
+              <LegalDocumentView doc={reading} />
             </ScrollView>
           </>
         ) : (

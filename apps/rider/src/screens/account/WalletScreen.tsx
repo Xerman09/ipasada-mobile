@@ -25,7 +25,7 @@ export function WalletScreen() {
 
   if (wallet.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -42,10 +42,10 @@ export function WalletScreen() {
   const w = wallet.data;
   return (
     <Page>
-      <View className="gap-1 rounded-2xl bg-brand-navy p-5">
-        <Text className="font-jakarta-medium text-[13px] text-slate-400">{t('wallet.balance')}</Text>
-        <Text className={`font-jakarta-extrabold text-[32px] ${w.balance < 0 ? 'text-red-300' : 'text-white'}`}>{peso(w.balance)}</Text>
-        {w.is_locked && <Text className="font-jakarta text-[13px] text-red-300">{t('wallet.locked')}</Text>}
+      <View className="gap-1 rounded-2xl bg-surface p-5">
+        <Text className="font-jakarta-medium text-[13px] text-muted">{t('wallet.balance')}</Text>
+        <Text className={`font-jakarta-extrabold text-[32px] ${w.balance < 0 ? 'text-red-600 dark:text-red-300' : 'text-ink'}`}>{peso(w.balance)}</Text>
+        {w.is_locked && <Text className="font-jakarta text-[13px] text-red-600 dark:text-red-300">{t('wallet.locked')}</Text>}
       </View>
 
       <Section title={t('wallet.history')} footer={t('wallet.footer')}>
@@ -57,26 +57,26 @@ export function WalletScreen() {
             const adjustment = tx.type === 'ADJUSTMENT' || tx.source === 'ADMIN';
             const reason = adjustment ? (tx.description ?? '').replace(/^Adjustment:\s*/, '') : null;
             return (
-              <View key={tx.id} className={`gap-1 px-4 py-3.5 ${i === w.transactions.length - 1 ? '' : 'border-b border-white/10'}`}>
+              <View key={tx.id} className={`gap-1 px-4 py-3.5 ${i === w.transactions.length - 1 ? '' : 'border-b border-ink/10'}`}>
                 <View className="flex-row items-center gap-3">
-                  <Ionicons name={adjustment ? 'construct-outline' : amount >= 0 ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} size={18} color={adjustment ? '#FCD34D' : '#94A3B8'} />
-                  <Text className="flex-1 font-jakarta-semibold text-[15px] text-white" numberOfLines={1}>
+                  <Ionicons name={adjustment ? 'construct-outline' : amount >= 0 ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} size={18} className={adjustment ? 'text-amber-600 dark:text-amber-300' : 'text-muted'} />
+                  <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink" numberOfLines={1}>
                     {adjustment ? t('wallet.adjustment') : (TYPE_LABEL[tx.type] ?? tx.description ?? tx.type)}
                   </Text>
-                  <Text className={`font-jakarta-bold text-[15px] ${amount >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>
+                  <Text className={`font-jakarta-bold text-[15px] ${amount >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-300'}`}>
                     {amount >= 0 ? '+' : '−'}
                     {peso(Math.abs(amount))}
                   </Text>
                 </View>
                 {adjustment && reason ? (
-                  <Text className="ml-[30px] font-jakarta text-[13px] leading-5 text-slate-300">{t('wallet.reason', { reason })}</Text>
+                  <Text className="ml-[30px] font-jakarta text-[13px] leading-5 text-ink-2">{t('wallet.reason', { reason })}</Text>
                 ) : tx.description && !TYPE_LABEL[tx.type] ? null : tx.description ? (
-                  <Text className="ml-[30px] font-jakarta text-[13px] text-slate-400" numberOfLines={2}>
+                  <Text className="ml-[30px] font-jakarta text-[13px] text-muted" numberOfLines={2}>
                     {tx.description}
                   </Text>
                 ) : null}
                 <View className="ml-[30px] flex-row items-center gap-2">
-                  <Text className="font-jakarta text-[12px] text-slate-500">{shortDate(tx.created_at)}</Text>
+                  <Text className="font-jakarta text-[12px] text-faint">{shortDate(tx.created_at)}</Text>
                   {adjustment && <Badge label="iPasada" tone="amber" />}
                 </View>
               </View>

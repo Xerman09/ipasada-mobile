@@ -60,10 +60,9 @@ export function NewSupportRequestScreen() {
                 onPress={() => setCategory(c.id)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                className="rounded-full border px-3.5 py-2"
-                style={{ borderColor: on ? '#F59E0B' : 'rgba(255,255,255,0.15)', backgroundColor: on ? 'rgba(245,158,11,0.15)' : 'transparent' }}
+                className={`rounded-full border px-3.5 py-2 ${on ? 'border-brand-amber bg-brand-amber/15' : 'border-ink/15'}`}
               >
-                <Text className="font-jakarta-semibold text-[14px]" style={{ color: on ? '#FCD34D' : '#E2E8F0' }}>
+                <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-amber-800 dark:text-amber-300' : 'text-ink-2'}`}>
                   {c.label}
                 </Text>
               </Pressable>
@@ -79,7 +78,7 @@ export function NewSupportRequestScreen() {
               <ActivityIndicator color="#F59E0B" />
             </View>
           ) : passengers.length === 0 ? (
-            <Text className="p-4 font-jakarta text-[14px] text-slate-400">No recent trips.</Text>
+            <Text className="p-4 font-jakarta text-[14px] text-muted">No recent trips.</Text>
           ) : (
             passengers.map((p, i) => {
               const on = p.id === bookingId;
@@ -89,15 +88,15 @@ export function NewSupportRequestScreen() {
                   onPress={() => setBookingId(on ? null : p.id)}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on }}
-                  className={`flex-row items-center gap-3 px-4 py-3 active:bg-white/5 ${i === passengers.length - 1 ? '' : 'border-b border-white/10'}`}
+                  className={`flex-row items-center gap-3 px-4 py-3 active:bg-ink/5 ${i === passengers.length - 1 ? '' : 'border-b border-ink/10'}`}
                 >
                   <View className="flex-1">
-                    <Text className="font-jakarta-semibold text-[15px] text-white">{p.passenger.name}</Text>
-                    <Text className="font-jakarta text-[13px] text-slate-400">
+                    <Text className="font-jakarta-semibold text-[15px] text-ink">{p.passenger.name}</Text>
+                    <Text className="font-jakarta text-[13px] text-muted">
                       {p.at ? shortDate(p.at) : 'Trip'} · ₱{p.fare}
                     </Text>
                   </View>
-                  <View className="rounded-full border-2" style={{ width: 22, height: 22, borderColor: on ? '#F59E0B' : '#475569', backgroundColor: on ? '#F59E0B' : 'transparent' }} />
+                  <View className={`rounded-full border-2 ${on ? 'border-brand-amber bg-brand-amber' : 'border-line-strong'}`} style={{ width: 22, height: 22 }} />
                 </Pressable>
               );
             })
@@ -116,14 +115,14 @@ export function NewSupportRequestScreen() {
             placeholderTextColor="#64748B"
             accessibilityLabel="Message"
             textAlignVertical="top"
-            className="rounded-xl border border-white/15 px-4 py-3 font-jakarta text-base text-white"
+            className="rounded-xl border border-ink/15 px-4 py-3 font-jakarta text-base text-ink"
             style={{ minHeight: 140 }}
           />
         </View>
       </Section>
 
-      {category === 'SAFETY' && <Text className="px-1 font-jakarta text-[13px] leading-5 text-red-300">If anyone is in danger now, call 911 first.</Text>}
-      {error && <Text className="px-1 font-jakarta text-[14px] text-red-300">{error}</Text>}
+      {category === 'SAFETY' && <Text className="px-1 font-jakarta text-[13px] leading-5 text-red-600 dark:text-red-300">If anyone is in danger now, call 911 first.</Text>}
+      {error && <Text className="px-1 font-jakarta text-[14px] text-red-600 dark:text-red-300">{error}</Text>}
       <Pill label={send.isPending ? 'Sending…' : 'Send to support'} onPress={() => send.mutate()} disabled={!category || message.trim().length < 10 || send.isPending} />
     </Page>
   );
@@ -136,7 +135,7 @@ export function SupportRequestsScreen() {
 
   if (tickets.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -151,19 +150,19 @@ export function SupportRequestsScreen() {
         <Empty icon="chatbubbles-outline" title="No requests yet" body="Questions and problems you send to iPasada support show here, with our replies." />
       ) : (
         list.map((t) => (
-          <View key={t.id} className="gap-2 rounded-2xl border border-white/10 bg-brand-navy p-4">
+          <View key={t.id} className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4">
             <View className="flex-row items-center justify-between gap-2">
-              <Text className="flex-1 font-jakarta-bold text-[15px] text-white">{LABEL[t.category] ?? t.category}</Text>
+              <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{LABEL[t.category] ?? t.category}</Text>
               <Badge label={STATUS[t.status].label} tone={STATUS[t.status].tone} />
             </View>
-            <Text className="font-jakarta text-[13px] text-slate-500">Sent {shortDate(t.created_at)}</Text>
-            <Text className="font-jakarta text-[14px] leading-5 text-slate-200" numberOfLines={4}>
+            <Text className="font-jakarta text-[13px] text-faint">Sent {shortDate(t.created_at)}</Text>
+            <Text className="font-jakarta text-[14px] leading-5 text-ink-2" numberOfLines={4}>
               {t.message}
             </Text>
             {t.reply && (
               <View className="mt-1 gap-1 rounded-xl p-3" style={{ backgroundColor: 'rgba(245,158,11,0.12)' }}>
-                <Text className="font-jakarta-bold text-[13px] text-amber-300">iPasada support{t.replied_at ? ` · ${shortDate(t.replied_at)}` : ''}</Text>
-                <Text className="font-jakarta text-[14px] leading-5 text-white">{t.reply}</Text>
+                <Text className="font-jakarta-bold text-[13px] text-amber-700 dark:text-amber-300">iPasada support{t.replied_at ? ` · ${shortDate(t.replied_at)}` : ''}</Text>
+                <Text className="font-jakarta text-[14px] leading-5 text-ink">{t.reply}</Text>
               </View>
             )}
           </View>

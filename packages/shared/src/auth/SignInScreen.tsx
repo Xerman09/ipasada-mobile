@@ -20,17 +20,16 @@ export function SignInScreen() {
   return (
     <LoginScreen
       badge={rider ? 'Rider' : undefined}
-      tone={rider ? 'dark' : 'light'}
       title="Welcome back"
       subtitle={rider ? 'Sign in to start your shift.' : 'Sign in to book your ride.'}
       footer={
         <View className="items-center gap-4">
           <Pressable onPress={() => open('signin')} accessibilityRole="button" hitSlop={8}>
-            <Text className={`font-jakarta-semibold text-[15px] ${rider ? 'text-white' : 'text-ink'}`}>Sign in with a texted code</Text>
+            <Text className={`font-jakarta-semibold text-[15px] text-ink`}>Sign in with a texted code</Text>
           </Pressable>
           <Pressable onPress={() => open('signup')} accessibilityRole="link" hitSlop={8} className="flex-row">
-            <Text className={`font-jakarta text-[15px] ${rider ? 'text-slate-400' : 'text-muted'}`}>{rider ? 'New driver? ' : 'New to iPasada? '}</Text>
-            <Text className={`font-jakarta-bold text-[15px] ${rider ? 'text-brand-amber' : 'text-amber-700 dark:text-amber-300'}`}>
+            <Text className={`font-jakarta text-[15px] text-muted`}>{rider ? 'New driver? ' : 'New to iPasada? '}</Text>
+            <Text className={`font-jakarta-bold text-[15px] text-amber-700 dark:text-amber-300`}>
               {rider ? 'Apply to drive' : 'Create an account'}
             </Text>
           </Pressable>

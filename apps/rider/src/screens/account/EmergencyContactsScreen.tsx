@@ -8,7 +8,7 @@ import { Page, Pill, Section } from '../../components/account/RiderUI';
 
 const MAX_CONTACTS = 3;
 
-const input = 'rounded-xl border border-white/15 px-4 py-3 font-jakarta text-base text-white';
+const input = 'rounded-xl border border-ink/15 px-4 py-3 font-jakarta text-base text-ink';
 
 /** GET/POST/DELETE /me/emergency-contacts: the people texted a live trip link when the driver slides SOS. */
 export function EmergencyContactsScreen() {
@@ -43,19 +43,19 @@ export function EmergencyContactsScreen() {
             <ActivityIndicator color="#F59E0B" />
           </View>
         ) : list.length === 0 ? (
-          <Text className="p-4 font-jakarta text-[14px] text-slate-400">No contacts yet. Add someone who can help if something happens on the road.</Text>
+          <Text className="p-4 font-jakarta text-[14px] text-muted">No contacts yet. Add someone who can help if something happens on the road.</Text>
         ) : (
           list.map((c, i) => (
-            <View key={c.id} className={`flex-row items-center gap-3 px-4 py-3 ${i === list.length - 1 ? '' : 'border-b border-white/10'}`}>
+            <View key={c.id} className={`flex-row items-center gap-3 px-4 py-3 ${i === list.length - 1 ? '' : 'border-b border-ink/10'}`}>
               <View className="flex-1">
-                <Text className="font-jakarta-semibold text-[15px] text-white">
+                <Text className="font-jakarta-semibold text-[15px] text-ink">
                   {c.contact_name}
-                  {c.relationship ? <Text className="font-jakarta text-slate-400"> · {c.relationship}</Text> : null}
+                  {c.relationship ? <Text className="font-jakarta text-muted"> · {c.relationship}</Text> : null}
                 </Text>
-                <Text className="font-jakarta text-[13px] text-slate-400">{c.contact_phone}</Text>
+                <Text className="font-jakarta text-[13px] text-muted">{c.contact_phone}</Text>
               </View>
               <Pressable onPress={() => remove.mutate(c.id)} accessibilityRole="button" accessibilityLabel={`Remove ${c.contact_name}`} hitSlop={10} className="p-1 active:opacity-60">
-                <Ionicons name="trash-outline" size={18} color="#94A3B8" />
+                <Ionicons name="trash-outline" size={18} className="text-muted" />
               </Pressable>
             </View>
           ))
@@ -84,7 +84,7 @@ export function EmergencyContactsScreen() {
               accessibilityLabel="Contact mobile number"
               className={input}
             />
-            {error && <Text className="font-jakarta text-[14px] text-red-300">{error}</Text>}
+            {error && <Text className="font-jakarta text-[14px] text-red-600 dark:text-red-300">{error}</Text>}
             <Pill label={add.isPending ? 'Saving…' : 'Save contact'} onPress={() => add.mutate()} disabled={!name.trim() || !phone.trim() || add.isPending} />
           </View>
         </Section>

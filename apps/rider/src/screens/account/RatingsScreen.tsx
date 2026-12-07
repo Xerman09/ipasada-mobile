@@ -11,7 +11,7 @@ export function RatingsScreen() {
 
   if (ratings.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -35,10 +35,10 @@ export function RatingsScreen() {
 
   return (
     <Page>
-      <View className="flex-row items-center gap-5 rounded-2xl border border-white/10 bg-brand-navy p-5">
+      <View className="flex-row items-center gap-5 rounded-2xl border border-ink/10 bg-surface p-5">
         <View className="items-center">
-          <Text className="font-jakarta-extrabold text-[40px] text-white">{average?.toFixed(2)}</Text>
-          <Text className="font-jakarta text-[13px] text-slate-400">
+          <Text className="font-jakarta-extrabold text-[40px] text-ink">{average?.toFixed(2)}</Text>
+          <Text className="font-jakarta text-[13px] text-muted">
             {total} rating{total === 1 ? '' : 's'}
           </Text>
         </View>
@@ -47,11 +47,11 @@ export function RatingsScreen() {
             const n = breakdown[s];
             return (
               <View key={s} className="flex-row items-center gap-2">
-                <Text className="w-4 font-jakarta-semibold text-[12px] text-slate-300">{s}</Text>
+                <Text className="w-4 font-jakarta-semibold text-[12px] text-ink-2">{s}</Text>
                 <View className="h-2 flex-1 overflow-hidden rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
                   <View className="h-2 rounded-full bg-brand-amber" style={{ width: `${total ? (n / total) * 100 : 0}%` }} />
                 </View>
-                <Text className="w-6 text-right font-jakarta text-[12px] text-slate-400">{n}</Text>
+                <Text className="w-6 text-right font-jakarta text-[12px] text-muted">{n}</Text>
               </View>
             );
           })}
@@ -60,16 +60,16 @@ export function RatingsScreen() {
 
       <Section title="What passengers said" footer="Passengers stay anonymous. A low average or a 1-star rating may lead your TODA or iPasada to talk with you.">
         {recent.map((r, i) => (
-          <View key={`${r.created_at}-${i}`} className={`gap-1 px-4 py-3 ${i === recent.length - 1 ? '' : 'border-b border-white/10'}`}>
+          <View key={`${r.created_at}-${i}`} className={`gap-1 px-4 py-3 ${i === recent.length - 1 ? '' : 'border-b border-ink/10'}`}>
             <View className="flex-row items-center justify-between">
               <View className="flex-row gap-0.5">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <Ionicons key={n} name={n <= r.rating ? 'star' : 'star-outline'} size={14} color={n <= r.rating ? '#F59E0B' : '#475569'} />
+                  <Ionicons key={n} name={n <= r.rating ? 'star' : 'star-outline'} size={14} className={n <= r.rating ? 'text-amber-600 dark:text-brand-amber' : 'text-line-strong'} />
                 ))}
               </View>
-              <Text className="font-jakarta text-[12px] text-slate-500">{shortDate(r.created_at)}</Text>
+              <Text className="font-jakarta text-[12px] text-faint">{shortDate(r.created_at)}</Text>
             </View>
-            <Text className={`font-jakarta text-[14px] leading-5 ${r.comment ? 'text-slate-200' : 'text-slate-500'}`}>{r.comment ?? 'No comment.'}</Text>
+            <Text className={`font-jakarta text-[14px] leading-5 ${r.comment ? 'text-ink-2' : 'text-faint'}`}>{r.comment ?? 'No comment.'}</Text>
           </View>
         ))}
       </Section>

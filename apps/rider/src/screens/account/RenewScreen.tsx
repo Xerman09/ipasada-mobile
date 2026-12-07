@@ -54,7 +54,7 @@ export function RenewScreen() {
 
   if (status.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -68,31 +68,31 @@ export function RenewScreen() {
   return (
     <Page>
       <View className="gap-1 px-1">
-        <Text className="font-jakarta-extrabold text-[20px] text-white">{RENEWABLE_LABEL[type]}</Text>
-        <Text className={`font-jakarta text-[14px] ${days !== null && days < 0 ? 'text-red-300' : 'text-slate-400'}`}>
+        <Text className="font-jakarta-extrabold text-[20px] text-ink">{RENEWABLE_LABEL[type]}</Text>
+        <Text className={`font-jakarta text-[14px] ${days !== null && days < 0 ? 'text-red-600 dark:text-red-300' : 'text-muted'}`}>
           {current ? `${days !== null && days < 0 ? 'Expired' : 'Valid until'} ${shortDate(current)}` : 'No expiry date on file'}
         </Text>
       </View>
 
       {latest?.status === 'PENDING' && (
         <View className="flex-row items-start gap-3 rounded-2xl p-4" style={{ backgroundColor: 'rgba(245,158,11,0.15)' }}>
-          <Ionicons name="time-outline" size={20} color="#FCD34D" />
-          <Text className="flex-1 font-jakarta text-[14px] leading-5 text-slate-200">
+          <Ionicons name="time-outline" size={20} className="text-amber-600 dark:text-amber-300" />
+          <Text className="flex-1 font-jakarta text-[14px] leading-5 text-ink-2">
             Your renewal (valid until {latest.expiration_date ? shortDate(latest.expiration_date) : '—'}) is being checked. Sending another one replaces it.
           </Text>
         </View>
       )}
       {latest?.status === 'REJECTED' && (
         <View className="gap-1 rounded-2xl p-4" style={{ backgroundColor: 'rgba(220,38,38,0.18)' }}>
-          <Text className="font-jakarta-bold text-[15px] text-red-300">Your last renewal wasn’t accepted</Text>
-          {latest.rejection_reason && <Text className="font-jakarta text-[14px] leading-5 text-slate-200">{latest.rejection_reason}</Text>}
+          <Text className="font-jakarta-bold text-[15px] text-red-600 dark:text-red-300">Your last renewal wasn’t accepted</Text>
+          {latest.rejection_reason && <Text className="font-jakarta text-[14px] leading-5 text-ink-2">{latest.rejection_reason}</Text>}
         </View>
       )}
 
       <Section title="The renewed paper" footer="Take a clear photo of the whole paper in good light. It is stored encrypted, and only iPasada staff who check papers can open it.">
         <View className="gap-4 p-4">
           <View className="gap-1.5">
-            <Text className="font-jakarta-semibold text-[14px] text-slate-200">Valid until (as printed)</Text>
+            <Text className="font-jakarta-semibold text-[14px] text-ink-2">Valid until (as printed)</Text>
             <TextInput
               value={validUntil}
               onChangeText={setValidUntil}
@@ -100,15 +100,15 @@ export function RenewScreen() {
               placeholderTextColor="#64748B"
               keyboardType="numbers-and-punctuation"
               accessibilityLabel="Valid until"
-              className="rounded-xl border border-white/15 px-4 py-3 font-jakarta text-base text-white"
+              className="rounded-xl border border-ink/15 px-4 py-3 font-jakarta text-base text-ink"
             />
-            {validUntil.trim() !== '' && !dateOk && <Text className="font-jakarta text-[12px] text-red-300">Use a future date as YYYY-MM-DD, for example 2029-03-15.</Text>}
+            {validUntil.trim() !== '' && !dateOk && <Text className="font-jakarta text-[12px] text-red-600 dark:text-red-300">Use a future date as YYYY-MM-DD, for example 2029-03-15.</Text>}
           </View>
           {photo ? (
             <View className="gap-2">
               <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.4, borderRadius: 12 }} resizeMode="cover" accessibilityLabel="Your renewed paper" />
               <Pressable onPress={() => setPhoto(null)} accessibilityRole="button" className="self-start">
-                <Text className="font-jakarta-semibold text-[14px] text-amber-300">Take it again</Text>
+                <Text className="font-jakarta-semibold text-[14px] text-amber-700 dark:text-amber-300">Take it again</Text>
               </Pressable>
             </View>
           ) : (
@@ -120,7 +120,7 @@ export function RenewScreen() {
         </View>
       </Section>
 
-      {error && <Text className="px-1 font-jakarta text-[14px] text-red-300">{error}</Text>}
+      {error && <Text className="px-1 font-jakarta text-[14px] text-red-600 dark:text-red-300">{error}</Text>}
       <Pill label={send.isPending ? 'Sending…' : 'Send for checking'} onPress={() => send.mutate()} disabled={!dateOk || !photo || send.isPending} />
       {latest?.status === 'APPROVED' && <Badge label={`Last renewal approved ${latest.reviewed_at ? shortDate(latest.reviewed_at) : ''}`} tone="emerald" />}
     </Page>

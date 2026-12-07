@@ -81,34 +81,34 @@ export function ErrandProofModal({
 
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
-      <SafeAreaView className="flex-1 bg-brand-navy" edges={['top', 'bottom']}>
+      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
         <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled" accessibilityViewIsModal>
           <View className="flex-row items-start justify-between gap-3">
             <View className="flex-1 gap-1">
-              <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber" accessibilityRole="header">
+              <Text className="text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-brand-amber" accessibilityRole="header">
                 {pabili ? 'Pabili' : 'Padala'} · proof
               </Text>
-              <Text className="text-2xl font-semibold text-white">{title}</Text>
-              <Text className="text-sm text-slate-300">{hint}</Text>
+              <Text className="text-2xl font-semibold text-ink">{title}</Text>
+              <Text className="text-sm text-ink-2">{hint}</Text>
             </View>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} className="rounded-full p-1 active:bg-white/10">
-              <Ionicons name="close" size={26} color="#FFFFFF" />
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} className="rounded-full p-1 active:bg-ink/10">
+              <Ionicons name="close" size={26} className="text-ink" />
             </Pressable>
           </View>
 
           {errand.items && (
-            <View className="gap-1 rounded-xl bg-white/10 p-3">
-              <Text className="text-xs font-semibold uppercase tracking-wide text-slate-300">{pabili ? 'To buy' : 'Parcel'}</Text>
-              <Text className="text-base text-white">{errand.items}</Text>
-              {pabili && errand.budget != null && <Text className="text-sm text-brand-amber">Budget up to {peso(errand.budget)}</Text>}
+            <View className="gap-1 rounded-xl bg-ink/10 p-3">
+              <Text className="text-xs font-semibold uppercase tracking-wide text-ink-2">{pabili ? 'To buy' : 'Parcel'}</Text>
+              <Text className="text-base text-ink">{errand.items}</Text>
+              {pabili && errand.budget != null && <Text className="text-sm text-amber-700 dark:text-brand-amber">Budget up to {peso(errand.budget)}</Text>}
             </View>
           )}
 
           {photo ? (
             <View className="gap-2">
               <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.3, borderRadius: 12 }} resizeMode="cover" accessibilityLabel="Your proof photo" />
-              <Pressable onPress={() => void pick('camera')} accessibilityRole="button" className="items-center rounded-xl border border-white/20 py-3 active:bg-white/10">
-                <Text className="text-base font-semibold text-white">Retake photo</Text>
+              <Pressable onPress={() => void pick('camera')} accessibilityRole="button" className="items-center rounded-xl border border-ink/20 py-3 active:bg-ink/10">
+                <Text className="text-base font-semibold text-ink">Retake photo</Text>
               </Pressable>
             </View>
           ) : (
@@ -117,16 +117,16 @@ export function ErrandProofModal({
                 <Ionicons name="camera" size={22} color="#0F172A" />
                 <Text className="text-base font-semibold text-brand-navy">Take photo</Text>
               </Pressable>
-              <Pressable onPress={() => void pick('library')} accessibilityRole="button" className="flex-1 items-center gap-1 rounded-xl border border-white/20 py-4 active:bg-white/10">
-                <Ionicons name="images-outline" size={22} color="#FFFFFF" />
-                <Text className="text-base font-semibold text-white">From gallery</Text>
+              <Pressable onPress={() => void pick('library')} accessibilityRole="button" className="flex-1 items-center gap-1 rounded-xl border border-ink/20 py-4 active:bg-ink/10">
+                <Ionicons name="images-outline" size={22} className="text-ink" />
+                <Text className="text-base font-semibold text-ink">From gallery</Text>
               </Pressable>
             </View>
           )}
 
           {needsCost && (
             <View className="gap-1.5">
-              <Text className="text-sm font-medium text-white">Total on the receipt (₱)</Text>
+              <Text className="text-sm font-medium text-ink">Total on the receipt (₱)</Text>
               <TextInput
                 value={cost}
                 onChangeText={setCost}
@@ -134,16 +134,16 @@ export function ErrandProofModal({
                 placeholder="0.00"
                 placeholderTextColor="#94A3B8"
                 accessibilityLabel="Total on the receipt in pesos"
-                className="rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-lg text-white"
+                className="rounded-xl border border-ink/20 bg-ink/5 px-4 py-3 text-lg text-ink"
               />
               {overBudget && (
-                <Text className="text-sm text-red-200">More than the budget of {peso(errand.budget!)}. Message the passenger before buying.</Text>
+                <Text className="text-sm text-red-700 dark:text-red-200">More than the budget of {peso(errand.budget!)}. Message the passenger before buying.</Text>
               )}
             </View>
           )}
 
           {error && (
-            <Text className="text-sm text-red-200" accessibilityRole="alert">
+            <Text className="text-sm text-red-700 dark:text-red-200" accessibilityRole="alert">
               {error}
             </Text>
           )}
@@ -157,7 +157,7 @@ export function ErrandProofModal({
           >
             {busy ? <ActivityIndicator color="#0F172A" /> : <Text className="text-base font-semibold text-brand-navy">Send proof</Text>}
           </Pressable>
-          <Text className="text-center text-xs text-slate-400">Photos need a connection and are kept private for disputes.</Text>
+          <Text className="text-center text-xs text-muted">Photos need a connection and are kept private for disputes.</Text>
         </ScrollView>
       </SafeAreaView>
     </Modal>

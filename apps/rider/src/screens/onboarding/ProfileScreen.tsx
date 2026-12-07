@@ -22,7 +22,7 @@ export function ProfileScreen() {
 
   if (!me.data || !progress.data || !todas.data) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-navy">
+      <View className="flex-1 items-center justify-center bg-surface">
         <ActivityIndicator color="#F59E0B" />
       </View>
     );
@@ -89,7 +89,7 @@ function ProfileForm({ todas, initial }: ProfileFormProps) {
     /^[A-Za-z0-9_-]{1,30}$/.test(body.trim());
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-brand-navy" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
         <Field label="First name" value={first} onChangeText={setFirst} autoComplete="given-name" textContentType="givenName" />
         <Field label="Middle name (optional)" value={middle} onChangeText={setMiddle} autoComplete="additional-name" textContentType="middleName" />
@@ -119,17 +119,17 @@ function ProfileForm({ todas, initial }: ProfileFormProps) {
         />
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-slate-200">Your TODA</Text>
+          <Text className="text-sm font-medium text-ink-2">Your TODA</Text>
           {todas.map((t) => (
             <Pressable
               key={t.id}
               onPress={() => setTodaId(t.id)}
               accessibilityRole="radio"
               accessibilityState={{ selected: todaId === t.id }}
-              className={`rounded-xl border-2 px-4 py-3 active:opacity-80 ${todaId === t.id ? 'border-brand-amber bg-brand-amber/10' : 'border-white/10 bg-brand-slate'}`}
+              className={`rounded-xl border-2 px-4 py-3 active:opacity-80 ${todaId === t.id ? 'border-brand-amber bg-brand-amber/10' : 'border-ink/10 bg-canvas'}`}
             >
-              <Text className="text-base font-medium text-white">{t.name}</Text>
-              <Text className="text-sm text-slate-400">
+              <Text className="text-base font-medium text-ink">{t.name}</Text>
+              <Text className="text-sm text-muted">
                 {t.code} · {t.lgu_municipality}
               </Text>
             </Pressable>

@@ -54,18 +54,18 @@ export function PinVerificationModal({
 
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
-      <SafeAreaView className="flex-1 bg-brand-navy" edges={['top', 'bottom']}>
+      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
         <View className="flex-1 gap-6 p-5" accessibilityViewIsModal>
           <View className="flex-row items-start justify-between gap-3">
             <View className="flex-1 gap-1">
-              <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber" accessibilityRole="header">
+              <Text className="text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-brand-amber" accessibilityRole="header">
                 Boarding PIN
               </Text>
-              <Text className="text-2xl font-semibold text-white">Ask {passengerName} for their PIN</Text>
-              <Text className="text-sm text-slate-300">It is the 4-digit code on their iPasada screen. Do not start the trip without it.</Text>
+              <Text className="text-2xl font-semibold text-ink">Ask {passengerName} for their PIN</Text>
+              <Text className="text-sm text-ink-2">It is the 4-digit code on their iPasada screen. Do not start the trip without it.</Text>
             </View>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" className="rounded-xl border border-white/20 px-3 py-2">
-              <Text className="text-sm font-semibold text-white">Close</Text>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" className="rounded-xl border border-ink/20 px-3 py-2">
+              <Text className="text-sm font-semibold text-ink">Close</Text>
             </Pressable>
           </View>
 
@@ -73,9 +73,9 @@ export function PinVerificationModal({
             {[0, 1, 2, 3].map((i) => (
               <View
                 key={i}
-                className={`h-16 w-14 items-center justify-center rounded-2xl border-2 ${error ? 'border-brand-crimson' : i < pin.length ? 'border-brand-amber' : 'border-white/20'}`}
+                className={`h-16 w-14 items-center justify-center rounded-2xl border-2 ${error ? 'border-brand-crimson' : i < pin.length ? 'border-brand-amber' : 'border-ink/20'}`}
               >
-                <Text className="text-3xl font-semibold text-white">{pin[i] ?? ''}</Text>
+                <Text className="text-3xl font-semibold text-ink">{pin[i] ?? ''}</Text>
               </View>
             ))}
           </View>
@@ -84,10 +84,10 @@ export function PinVerificationModal({
             {busy ? (
               <View className="flex-row items-center gap-2">
                 <ActivityIndicator color="#F59E0B" />
-                <Text className="text-sm text-slate-300">Checking the PIN…</Text>
+                <Text className="text-sm text-ink-2">Checking the PIN…</Text>
               </View>
             ) : error ? (
-              <Text className="text-center text-sm font-medium text-red-300" accessibilityRole="alert">
+              <Text className="text-center text-sm font-medium text-red-600 dark:text-red-300" accessibilityRole="alert">
                 {error}
               </Text>
             ) : null}
@@ -101,9 +101,9 @@ export function PinVerificationModal({
                 disabled={busy}
                 accessibilityRole="button"
                 accessibilityLabel={key === 'clear' ? 'Clear' : key === 'back' ? 'Delete last digit' : key}
-                className={`h-16 w-[31%] items-center justify-center rounded-2xl ${key === 'clear' || key === 'back' ? 'bg-transparent' : 'bg-white/10'} active:bg-white/20`}
+                className={`h-16 w-[31%] items-center justify-center rounded-2xl ${key === 'clear' || key === 'back' ? 'bg-transparent' : 'bg-ink/10'} active:bg-ink/20`}
               >
-                <Text className={key === 'clear' || key === 'back' ? 'text-base font-semibold text-slate-300' : 'text-3xl font-semibold text-white'}>
+                <Text className={key === 'clear' || key === 'back' ? 'text-base font-semibold text-ink-2' : 'text-3xl font-semibold text-ink'}>
                   {key === 'clear' ? 'Clear' : key === 'back' ? '⌫' : key}
                 </Text>
               </Pressable>

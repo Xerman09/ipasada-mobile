@@ -55,7 +55,7 @@ export function VerificationStatusScreen() {
 
   if (progress.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-navy">
+      <View className="flex-1 items-center justify-center bg-surface">
         <ActivityIndicator color="#F59E0B" />
       </View>
     );
@@ -68,28 +68,28 @@ export function VerificationStatusScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-brand-navy"
+      className="flex-1 bg-surface"
       contentContainerClassName="gap-4 p-5"
       refreshControl={<RefreshControl refreshing={progress.isRefetching} onRefresh={() => void progress.refetch()} tintColor="#F59E0B" />}
     >
-      <View className="gap-2 rounded-2xl border border-white/10 bg-brand-slate p-4">
-        <Text className={`self-start rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${stage.tone}`}>{stage.stage.replace('_', ' ')}</Text>
-        <Text className="text-xl font-semibold text-white">{stage.title}</Text>
-        <Text className="text-sm text-slate-300">{stage.body}</Text>
+      <View className="gap-2 rounded-2xl border border-ink/10 bg-canvas p-4">
+        <Text className={`self-start rounded-full px-2.5 py-0.5 text-xs font-semibold text-ink ${stage.tone}`}>{stage.stage.replace('_', ' ')}</Text>
+        <Text className="text-xl font-semibold text-ink">{stage.title}</Text>
+        <Text className="text-sm text-ink-2">{stage.body}</Text>
         {status === 'REJECTED' && progress.data?.rejection_reason && (
           <View className="mt-1 rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-red-200">Reason</Text>
-            <Text className="mt-1 text-sm text-red-100">{progress.data.rejection_reason}</Text>
+            <Text className="text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-200">Reason</Text>
+            <Text className="mt-1 text-sm text-red-700 dark:text-red-100">{progress.data.rejection_reason}</Text>
           </View>
         )}
         {progress.data?.toda && (
-          <Text className="text-sm text-slate-400">
+          <Text className="text-sm text-muted">
             {progress.data.toda.name} · requested body number {progress.data.toda.requested_body_number}
           </Text>
         )}
       </View>
 
-      <View className="overflow-hidden rounded-2xl border border-white/10 bg-brand-slate">
+      <View className="overflow-hidden rounded-2xl border border-ink/10 bg-canvas">
         {STEPS.map((step, i) => {
           const done = !!gates?.[step.gate];
           return (
@@ -99,20 +99,20 @@ export function VerificationStatusScreen() {
               disabled={!editable}
               accessibilityRole="button"
               accessibilityLabel={`Step ${i + 1}, ${step.label}, ${done ? 'done' : 'to do'}`}
-              className={`flex-row items-center gap-3 px-4 py-4 active:bg-white/5 ${i > 0 ? 'border-t border-white/10' : ''}`}
+              className={`flex-row items-center gap-3 px-4 py-4 active:bg-ink/5 ${i > 0 ? 'border-t border-ink/10' : ''}`}
             >
-              <View className={`h-8 w-8 items-center justify-center rounded-full ${done ? 'bg-brand-emerald' : 'border-2 border-slate-500'}`}>
-                <Text className={`text-sm font-bold ${done ? 'text-white' : 'text-slate-400'}`}>{done ? '✓' : i + 1}</Text>
+              <View className={`h-8 w-8 items-center justify-center rounded-full ${done ? 'bg-brand-emerald' : 'border-2 border-line-strong'}`}>
+                <Text className={`text-sm font-bold ${done ? 'text-white' : 'text-muted'}`}>{done ? '✓' : i + 1}</Text>
               </View>
               <View className="flex-1">
-                <Text className="text-base font-medium text-white">{step.label}</Text>
-                <Text className="text-sm text-slate-400">
+                <Text className="text-base font-medium text-ink">{step.label}</Text>
+                <Text className="text-sm text-muted">
                   {step.gate === 'documents' && !done && progress.data?.missing_documents.length
                     ? `Missing: ${progress.data.missing_documents.map((d) => DOCUMENT_NAMES[d] ?? d).join(', ')}`
                     : step.detail}
                 </Text>
               </View>
-              {editable && <Text className="text-lg text-slate-500">›</Text>}
+              {editable && <Text className="text-lg text-faint">›</Text>}
             </Pressable>
           );
         })}
@@ -128,7 +128,7 @@ export function VerificationStatusScreen() {
             disabled={!allDone}
             busy={submit.isPending}
           />
-          {!allDone && <Text className="text-center text-sm text-slate-400">Finish all 4 steps to send your application.</Text>}
+          {!allDone && <Text className="text-center text-sm text-muted">Finish all 4 steps to send your application.</Text>}
         </>
       )}
 

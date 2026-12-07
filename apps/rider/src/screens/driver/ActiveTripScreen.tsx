@@ -67,9 +67,9 @@ function Button({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      className={`${fill ? 'flex-1' : ''} items-center rounded-xl py-3.5 ${tone === 'primary' ? (disabled ? 'bg-brand-amber/40' : 'bg-brand-amber') : 'border border-white/20'} active:opacity-80`}
+      className={`${fill ? 'flex-1' : ''} items-center rounded-xl py-3.5 ${tone === 'primary' ? (disabled ? 'bg-brand-amber/40' : 'bg-brand-amber') : 'border border-ink/20'} active:opacity-80`}
     >
-      <Text className={`text-base font-semibold ${tone === 'primary' ? 'text-brand-navy' : 'text-white'}`}>{label}</Text>
+      <Text className={`text-base font-semibold ${tone === 'primary' ? 'text-brand-navy' : 'text-ink'}`}>{label}</Text>
     </Pressable>
   );
 }
@@ -79,7 +79,7 @@ function WaitTimer({ endsAt }: { endsAt: string }) {
   const t = useT();
   const left = Date.parse(endsAt) - now;
   return (
-    <Text className={`text-sm font-medium ${left > 0 ? 'text-brand-amber' : 'text-red-200'}`}>
+    <Text className={`text-sm font-medium ${left > 0 ? 'text-amber-700 dark:text-brand-amber' : 'text-red-700 dark:text-red-200'}`}>
       {left > 0 ? t('trip.waitLeft', { time: mmss(left) }) : t('trip.waitOver')}
     </Text>
   );
@@ -141,19 +141,19 @@ function StopCard({
   const noApp = b.channel && b.channel !== 'APP' && NO_APP_LABEL[b.channel] ? t(NO_APP_LABEL[b.channel]) : null;
 
   return (
-    <View className={`gap-3 rounded-2xl border p-4 ${current ? 'border-brand-amber/60 bg-brand-navy' : 'border-white/10 bg-brand-navy/60'}`}>
+    <View className={`gap-3 rounded-2xl border p-4 ${current ? 'border-brand-amber/60 bg-surface' : 'border-ink/10 bg-brand-navy/60'}`}>
       <View className="flex-row items-start justify-between gap-2">
         <View className="flex-1 gap-0.5">
-          <Text className={`text-lg font-semibold ${done ? 'text-slate-400' : 'text-white'}`}>{title}</Text>
-          {place && <Text className="text-sm text-slate-300">{place.address ?? t('offer.pinned')}</Text>}
+          <Text className={`text-lg font-semibold ${done ? 'text-muted' : 'text-ink'}`}>{title}</Text>
+          {place && <Text className="text-sm text-ink-2">{place.address ?? t('offer.pinned')}</Text>}
         </View>
-        <Text className="text-base font-semibold text-white">{peso(b.fare)}</Text>
+        <Text className="text-base font-semibold text-ink">{peso(b.fare)}</Text>
       </View>
 
       {!done && noApp && (
-        <View className="flex-row items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5" accessibilityLabel={t('trip.noApp.a11y', { how: noApp })}>
-          <Ionicons name="call-outline" size={15} color="#FCD34D" />
-          <Text className="text-sm font-semibold text-white">{t('trip.noApp', { how: noApp })}</Text>
+        <View className="flex-row items-center gap-2 self-start rounded-full bg-ink/10 px-3 py-1.5" accessibilityLabel={t('trip.noApp.a11y', { how: noApp })}>
+          <Ionicons name="call-outline" size={15} className="text-amber-600 dark:text-amber-300" />
+          <Text className="text-sm font-semibold text-ink">{t('trip.noApp', { how: noApp })}</Text>
         </View>
       )}
       {!done && !noApp && (
@@ -161,10 +161,10 @@ function StopCard({
           onPress={() => onChat(b)}
           accessibilityRole="button"
           accessibilityLabel={t('trip.message', { name })}
-          className="flex-row items-center gap-2 self-start rounded-full border border-white/20 px-3 py-1.5 active:bg-white/10"
+          className="flex-row items-center gap-2 self-start rounded-full border border-ink/20 px-3 py-1.5 active:bg-ink/10"
         >
-          <Ionicons name="chatbubble-ellipses-outline" size={15} color="#FCD34D" />
-          <Text className="text-sm font-semibold text-white">{t('trip.message', { name: name.split(' ')[0] })}</Text>
+          <Ionicons name="chatbubble-ellipses-outline" size={15} className="text-amber-600 dark:text-amber-300" />
+          <Text className="text-sm font-semibold text-ink">{t('trip.message', { name: name.split(' ')[0] })}</Text>
           {(trip.safety?.unread_messages[b.id] ?? 0) > 0 && (
             <View className="rounded-full bg-brand-amber px-1.5">
               <Text className="text-xs font-bold text-brand-navy">{trip.safety?.unread_messages[b.id]}</Text>
@@ -172,15 +172,15 @@ function StopCard({
           )}
         </Pressable>
       )}
-      {unsynced && <Text className="text-xs font-medium text-brand-amber">{t('trip.unsynced')}</Text>}
+      {unsynced && <Text className="text-xs font-medium text-amber-700 dark:text-brand-amber">{t('trip.unsynced')}</Text>}
       {errand && errand.items && !done && (
         <View className="gap-1 rounded-xl border border-brand-emerald/40 bg-brand-emerald/10 px-3 py-2" accessibilityLabel={`${ERRAND_LABELS[errand.kind]}: ${errand.items}`}>
-          <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald">
+          <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-brand-emerald">
             {ERRAND_LABELS[errand.kind]} · {t('trip.errand.feeIncluded', { fee: peso(errand.errand_fee) })}
           </Text>
-          <Text className="text-sm text-white">{errand.items}</Text>
+          <Text className="text-sm text-ink">{errand.items}</Text>
           {pabili && errand.budget != null && (
-            <Text className="text-sm text-brand-amber">
+            <Text className="text-sm text-amber-700 dark:text-brand-amber">
               {errand.item_cost != null
                 ? t('trip.errand.collect', { cost: peso(errand.item_cost), due: peso(errand.amount_due ?? b.fare) })
                 : t('trip.errand.budget', { budget: peso(errand.budget) })}
@@ -191,21 +191,21 @@ function StopCard({
               onPress={() => errand.recipient_phone && void Linking.openURL(`tel:${errand.recipient_phone}`)}
               accessibilityRole="button"
               accessibilityLabel={t('trip.call', { name: errand.recipient_name })}
-              className="mt-1 flex-row items-center gap-2 self-start rounded-full border border-white/20 px-3 py-1.5 active:bg-white/10"
+              className="mt-1 flex-row items-center gap-2 self-start rounded-full border border-ink/20 px-3 py-1.5 active:bg-ink/10"
             >
-              <Ionicons name="call-outline" size={15} color="#FCD34D" />
-              <Text className="text-sm font-semibold text-white">
+              <Ionicons name="call-outline" size={15} className="text-amber-600 dark:text-amber-300" />
+              <Text className="text-sm font-semibold text-ink">
                 {t('trip.call', { name: errand.recipient_name })} · {errand.recipient_phone}
               </Text>
             </Pressable>
           )}
         </View>
       )}
-      {!done && (b.assistance?.length ? <AssistanceNotice items={b.assistance} /> : b.has_baggage && <Text className="text-sm text-brand-amber">{t('offer.bags')}</Text>)}
+      {!done && (b.assistance?.length ? <AssistanceNotice items={b.assistance} /> : b.has_baggage && <Text className="text-sm text-amber-700 dark:text-brand-amber">{t('offer.bags')}</Text>)}
       {b.pickup_note && step === 'to_pickup' && (
-        <View className="flex-row gap-2 rounded-xl bg-white/10 px-3 py-2" accessibilityLabel={t('trip.note', { note: b.pickup_note })}>
-          <Ionicons name="chatbox-ellipses-outline" size={16} color="#F59E0B" />
-          <Text className="flex-1 text-sm text-white">“{b.pickup_note}”</Text>
+        <View className="flex-row gap-2 rounded-xl bg-ink/10 px-3 py-2" accessibilityLabel={t('trip.note', { note: b.pickup_note })}>
+          <Ionicons name="chatbox-ellipses-outline" size={16} className="text-amber-600 dark:text-brand-amber" />
+          <Text className="flex-1 text-sm text-ink">“{b.pickup_note}”</Text>
         </View>
       )}
 
@@ -267,11 +267,11 @@ function StopCard({
 function TrackingLine() {
   const t = useTrackingStatus();
   const now = useNow(t.lastSentAt !== null, 5000);
-  if (t.problem) return <Text className="text-sm text-red-200">{t.problem}</Text>;
-  if (t.mode === 'off') return <Text className="text-sm text-red-200">Location is off. Turn it on so your passenger can follow the trip.</Text>;
+  if (t.problem) return <Text className="text-sm text-red-700 dark:text-red-200">{t.problem}</Text>;
+  if (t.mode === 'off') return <Text className="text-sm text-red-700 dark:text-red-200">Location is off. Turn it on so your passenger can follow the trip.</Text>;
   const ago = t.lastSentAt ? Math.round((now - t.lastSentAt) / 1000) : null;
   return (
-    <Text className="text-xs text-slate-400">
+    <Text className="text-xs text-muted">
       {t.mode === 'background' ? 'Sharing your location, also with the app minimised.' : 'Sharing your location while the app is open.'}
       {ago !== null ? ` Last sent ${ago < 10 ? 'just now' : `${ago}s ago`}.` : ''}
     </Text>
@@ -314,21 +314,21 @@ export function ActiveTripScreen() {
 
   if (summary) {
     return (
-      <ScrollView className="flex-1 bg-brand-slate" contentContainerClassName="gap-4 p-4">
+      <ScrollView className="flex-1 bg-canvas" contentContainerClassName="gap-4 p-4">
         <View className="gap-3 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-5">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-brand-emerald" accessibilityRole="header">
+          <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-brand-emerald" accessibilityRole="header">
             Trip finished
           </Text>
           {summary === 'queued' ? (
-            <Text className="text-base text-white">{t('trip.finishQueued')}</Text>
+            <Text className="text-base text-ink">{t('trip.finishQueued')}</Text>
           ) : (
             <>
-              <Text className="text-3xl font-semibold text-white">{peso(summary.gross_fare)}</Text>
-              <Text className="text-sm text-slate-300">
+              <Text className="text-3xl font-semibold text-ink">{peso(summary.gross_fare)}</Text>
+              <Text className="text-sm text-ink-2">
                 {summary.passengers} passenger{summary.passengers === 1 ? '' : 's'} · commission {peso(summary.commission)}
                 {summary.wallet ? ` · wallet ${peso(summary.wallet.balance)}` : ''}
               </Text>
-              <Text className={`text-sm ${summary.wallet?.is_locked ? 'text-red-200' : 'text-slate-300'}`}>{summary.message}</Text>
+              <Text className={`text-sm ${summary.wallet?.is_locked ? 'text-red-700 dark:text-red-200' : 'text-ink-2'}`}>{summary.message}</Text>
             </>
           )}
         </View>
@@ -340,7 +340,7 @@ export function ActiveTripScreen() {
   // Still loading, or refetching a cached "no trip" right after accepting a ride.
   if (trip.isLoading || (!data && trip.isFetching)) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading your trip" />
       </View>
     );
@@ -348,10 +348,10 @@ export function ActiveTripScreen() {
 
   if (!data) {
     return (
-      <View className="flex-1 gap-4 bg-brand-slate p-4">
-        <View className="gap-2 rounded-2xl border border-white/10 bg-brand-navy p-5">
-          <Text className="text-lg font-semibold text-white">{t('trip.none')}</Text>
-          <Text className="text-sm text-slate-300">{note ?? t('trip.none.body')}</Text>
+      <View className="flex-1 gap-4 bg-canvas p-4">
+        <View className="gap-2 rounded-2xl border border-ink/10 bg-surface p-5">
+          <Text className="text-lg font-semibold text-ink">{t('trip.none')}</Text>
+          <Text className="text-sm text-ink-2">{note ?? t('trip.none.body')}</Text>
         </View>
         <Button label={t('trip.back')} onPress={back} fill={false} />
       </View>
@@ -377,12 +377,12 @@ export function ActiveTripScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-brand-slate"
+      className="flex-1 bg-canvas"
       contentContainerClassName="gap-4 p-4"
       refreshControl={<RefreshControl refreshing={trip.isRefetching} onRefresh={() => void trip.refetch()} tintColor="#F59E0B" />}
     >
       <View className="gap-1">
-        <Text className="text-xs font-semibold uppercase tracking-widest text-brand-amber">
+        <Text className="text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-brand-amber">
           {data.bookings[0]?.errand ? ERRAND_LABELS[data.bookings[0].errand.kind] : data.trip_type === 'IRIDE' ? 'iRide' : 'weRide'}
           {data.terminal ? ` · from ${data.terminal.name}` : ''}
         </Text>
@@ -391,7 +391,7 @@ export function ActiveTripScreen() {
 
       {tripPending.length > 0 && (
         <View className="flex-row items-center gap-3 rounded-xl border border-brand-amber/50 bg-brand-amber/10 p-3" accessibilityRole="alert">
-          <Text className="flex-1 text-sm text-white">
+          <Text className="flex-1 text-sm text-ink">
             Offline: {tripPending.length} step{tripPending.length === 1 ? '' : 's'} saved on this phone. They send by themselves when you are back online.
           </Text>
           <Pressable onPress={() => void flush()} accessibilityRole="button" className="rounded-lg bg-brand-amber px-3 py-2">
@@ -408,17 +408,17 @@ export function ActiveTripScreen() {
           accessibilityHint="Tap to dismiss"
           className="rounded-xl border border-brand-crimson/50 bg-brand-crimson/10 p-3"
         >
-          <Text className="text-sm text-red-100">
+          <Text className="text-sm text-red-700 dark:text-red-100">
             {f.step.kind === 'pickup' ? 'A boarding PIN saved offline was refused: ' : 'A step saved offline was refused: '}
             {f.message}
           </Text>
-          <Text className="mt-1 text-xs text-red-200">{t('trip.tapDismiss')}</Text>
+          <Text className="mt-1 text-xs text-red-700 dark:text-red-200">{t('trip.tapDismiss')}</Text>
         </Pressable>
       ))}
 
       {note && (
-        <Pressable onPress={() => setNote(null)} accessibilityRole="alert" className="rounded-xl bg-brand-navy p-3">
-          <Text className="text-sm text-white">{note}</Text>
+        <Pressable onPress={() => setNote(null)} accessibilityRole="alert" className="rounded-xl bg-surface p-3">
+          <Text className="text-sm text-ink">{note}</Text>
         </Pressable>
       )}
 
@@ -430,8 +430,8 @@ export function ActiveTripScreen() {
 
       {canFinish && (
         <View className="gap-2 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-4">
-          <Text className="text-base font-semibold text-white">{t('trip.allDropped')}</Text>
-          <Text className="text-sm text-slate-300">{t('trip.allDropped.body')}</Text>
+          <Text className="text-base font-semibold text-ink">{t('trip.allDropped')}</Text>
+          <Text className="text-sm text-ink-2">{t('trip.allDropped.body')}</Text>
           <Button label={finishing || finishPending ? t('trip.finishing') : t('trip.finish')} disabled={finishing || finishPending} onPress={finish} fill={false} />
         </View>
       )}

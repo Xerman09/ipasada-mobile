@@ -68,13 +68,13 @@ export function LanguageScreen() {
               onPress={() => !on && saveLocale.mutate(o.id)}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              className={`min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-white/5 ${i === LANGUAGES.length - 1 ? '' : 'border-b border-white/10'}`}
+              className={`min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-ink/5 ${i === LANGUAGES.length - 1 ? '' : 'border-b border-ink/10'}`}
             >
               <View className="flex-1">
-                <Text className="font-jakarta-semibold text-[15px] text-white">{o.label}</Text>
-                <Text className="font-jakarta text-[13px] text-slate-400">{o.sub}</Text>
+                <Text className="font-jakarta-semibold text-[15px] text-ink">{o.label}</Text>
+                <Text className="font-jakarta text-[13px] text-muted">{o.sub}</Text>
               </View>
-              {on && <Ionicons name="checkmark-circle" size={22} color="#F59E0B" />}
+              {on && <Ionicons name="checkmark-circle" size={22} className="text-amber-600 dark:text-brand-amber" />}
             </Pressable>
           );
         })}
@@ -89,18 +89,18 @@ export function LanguageScreen() {
               onPress={() => !on && saveSize.mutate(o.id)}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              className={`min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-white/5 ${i === SIZES.length - 1 ? '' : 'border-b border-white/10'}`}
+              className={`min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-ink/5 ${i === SIZES.length - 1 ? '' : 'border-b border-ink/10'}`}
             >
               {/* Not scaled: each row shows how big text is at that setting. */}
-              <PlainText className="flex-1 font-jakarta-semibold text-white" style={{ fontSize: o.sample }}>
+              <PlainText className="flex-1 font-jakarta-semibold text-ink" style={{ fontSize: o.sample }}>
                 {t(o.label)}
               </PlainText>
-              {on && <Ionicons name="checkmark-circle" size={22} color="#F59E0B" />}
+              {on && <Ionicons name="checkmark-circle" size={22} className="text-amber-600 dark:text-brand-amber" />}
             </Pressable>
           );
         })}
       </Section>
-      {error && <Text className="px-1 font-jakarta text-[13px] text-red-300">{error}</Text>}
+      {error && <Text className="px-1 font-jakarta text-[13px] text-red-600 dark:text-red-300">{error}</Text>}
     </Page>
   );
 }

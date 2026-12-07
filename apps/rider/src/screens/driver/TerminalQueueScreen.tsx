@@ -85,7 +85,7 @@ export function TerminalQueueScreen() {
 
   if (queue.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" />
       </View>
     );
@@ -93,14 +93,14 @@ export function TerminalQueueScreen() {
 
   if (!status?.in_queue || !status.terminal) {
     return (
-      <View className="flex-1 gap-4 bg-brand-slate p-5">
+      <View className="flex-1 gap-4 bg-canvas p-5">
         {removed && (
           <View className="rounded-xl border border-brand-crimson/50 bg-brand-crimson/10 p-3" accessibilityRole="alert">
-            <Text className="text-sm text-red-100">{removed}</Text>
+            <Text className="text-sm text-red-700 dark:text-red-100">{removed}</Text>
           </View>
         )}
-        <Text className="text-lg font-semibold text-white">{tr('queue.notIn')}</Text>
-        <Text className="text-sm text-slate-300">{tr('queue.notIn.body')}</Text>
+        <Text className="text-lg font-semibold text-ink">{tr('queue.notIn')}</Text>
+        <Text className="text-sm text-ink-2">{tr('queue.notIn.body')}</Text>
         <Pressable onPress={() => router.back()} accessibilityRole="button" className="items-center rounded-xl bg-brand-amber py-3">
           <Text className="text-base font-semibold text-brand-navy">{tr('trip.back')}</Text>
         </Pressable>
@@ -114,29 +114,29 @@ export function TerminalQueueScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-brand-slate"
+      className="flex-1 bg-canvas"
       contentContainerClassName="gap-4 p-4"
       refreshControl={<RefreshControl refreshing={queue.isRefetching} onRefresh={() => void queue.refetch()} tintColor="#F59E0B" />}
     >
       <View className="flex-row items-center justify-between">
-        <Text className="text-base font-semibold text-white">{t.name}</Text>
+        <Text className="text-base font-semibold text-ink">{t.name}</Text>
         <LiveBadge />
       </View>
 
       {due && (
         <View className="gap-3 rounded-2xl border border-brand-amber/60 bg-brand-amber/15 p-4" accessibilityRole="alert">
-          <Text className="text-base font-semibold text-white">{tr('queue.selfie')}</Text>
-          <Text className="text-sm text-slate-200">{tr('queue.selfie.body', { time: mmss(Math.max(0, due - now)) })}</Text>
+          <Text className="text-base font-semibold text-ink">{tr('queue.selfie')}</Text>
+          <Text className="text-sm text-ink-2">{tr('queue.selfie.body', { time: mmss(Math.max(0, due - now)) })}</Text>
           <Pressable onPress={() => setSelfieOpen(true)} accessibilityRole="button" className="items-center rounded-xl bg-brand-amber py-3 active:opacity-80">
             <Text className="text-base font-semibold text-brand-navy">{tr('queue.takeSelfie')}</Text>
           </Pressable>
         </View>
       )}
 
-      <View className="items-center gap-1 rounded-3xl border border-white/10 bg-brand-navy py-8" accessible accessibilityLiveRegion="polite" accessibilityLabel={tr('queue.place.a11y', { n: status.position ?? '' })}>
-        <Text className="text-xs font-semibold uppercase tracking-widest text-slate-400">{tr('queue.place')}</Text>
-        <Text className="text-7xl font-bold text-brand-amber">#{status.position}</Text>
-        <Text className="text-sm text-slate-300">
+      <View className="items-center gap-1 rounded-3xl border border-ink/10 bg-surface py-8" accessible accessibilityLiveRegion="polite" accessibilityLabel={tr('queue.place.a11y', { n: status.position ?? '' })}>
+        <Text className="text-xs font-semibold uppercase tracking-widest text-muted">{tr('queue.place')}</Text>
+        <Text className="text-7xl font-bold text-amber-700 dark:text-brand-amber">#{status.position}</Text>
+        <Text className="text-sm text-ink-2">
           {status.status === 'OFFERED'
             ? tr('queue.offered')
             : status.drivers_ahead === 0
@@ -145,25 +145,25 @@ export function TerminalQueueScreen() {
         </Text>
       </View>
 
-      <View className="gap-2 rounded-2xl border border-white/10 bg-brand-navy p-4">
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">{tr('queue.line', { n: t.drivers_in_line })}</Text>
+      <View className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4">
+        <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{tr('queue.line', { n: t.drivers_in_line })}</Text>
         <View className="flex-row flex-wrap gap-2" accessible accessibilityLabel={tr('queue.line.a11y', { n: t.drivers_in_line, pos: status.position ?? '' })}>
           {Array.from({ length: line }, (_, i) => i + 1).map((n) => (
-            <View key={n} className={`h-10 w-10 items-center justify-center rounded-full ${n === status.position ? 'bg-brand-amber' : n < (status.position ?? 0) ? 'bg-white/20' : 'border border-white/20'}`}>
-              <Text className={`text-sm font-semibold ${n === status.position ? 'text-brand-navy' : 'text-slate-300'}`}>{n === status.position ? tr('queue.you') : n}</Text>
+            <View key={n} className={`h-10 w-10 items-center justify-center rounded-full ${n === status.position ? 'bg-brand-amber' : n < (status.position ?? 0) ? 'bg-ink/20' : 'border border-ink/20'}`}>
+              <Text className={`text-sm font-semibold ${n === status.position ? 'text-brand-navy' : 'text-ink-2'}`}>{n === status.position ? tr('queue.you') : n}</Text>
             </View>
           ))}
         </View>
       </View>
 
-      <View className={`gap-1 rounded-2xl border p-4 ${outside ? 'border-brand-crimson/50 bg-brand-crimson/10' : 'border-white/10 bg-brand-navy'}`}>
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400">{tr('queue.location')}</Text>
+      <View className={`gap-1 rounded-2xl border p-4 ${outside ? 'border-brand-crimson/50 bg-brand-crimson/10' : 'border-ink/10 bg-surface'}`}>
+        <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{tr('queue.location')}</Text>
         {location.status !== 'ready' ? (
-          <Text className="text-sm text-red-200">
+          <Text className="text-sm text-red-700 dark:text-red-200">
             {location.status === 'loading' ? tr('queue.location.finding') : tr('queue.location.off')}
           </Text>
         ) : (
-          <Text className={`text-sm ${outside ? 'text-red-200' : 'text-slate-300'}`}>
+          <Text className={`text-sm ${outside ? 'text-red-700 dark:text-red-200' : 'text-ink-2'}`}>
             {t.your_distance_meters === null
               ? tr('queue.location.first')
               : outside
@@ -171,7 +171,7 @@ export function TerminalQueueScreen() {
                 : tr('queue.location.ok', { m: t.your_distance_meters, max: t.allowed_distance_meters })}
           </Text>
         )}
-        <Text className="text-xs text-slate-500">
+        <Text className="text-xs text-faint">
           {beat
             ? beat.error
               ? tr('queue.beat.failed', { error: beat.error })
@@ -183,19 +183,19 @@ export function TerminalQueueScreen() {
       <ErrorBox message={leave.error ? authErrorMessage(leave.error) : null} />
       {confirmLeave ? (
         <View className="gap-2 rounded-2xl border border-brand-crimson/40 bg-brand-crimson/10 p-4">
-          <Text className="text-sm text-white">{tr('queue.leave.confirm', { n: status.position ?? '' })}</Text>
+          <Text className="text-sm text-ink">{tr('queue.leave.confirm', { n: status.position ?? '' })}</Text>
           <View className="flex-row gap-2">
             <Pressable onPress={() => leave.mutate()} disabled={leave.isPending} accessibilityRole="button" className="flex-1 items-center rounded-xl bg-brand-crimson py-3">
               <Text className="text-base font-semibold text-white">{leave.isPending ? tr('queue.leaving') : tr('queue.leave')}</Text>
             </Pressable>
-            <Pressable onPress={() => setConfirmLeave(false)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-white/20 py-3">
-              <Text className="text-base font-semibold text-white">{tr('queue.stay')}</Text>
+            <Pressable onPress={() => setConfirmLeave(false)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-ink/20 py-3">
+              <Text className="text-base font-semibold text-ink">{tr('queue.stay')}</Text>
             </Pressable>
           </View>
         </View>
       ) : (
-        <Pressable onPress={() => setConfirmLeave(true)} disabled={status.status === 'OFFERED'} accessibilityRole="button" className="items-center rounded-xl border border-white/20 py-3">
-          <Text className="text-base font-semibold text-slate-200">{tr('queue.leave')}</Text>
+        <Pressable onPress={() => setConfirmLeave(true)} disabled={status.status === 'OFFERED'} accessibilityRole="button" className="items-center rounded-xl border border-ink/20 py-3">
+          <Text className="text-base font-semibold text-ink-2">{tr('queue.leave')}</Text>
         </Pressable>
       )}
       <PreShiftSelfieModal

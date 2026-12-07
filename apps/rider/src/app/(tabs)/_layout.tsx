@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useTheme } from '@itrike/shared';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
@@ -13,16 +14,18 @@ function icon(name: keyof typeof Ionicons.glyphMap) {
 /** Approved rider app: Dashboard, Trips, Account. */
 export default function TabsLayout() {
   const t = useT();
+  const { isDark, colors } = useTheme();
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: '#0F1E36' },
-        headerTintColor: '#FFFFFF',
+        headerStyle: { backgroundColor: isDark ? colors.surface : '#0F1E36' },
+        headerTintColor: isDark ? colors.ink : '#FFFFFF',
         headerShadowVisible: false,
-        sceneStyle: { backgroundColor: '#1E3250' },
-        tabBarStyle: { backgroundColor: '#0F1E36', borderTopColor: 'rgba(255,255,255,0.1)' },
-        tabBarActiveTintColor: '#F59E0B',
-        tabBarInactiveTintColor: '#94A3B8',
+        sceneStyle: { backgroundColor: colors.canvas },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors['line-soft'] },
+        // amber on the dark surface, amber-700 on white
+        tabBarActiveTintColor: isDark ? '#F59E0B' : '#B45309',
+        tabBarInactiveTintColor: colors.muted,
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'iPasada Rider', tabBarLabel: t('tab.dashboard'), tabBarIcon: icon('speedometer-outline') }} />

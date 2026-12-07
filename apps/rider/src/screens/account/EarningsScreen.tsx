@@ -29,21 +29,21 @@ function YearSummary() {
               onPress={() => setYear(y)}
               accessibilityRole="tab"
               accessibilityState={{ selected: y === year }}
-              className={`h-10 flex-1 items-center justify-center rounded-full ${y === year ? 'bg-brand-amber' : 'border border-white/15'}`}
+              className={`h-10 flex-1 items-center justify-center rounded-full ${y === year ? 'bg-brand-amber' : 'border border-ink/15'}`}
             >
-              <Text className={`font-jakarta-bold text-[14px] ${y === year ? 'text-brand-navy' : 'text-slate-300'}`}>{y}</Text>
+              <Text className={`font-jakarta-bold text-[14px] ${y === year ? 'text-brand-navy' : 'text-ink-2'}`}>{y}</Text>
             </Pressable>
           ))}
         </View>
         {summary.isLoading ? (
           <ActivityIndicator color="#F59E0B" />
         ) : t ? (
-          <Text className="font-jakarta text-[14px] leading-5 text-slate-300">
+          <Text className="font-jakarta text-[14px] leading-5 text-ink-2">
             {t.passengers} passengers · fares {peso(t.fares)} · commission {peso(t.commission)} · bonuses {peso(t.bonus)} ·{' '}
-            <Text className="font-jakarta-bold text-white">kept {peso(t.kept)}</Text>
+            <Text className="font-jakarta-bold text-ink">kept {peso(t.kept)}</Text>
           </Text>
         ) : null}
-        {open.error ? <Text className="font-jakarta text-[13px] text-red-300">{authErrorMessage(open.error)}</Text> : null}
+        {open.error ? <Text className="font-jakarta text-[13px] text-red-600 dark:text-red-300">{authErrorMessage(open.error)}</Text> : null}
         <Pill label={open.isPending ? 'Opening…' : `Open ${year} summary`} onPress={() => open.mutate()} disabled={open.isPending} variant="secondary" />
       </View>
     </Section>
@@ -68,7 +68,7 @@ export function EarningsScreen() {
             accessibilityState={{ selected: d === days }}
             className={`h-10 flex-1 items-center justify-center rounded-full ${d === days ? 'bg-brand-amber' : ''}`}
           >
-            <Text className={`font-jakarta-bold text-[14px] ${d === days ? 'text-brand-navy' : 'text-slate-300'}`}>Last {d} days</Text>
+            <Text className={`font-jakarta-bold text-[14px] ${d === days ? 'text-brand-navy' : 'text-ink-2'}`}>Last {d} days</Text>
           </Pressable>
         ))}
       </View>
@@ -79,10 +79,10 @@ export function EarningsScreen() {
         <Empty icon="cloud-offline-outline" title="Couldn’t load your earnings" body={authErrorMessage(earnings.error)} />
       ) : (
         <>
-          <View className="gap-1 rounded-2xl border border-white/10 bg-brand-navy p-5">
-            <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-slate-400">You kept</Text>
-            <Text className="font-jakarta-extrabold text-[36px] text-white">{peso(data.totals.kept)}</Text>
-            <Text className="font-jakarta text-[14px] text-slate-300">
+          <View className="gap-1 rounded-2xl border border-ink/10 bg-surface p-5">
+            <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-muted">You kept</Text>
+            <Text className="font-jakarta-extrabold text-[36px] text-ink">{peso(data.totals.kept)}</Text>
+            <Text className="font-jakarta text-[14px] text-ink-2">
               {peso(data.totals.fares)} in fares from {data.totals.passengers} passenger{data.totals.passengers === 1 ? '' : 's'}, less {peso(data.totals.commission)} commission
               {data.totals.bonus > 0 ? `, plus ${peso(data.totals.bonus)} in bonuses` : ''}
             </Text>
@@ -90,15 +90,15 @@ export function EarningsScreen() {
 
           <Section title="Day by day" footer="Fares are what passengers paid you. Commission was taken from your credit wallet after each trip. Bonuses are goals, streaks and boosts.">
             {data.by_day.map((d, i) => (
-              <View key={d.day} className={`gap-2 px-4 py-3 ${i === data.by_day.length - 1 ? '' : 'border-b border-white/10'}`}>
+              <View key={d.day} className={`gap-2 px-4 py-3 ${i === data.by_day.length - 1 ? '' : 'border-b border-ink/10'}`}>
                 <View className="flex-row items-center justify-between">
-                  <Text className="font-jakarta-semibold text-[14px] text-white">{shortDate(d.day)}</Text>
-                  <Text className={`font-jakarta-bold text-[15px] ${d.kept > 0 ? 'text-white' : 'text-slate-500'}`}>{peso(d.kept)}</Text>
+                  <Text className="font-jakarta-semibold text-[14px] text-ink">{shortDate(d.day)}</Text>
+                  <Text className={`font-jakarta-bold text-[15px] ${d.kept > 0 ? 'text-ink' : 'text-faint'}`}>{peso(d.kept)}</Text>
                 </View>
                 <View className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}>
                   <View className="h-1.5 rounded-full bg-brand-emerald" style={{ width: `${Math.max(0, (d.kept / best) * 100)}%` }} />
                 </View>
-                <Text className="font-jakarta text-[12px] text-slate-400">
+                <Text className="font-jakarta text-[12px] text-muted">
                   {d.passengers} passenger{d.passengers === 1 ? '' : 's'} · fares {peso(d.fares)} · commission {peso(d.commission)}
                   {d.bonus > 0 ? ` · bonus ${peso(d.bonus)}` : ''}
                 </Text>

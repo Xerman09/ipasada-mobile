@@ -17,11 +17,11 @@ export function AssistanceNotice({ items }: { items?: AssistanceLabel[] }) {
 
   return (
     <View className="gap-1.5 rounded-xl border border-sky-300/50 bg-sky-400/10 px-3 py-2" accessibilityRole="summary">
-      <Text className="text-xs font-semibold uppercase tracking-wide text-sky-200">{t('help.title')}</Text>
+      <Text className="text-xs font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-200">{t('help.title')}</Text>
       {items.map((a) => (
         <View key={a.key} className="flex-row items-center gap-2">
-          <Ionicons name={ICONS[a.key] ?? 'information-circle'} size={18} color="#7DD3FC" />
-          <Text className="flex-1 text-sm font-medium text-white">{LABELS[a.key] ? t(LABELS[a.key]) : a.label}</Text>
+          <Ionicons name={ICONS[a.key] ?? 'information-circle'} size={18} className="text-sky-600 dark:text-sky-300" />
+          <Text className="flex-1 text-sm font-medium text-ink">{LABELS[a.key] ? t(LABELS[a.key]) : a.label}</Text>
         </View>
       ))}
     </View>

@@ -64,7 +64,7 @@ export function NotificationsScreen() {
 
   if (inbox.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -93,23 +93,23 @@ export function NotificationsScreen() {
                 onPress={to ? () => router.push(to) : undefined}
                 disabled={!to}
                 accessibilityRole={to ? 'button' : undefined}
-                className="flex-row gap-3 rounded-2xl border border-white/10 bg-brand-navy p-4 active:bg-white/5"
+                className="flex-row gap-3 rounded-2xl border border-ink/10 bg-surface p-4 active:bg-ink/5"
               >
                 <View className="items-center justify-center rounded-full" style={{ width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.08)' }}>
-                  <Ionicons name={ICON[n.type ?? ''] ?? 'notifications-outline'} size={18} color="#F59E0B" />
+                  <Ionicons name={ICON[n.type ?? ''] ?? 'notifications-outline'} size={18} className="text-amber-600 dark:text-brand-amber" />
                 </View>
                 <View className="flex-1 gap-0.5">
                   <View className="flex-row items-center gap-2">
-                    <Text className="flex-1 font-jakarta-bold text-[15px] text-white">{n.title}</Text>
+                    <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{n.title}</Text>
                     {!n.read && <View className="rounded-full bg-brand-amber" style={{ width: 8, height: 8 }} accessibilityLabel="New" />}
                   </View>
-                  <Text className="font-jakarta text-[14px] leading-5 text-slate-300">{n.body}</Text>
-                  <Text className="mt-1 font-jakarta text-[12px] text-slate-500">{when(n.created_at)}</Text>
+                  <Text className="font-jakarta text-[14px] leading-5 text-ink-2">{n.body}</Text>
+                  <Text className="mt-1 font-jakarta text-[12px] text-faint">{when(n.created_at)}</Text>
                 </View>
               </Pressable>
             );
           })}
-          <Text className="py-2 text-center font-jakarta text-[12px] text-slate-500">{t('inbox.footer')}</Text>
+          <Text className="py-2 text-center font-jakarta text-[12px] text-faint">{t('inbox.footer')}</Text>
         </View>
       )}
     </Page>

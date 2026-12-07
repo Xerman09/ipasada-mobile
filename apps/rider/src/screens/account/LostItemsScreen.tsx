@@ -44,18 +44,18 @@ export function LostItemsScreen() {
       ) : (
         <Section footer={t('lost.footer')}>
           {list.map((item, i) => (
-            <View key={item.id} className={`gap-1.5 px-4 py-3.5 ${i === list.length - 1 ? '' : 'border-b border-white/10'}`}>
+            <View key={item.id} className={`gap-1.5 px-4 py-3.5 ${i === list.length - 1 ? '' : 'border-b border-ink/10'}`}>
               <View className="flex-row items-start gap-3">
-                <Text className="flex-1 font-jakarta-semibold text-[15px] text-white" numberOfLines={3}>
+                <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink" numberOfLines={3}>
                   {item.description}
                 </Text>
                 <Badge label={t(`lost.status.${item.status}`)} tone={TONE[item.status]} />
               </View>
-              <Text className="font-jakarta text-[12px] text-slate-400">
+              <Text className="font-jakarta text-[12px] text-muted">
                 {item.reported_by_me ? t('lost.mine') : t('lost.passenger')}
                 {item.ride?.date ? ` · ${t('lost.ride', { date: shortDate(item.ride.date) })}` : ` · ${shortDate(item.reported_at)}`}
               </Text>
-              {item.note && <Text className="font-jakarta text-[14px] leading-5 text-slate-300">{item.note}</Text>}
+              {item.note && <Text className="font-jakarta text-[14px] leading-5 text-ink-2">{item.note}</Text>}
             </View>
           ))}
         </Section>

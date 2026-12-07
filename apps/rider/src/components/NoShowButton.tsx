@@ -62,10 +62,10 @@ export function NoShowButton({
   if (confirming) {
     return (
       <View className="gap-2 rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3" accessibilityRole="alert">
-        <Text className="text-sm text-white">
+        <Text className="text-sm text-ink">
           Mark {passengerName} as a no-show? They pay a ₱{PENALTY} penalty. Only do this if you are at the pickup point and they have not come.
         </Text>
-        {mark.error && <Text className="text-sm text-red-200">{errorText(mark.error)}</Text>}
+        {mark.error && <Text className="text-sm text-red-700 dark:text-red-200">{errorText(mark.error)}</Text>}
         <View className="flex-row gap-2">
           <Pressable onPress={() => mark.mutate()} disabled={mark.isPending} accessibilityRole="button" className="flex-1 items-center rounded-xl bg-brand-crimson py-3">
             <Text className="text-sm font-semibold text-white">{mark.isPending ? 'Checking…' : 'Mark no-show'}</Text>
@@ -77,9 +77,9 @@ export function NoShowButton({
             }}
             disabled={mark.isPending}
             accessibilityRole="button"
-            className="flex-1 items-center rounded-xl border border-white/20 py-3"
+            className="flex-1 items-center rounded-xl border border-ink/20 py-3"
           >
-            <Text className="text-sm font-semibold text-white">Keep waiting</Text>
+            <Text className="text-sm font-semibold text-ink">Keep waiting</Text>
           </Pressable>
         </View>
       </View>
@@ -93,9 +93,9 @@ export function NoShowButton({
       accessibilityRole="button"
       accessibilityState={{ disabled: !open }}
       accessibilityLabel={open ? `${passengerName} did not show up` : 'No-show, available after the 5-minute wait'}
-      className={`items-center rounded-xl border py-3 ${open ? 'border-brand-crimson/60' : 'border-white/10'}`}
+      className={`items-center rounded-xl border py-3 ${open ? 'border-brand-crimson/60' : 'border-ink/10'}`}
     >
-      <Text className={`text-sm font-semibold ${open ? 'text-red-200' : 'text-slate-500'}`}>
+      <Text className={`text-sm font-semibold ${open ? 'text-red-700 dark:text-red-200' : 'text-faint'}`}>
         {left === null ? 'No-show opens 5 min after your arrival is sent' : open ? `${passengerName} didn't show up` : `No-show available in ${mmss(left)}`}
       </Text>
     </Pressable>

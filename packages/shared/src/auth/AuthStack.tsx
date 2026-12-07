@@ -1,7 +1,6 @@
 import { Stack } from 'expo-router';
 import type { ReactNode } from 'react';
 
-import { getConfig } from '../config';
 import { useTheme } from '../theme/themeStore';
 
 /**
@@ -9,16 +8,14 @@ import { useTheme } from '../theme/themeStore';
  * and the full legal documents. `children` adds app-only screens (the passenger app's intro).
  */
 export function AuthStack({ children }: { children?: ReactNode }) {
-  const dark = getConfig().app === 'rider';
   const { colors } = useTheme();
-  // The rider app stays navy until its own light mode (dark-mode phase 6).
-  const background = dark ? '#0F1E36' : colors.canvas;
+  const background = colors.canvas;
 
   return (
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: background },
-        headerTintColor: dark ? '#FFFFFF' : colors.ink,
+        headerTintColor: colors.ink,
         headerShadowVisible: false,
         headerTitle: '',
         headerBackButtonDisplayMode: 'minimal',

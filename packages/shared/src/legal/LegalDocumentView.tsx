@@ -4,13 +4,13 @@ import { Text } from '../ui/Text';
 import type { LegalDocument } from './documents';
 
 /**
- * A full legal document as readable sections. `dark` matches the navy Rider app; the passenger
- * app is light. The caller provides the scroll container.
+ * A full legal document as readable sections, in the theme's colors. The caller provides the
+ * scroll container.
  */
-export function LegalDocumentView({ doc, dark = false }: { doc: LegalDocument; dark?: boolean }) {
-  const heading = dark ? 'text-white' : 'text-ink';
-  const body = dark ? 'text-slate-300' : 'text-ink-2';
-  const card = dark ? 'border-white/10 bg-brand-slate' : 'border-line-soft bg-surface';
+export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
+  const heading = 'text-ink';
+  const body = 'text-ink-2';
+  const card = 'border-line-soft bg-surface';
 
   return (
     <View className="gap-4">
@@ -18,7 +18,7 @@ export function LegalDocumentView({ doc, dark = false }: { doc: LegalDocument; d
         <Text accessibilityRole="header" className={`font-jakarta-extrabold text-[26px] tracking-[-0.6px] ${heading}`}>
           {doc.title}
         </Text>
-        <Text className="font-jakarta-medium text-[13px] text-faint">
+        <Text className="font-jakarta-medium text-[13px] text-muted">
           Version {doc.version} · Effective {doc.effective}
         </Text>
       </View>

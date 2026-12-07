@@ -18,7 +18,7 @@ export function BonusesScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-brand-slate"
+      className="flex-1 bg-canvas"
       contentContainerClassName="gap-6 px-4 pt-4"
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       refreshControl={<RefreshControl refreshing={incentives.isRefetching} onRefresh={() => void incentives.refetch()} tintColor="#F59E0B" />}
@@ -29,10 +29,10 @@ export function BonusesScreen() {
         <Empty icon="cloud-offline-outline" title="Couldn’t load your bonuses" body={authErrorMessage(incentives.error)} />
       ) : (
         <>
-          <View className="gap-1 rounded-2xl border border-white/10 bg-brand-navy p-5">
-            <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-slate-400">Bonuses this week</Text>
-            <Text className="font-jakarta-extrabold text-[36px] text-white">{peso(data.week_total)}</Text>
-            <Text className="font-jakarta text-[14px] text-slate-300">Bonuses from iPasada go to your wallet right away. Bonuses from your TODA are paid in cash.</Text>
+          <View className="gap-1 rounded-2xl border border-ink/10 bg-surface p-5">
+            <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-muted">Bonuses this week</Text>
+            <Text className="font-jakarta-extrabold text-[36px] text-ink">{peso(data.week_total)}</Text>
+            <Text className="font-jakarta text-[14px] text-ink-2">Bonuses from iPasada go to your wallet right away. Bonuses from your TODA are paid in cash.</Text>
           </View>
 
           {data.goals.length === 0 && data.boosts.length === 0 ? (
@@ -42,13 +42,13 @@ export function BonusesScreen() {
           {data.boosts.length > 0 && (
             <Section title="Boosts" footer="Extra for each passenger you drop off while a boost is on.">
               {data.boosts.map((b, i) => (
-                <View key={b.id} className={`gap-1 px-4 py-3.5 ${i === data.boosts.length - 1 ? '' : 'border-b border-white/10'}`}>
+                <View key={b.id} className={`gap-1 px-4 py-3.5 ${i === data.boosts.length - 1 ? '' : 'border-b border-ink/10'}`}>
                   <View className="flex-row items-center gap-2">
-                    <Ionicons name="flash" size={16} color={b.on_now ? '#FCD34D' : '#64748B'} />
-                    <Text className="flex-1 font-jakarta-semibold text-[15px] text-white">{b.name}</Text>
+                    <Ionicons name="flash" size={16} className={b.on_now ? 'text-amber-600 dark:text-amber-300' : 'text-muted dark:text-faint'} />
+                    <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">{b.name}</Text>
                     <Badge label={b.on_now ? 'On now' : 'Not now'} tone={b.on_now ? 'amber' : 'neutral'} />
                   </View>
-                  <Text className="ml-6 font-jakarta text-[13px] text-slate-400">
+                  <Text className="ml-6 font-jakarta text-[13px] text-muted">
                     {b.description}
                     {until(b.ends_at)} · {b.funded_by === 'TODA' ? 'from your TODA' : 'from iPasada'}
                   </Text>
@@ -60,17 +60,17 @@ export function BonusesScreen() {
           {data.goals.length > 0 && (
             <Section title="Goals and streaks" footer="Passengers count when you drop them off. A week runs Monday to Sunday.">
               {data.goals.map((g, i) => (
-                <View key={g.id} className={`gap-2 px-4 py-3.5 ${i === data.goals.length - 1 ? '' : 'border-b border-white/10'}`}>
+                <View key={g.id} className={`gap-2 px-4 py-3.5 ${i === data.goals.length - 1 ? '' : 'border-b border-ink/10'}`}>
                   <View className="flex-row items-center gap-2">
-                    <Ionicons name={g.kind === 'STREAK' ? 'flame-outline' : 'trophy-outline'} size={16} color={g.earned ? '#6EE7B7' : '#F59E0B'} />
-                    <Text className="flex-1 font-jakarta-semibold text-[15px] text-white">{g.name}</Text>
+                    <Ionicons name={g.kind === 'STREAK' ? 'flame-outline' : 'trophy-outline'} size={16} className={g.earned ? 'text-emerald-600 dark:text-emerald-300' : 'text-amber-600 dark:text-brand-amber'} />
+                    <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">{g.name}</Text>
                     {g.earned && <Badge label="Earned" tone="emerald" icon="checkmark" />}
                   </View>
-                  <Text className="font-jakarta-medium text-[14px] text-slate-200">{goalLine(g)}</Text>
+                  <Text className="font-jakarta-medium text-[14px] text-ink-2">{goalLine(g)}</Text>
                   <View className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}>
                     <View className="h-1.5 rounded-full bg-brand-emerald" style={{ width: `${Math.round((g.done / Math.max(1, g.target)) * 100)}%` }} />
                   </View>
-                  <Text className="font-jakarta text-[12px] text-slate-400">
+                  <Text className="font-jakarta text-[12px] text-muted">
                     {g.description}
                     {until(g.ends_at)} · {g.funded_by === 'TODA' ? 'paid by your TODA in cash' : 'paid to your wallet'}
                   </Text>
@@ -81,18 +81,18 @@ export function BonusesScreen() {
 
           <Section title="Earned">
             {data.recent.length === 0 ? (
-              <Text className="px-4 py-4 font-jakarta text-[14px] text-slate-400">No bonuses earned yet.</Text>
+              <Text className="px-4 py-4 font-jakarta text-[14px] text-muted">No bonuses earned yet.</Text>
             ) : (
               data.recent.map((a, i) => (
-                <View key={a.id} className={`flex-row items-center gap-3 px-4 py-3 ${i === data.recent.length - 1 ? '' : 'border-b border-white/10'}`}>
+                <View key={a.id} className={`flex-row items-center gap-3 px-4 py-3 ${i === data.recent.length - 1 ? '' : 'border-b border-ink/10'}`}>
                   <View className="flex-1">
-                    <Text className="font-jakarta-semibold text-[14px] text-white">{a.name ?? 'Bonus'}</Text>
-                    <Text className="font-jakarta text-[12px] text-slate-400">
+                    <Text className="font-jakarta-semibold text-[14px] text-ink">{a.name ?? 'Bonus'}</Text>
+                    <Text className="font-jakarta text-[12px] text-muted">
                       {new Date(a.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ·{' '}
                       {a.funded_by === 'IPASADA' ? 'in your wallet' : a.paid ? 'paid by your TODA' : 'your TODA will pay in cash'}
                     </Text>
                   </View>
-                  <Text className="font-jakarta-bold text-[15px] text-emerald-300">+{peso(a.amount)}</Text>
+                  <Text className="font-jakarta-bold text-[15px] text-emerald-700 dark:text-emerald-300">+{peso(a.amount)}</Text>
                 </View>
               ))
             )}

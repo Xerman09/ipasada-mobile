@@ -44,18 +44,18 @@ export function PreShiftSelfieModal({
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close} presentationStyle="fullScreen">
-      <SafeAreaView className="flex-1 bg-brand-navy" edges={['top', 'bottom']}>
+      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
         <View className="flex-row items-center justify-between px-5 py-3">
-          <Text className="text-lg font-semibold text-white" accessibilityRole="header">
+          <Text className="text-lg font-semibold text-ink" accessibilityRole="header">
             Pre-shift selfie
           </Text>
           <Pressable onPress={close} accessibilityRole="button" hitSlop={10}>
-            <Text className="text-base font-semibold text-brand-amber">Cancel</Text>
+            <Text className="text-base font-semibold text-amber-700 dark:text-brand-amber">Cancel</Text>
           </Pressable>
         </View>
 
         <View className="flex-1 gap-4 px-5 pb-5">
-          <Text className="text-sm text-slate-300">
+          <Text className="text-sm text-ink-2">
             Take a selfie at {terminalName} to start your shift. It is matched with your license photo, so face the camera in good light without a cap or sunglasses.
           </Text>
 
@@ -69,7 +69,7 @@ export function PreShiftSelfieModal({
               <CameraView ref={camera} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} facing="front" mirror onCameraReady={() => setReady(true)} />
             ) : (
               <View className="items-center gap-3 p-6">
-                <Text className="text-center text-sm text-slate-200">
+                <Text className="text-center text-sm text-ink-2">
                   {!blocked
                     ? 'iPasada Rider needs the camera for your pre-shift selfie.'
                     : Platform.OS === 'web'
@@ -91,7 +91,7 @@ export function PreShiftSelfieModal({
             <View className="mt-auto gap-2">
               <PrimaryButton label="Join the queue" busyLabel="Checking your selfie" onPress={() => onConfirm(selfie)} busy={busy} />
               <Pressable onPress={() => setSelfie(null)} disabled={busy} accessibilityRole="button" className="items-center py-2">
-                <Text className="text-sm font-semibold text-brand-amber">Retake selfie</Text>
+                <Text className="text-sm font-semibold text-amber-700 dark:text-brand-amber">Retake selfie</Text>
               </Pressable>
             </View>
           ) : (

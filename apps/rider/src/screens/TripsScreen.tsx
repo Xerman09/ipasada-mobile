@@ -14,19 +14,19 @@ function TripRow({ trip }: { trip: DriverTripSummary }) {
   const when = trip.completed_at ?? trip.started_at;
 
   return (
-    <View className="rounded-2xl border border-white/10 bg-brand-navy p-4">
+    <View className="rounded-2xl border border-ink/10 bg-surface p-4">
       <View className="flex-row items-center justify-between">
-        <Text className="text-base font-semibold text-white">{trip.trip_type === 'IRIDE' ? 'iRide' : 'weRide'}</Text>
+        <Text className="text-base font-semibold text-ink">{trip.trip_type === 'IRIDE' ? 'iRide' : 'weRide'}</Text>
         <Text className={`rounded-full px-2 py-0.5 text-xs font-semibold text-white ${STATUS_STYLE[trip.status] ?? 'bg-brand-amber'}`}>
           {trip.status.replace('_', ' ')}
         </Text>
       </View>
-      <Text className="mt-1 text-sm text-slate-300">
+      <Text className="mt-1 text-sm text-ink-2">
         {trip.bookings.map((b) => b.passenger.name).join(', ') || 'No passengers'} · {when ? new Date(when).toLocaleString() : 'Not started'}
       </Text>
       <View className="mt-2 flex-row justify-between">
-        <Text className="text-sm text-slate-400">Fares ₱{fare.toFixed(2)}</Text>
-        {trip.commission !== null && <Text className="text-sm text-slate-400">Commission ₱{trip.commission.toFixed(2)}</Text>}
+        <Text className="text-sm text-muted">Fares ₱{fare.toFixed(2)}</Text>
+        {trip.commission !== null && <Text className="text-sm text-muted">Commission ₱{trip.commission.toFixed(2)}</Text>}
       </View>
     </View>
   );
@@ -38,7 +38,7 @@ export function TripsScreen() {
 
   if (trips.isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-brand-slate">
+      <View className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator color="#F59E0B" />
       </View>
     );
@@ -46,7 +46,7 @@ export function TripsScreen() {
 
   return (
     <FlatList
-      className="flex-1 bg-brand-slate"
+      className="flex-1 bg-canvas"
       contentContainerClassName="gap-3 p-4"
       data={trips.data?.data ?? []}
       keyExtractor={(t) => t.id}
@@ -61,7 +61,7 @@ export function TripsScreen() {
         />
       }
       ListEmptyComponent={
-        <Text className="mt-8 text-center text-base text-slate-300">
+        <Text className="mt-8 text-center text-base text-ink-2">
           {trips.isError ? 'Could not load your trips. Pull down to retry.' : 'Your trips will show here.'}
         </Text>
       }
