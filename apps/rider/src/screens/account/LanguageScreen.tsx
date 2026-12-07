@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { authErrorMessage, driverApi, Text, type TextSize, useTextSizeStore } from '@itrike/shared';
+import { authErrorMessage, driverApi, Text, type TextSize, type ThemeChoice, useTextSizeStore, useTheme } from '@itrike/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Text as PlainText, Pressable, View } from 'react-native';
@@ -13,16 +13,24 @@ const SIZES: { id: TextSize; label: StringKey; sample: number }[] = [
   { id: 'XLARGE', label: 'display.size.xlarge', sample: 20 },
 ];
 
+const THEMES: { id: ThemeChoice; label: StringKey; sub?: StringKey }[] = [
+  { id: 'system', label: 'display.theme.system', sub: 'display.theme.system.sub' },
+  { id: 'light', label: 'display.theme.light' },
+  { id: 'dark', label: 'display.theme.dark' },
+];
+
 type Prefs = Awaited<ReturnType<typeof driverApi.preferences>>;
 
 /**
  * The app's language and text size, saved to the driver's account so they follow them to a new
- * phone. Phase 27 adds Bisaya (Cebuano), Ilokano and bigger text.
+ * phone. Phase 27 adds Bisaya (Cebuano), Ilokano and bigger text. Appearance (System, Light, Dark)
+ * is kept on this phone only.
  */
 export function LanguageScreen() {
   const t = useT();
   const locale = useLocale();
   const size = useTextSizeStore((s) => s.size);
+  const { choice: theme, setChoice: setTheme } = useTheme();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const onSaved = (saved: Prefs) => queryClient.setQueryData(['driver-preferences'], saved);
@@ -95,6 +103,26 @@ export function LanguageScreen() {
               <PlainText className="flex-1 font-jakarta-semibold text-ink" style={{ fontSize: o.sample }}>
                 {t(o.label)}
               </PlainText>
+              {on && <Ionicons name="checkmark-circle" size={22} className="text-amber-600 dark:text-brand-amber" />}
+            </Pressable>
+          );
+        })}
+      </Section>
+      <Section title={t('display.theme')} footer={t('display.theme.footer')}>
+        {THEMES.map((o, i) => {
+          const on = o.id === theme;
+          return (
+            <Pressable
+              key={o.id}
+              onPress={() => !on && void setTheme(o.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              className={`min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-ink/5 ${i === THEMES.length - 1 ? '' : 'border-b border-ink/10'}`}
+            >
+              <View className="flex-1">
+                <Text className="font-jakarta-semibold text-[15px] text-ink">{t(o.label)}</Text>
+                {o.sub && <Text className="font-jakarta text-[13px] text-muted">{t(o.sub)}</Text>}
+              </View>
               {on && <Ionicons name="checkmark-circle" size={22} className="text-amber-600 dark:text-brand-amber" />}
             </Pressable>
           );

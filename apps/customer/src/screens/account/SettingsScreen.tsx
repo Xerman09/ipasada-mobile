@@ -1,14 +1,19 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, type AssistanceNeed, type Me, type Preferences, type TextSize, useTextSizeStore } from '@itrike/shared';
+import { accountApi, type AssistanceNeed, type Me, type Preferences, Text, type TextSize, type ThemeChoice, useTextSizeStore, useTheme } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text as PlainText, Switch, View } from 'react-native';
-import { Text, useTheme } from '@itrike/shared';
 
 import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 import { appVersionLabel } from '../../components/account/labels';
 import { LANGUAGES, type StringKey, useLocaleStore, useT } from '../../i18n';
+
+const THEMES: { id: ThemeChoice; label: StringKey; sub?: StringKey; icon: 'phone-portrait-outline' | 'sunny-outline' | 'moon-outline' }[] = [
+  { id: 'system', label: 'display.theme.system', sub: 'display.theme.system.sub', icon: 'phone-portrait-outline' },
+  { id: 'light', label: 'display.theme.light', icon: 'sunny-outline' },
+  { id: 'dark', label: 'display.theme.dark', icon: 'moon-outline' },
+];
 
 const SIZES: { id: TextSize; label: StringKey; sample: number }[] = [
   { id: 'NORMAL', label: 'display.size.normal', sample: 15 },
@@ -27,7 +32,7 @@ export const ASSISTANCE: { id: AssistanceNeed; label: StringKey; icon: 'accessib
  * rides, saved with PATCH /me/preferences; plus the app version.
  */
 export function SettingsScreen() {
-  const { colors } = useTheme();
+  const { colors, choice: theme, setChoice: setTheme } = useTheme();
   const router = useRouter();
   const t = useT();
   const queryClient = useQueryClient();
@@ -119,6 +124,21 @@ export function SettingsScreen() {
             onPress={l.id === locale ? undefined : () => save.mutate({ locale: l.id })}
             right={l.id === locale ? <Ionicons name="checkmark" size={20} className="text-amber-700 dark:text-amber-300" /> : null}
             last={i === LANGUAGES.length - 1}
+          />
+        ))}
+      </Section>
+
+      {/* Kept on this phone, not the account: it is about this screen, like the phone's own setting. */}
+      <Section title={t('display.theme')} footer={t('display.theme.footer')}>
+        {THEMES.map((o, i) => (
+          <Row
+            key={o.id}
+            icon={o.icon}
+            title={t(o.label)}
+            subtitle={o.sub ? t(o.sub) : undefined}
+            onPress={o.id === theme ? undefined : () => void setTheme(o.id)}
+            right={o.id === theme ? <Ionicons name="checkmark" size={20} className="text-amber-700 dark:text-amber-300" /> : null}
+            last={i === THEMES.length - 1}
           />
         ))}
       </Section>

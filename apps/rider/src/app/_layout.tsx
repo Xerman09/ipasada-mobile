@@ -36,7 +36,7 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/booked-rides', 'Booked rides'],
   ['me/notifications', 'Notifications'],
   ['me/lost-items', 'Lost and found'],
-  ['me/language', 'Language'],
+  ['me/language', 'Language and display'],
   ['me/documents', 'Documents and tricycle'],
   ['me/emergency-contacts', 'Emergency contacts'],
   ['me/renew', 'Renew a paper'],
@@ -145,8 +145,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     hydrate();
-    // Dark until the theme switch lands in Settings (dark-mode phase 7); a saved choice wins.
-    void hydrateTheme('dark');
+    // Follows the phone until the driver picks Light or Dark (Account → Language and display).
+    void hydrateTheme('system');
   }, [hydrate, hydrateTheme]);
 
   return (

@@ -65,8 +65,8 @@ export default function RootLayout() {
   useEffect(() => {
     hydrate();
     hydrateIntro();
-    // Light until the theme switch lands in Settings (dark-mode phase 7); a saved choice wins.
-    void hydrateTheme('light');
+    // Follows the phone until the passenger picks Light or Dark in Settings.
+    void hydrateTheme('system');
   }, [hydrate, hydrateIntro, hydrateTheme]);
 
   // Someone who has signed in on this device does not need the intro after signing out.

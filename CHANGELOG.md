@@ -3,6 +3,17 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-08
+
+- **Dark mode, phase 7: choose Light, Dark or System**: both apps now follow the phone's light or
+  dark setting by default, and anyone can pick their own.
+  - Passenger app: Account → Settings → Appearance.
+  - Rider app: Account → Language and display (renamed from Language) → Appearance.
+  - The choice is kept on this phone only, not on the account, like the phone's own setting.
+  - Before this, the passenger app was always Light and the rider app always Dark. People who
+    never picked a theme now get the phone's setting.
+  - New strings in English and Filipino. Bisaya and Ilokano show English for now.
+
 ## 2026-12-07
 
 - **Dark mode, phase 6: the rider app has a light look**: every rider screen now follows the theme.

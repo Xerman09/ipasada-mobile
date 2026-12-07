@@ -104,6 +104,12 @@ export const en = {
   // Phase 27: display settings and help on rides
   'display.textSize': 'Text size',
   'display.textSize.footer': 'Makes the words in the app bigger. Your phone’s own text size still applies.',
+  'display.theme': 'Appearance',
+  'display.theme.footer': 'System matches your phone’s light or dark setting. Saved on this phone only.',
+  'display.theme.system': 'System',
+  'display.theme.system.sub': 'Follows your phone',
+  'display.theme.light': 'Light',
+  'display.theme.dark': 'Dark',
   'display.size.normal': 'Normal',
   'display.size.large': 'Large',
   'display.size.xlarge': 'Extra large',

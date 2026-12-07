@@ -105,6 +105,12 @@ export const fil: Partial<Record<StringKey, string>> = {
 
   'display.textSize': 'Laki ng letra',
   'display.textSize.footer': 'Pinalalaki ang mga salita sa app. Gumagana pa rin ang laki ng letra sa phone mo.',
+  'display.theme': 'Itsura',
+  'display.theme.footer': 'Sinusunod ng System ang light o dark na setting ng phone mo. Sa phone na ito lang naka-save.',
+  'display.theme.system': 'System',
+  'display.theme.system.sub': 'Kapareho ng phone mo',
+  'display.theme.light': 'Light',
+  'display.theme.dark': 'Dark',
   'display.size.normal': 'Karaniwan',
   'display.size.large': 'Malaki',
   'display.size.xlarge': 'Napakalaki',
