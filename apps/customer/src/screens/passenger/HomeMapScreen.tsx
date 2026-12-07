@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, AnnouncementBanner, type LatLng, placesApi, type SavedPlace, useAuthStore, useDeviceLocation } from '@itrike/shared';
+import { accountApi, AnnouncementBanner, type LatLng, placesApi, type SavedPlace, useAuthStore, useDeviceLocation, useTheme } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { type ReactNode, useCallback, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -26,13 +26,12 @@ function greetingKey(date: Date) {
   return h < 12 ? ('home.morning' as const) : h < 18 ? ('home.afternoon' as const) : ('home.evening' as const);
 }
 
-/** White header with the greeting; the home tab draws its own instead of the navy bar. */
+/** Greeting above the empty states (no location yet); the map screen puts it in the sheet. */
 function Header({ name }: { name: string }) {
   const t = useT();
   return (
     <View className="bg-surface px-5 pb-4 pt-5">
-      <Text className="font-jakarta-medium text-[14px] text-muted">{t(greetingKey(new Date()), { name })}</Text>
-      <Text className="mt-0.5 font-jakarta-extrabold text-[26px] leading-8 tracking-[-0.6px] text-ink">{t('home.whereTo')}</Text>
+      <Text className="font-outfit text-[24px] leading-[30px] tracking-[-0.25px] text-ink">{t(greetingKey(new Date()), { name })}</Text>
       <AnnouncementBanner className="mt-3" />
     </View>
   );
@@ -40,14 +39,55 @@ function Header({ name }: { name: string }) {
 
 type DropoffPick = { point: LatLng; name: string | null; saved?: boolean };
 
+/** A round chip with an icon: the location pill and the saved-place shortcuts. */
+function Chip({ icon, label, onPress, muted }: { icon: IconName; label: string; onPress: () => void; muted?: boolean }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className="flex-row items-center gap-1 rounded-full border border-outline bg-surface px-3.5 py-2 active:bg-field"
+    >
+      <Ionicons name={icon} size={16} className={muted ? 'text-ink-variant' : 'text-primary'} />
+      <Text className={`font-jakarta-medium text-[12px] ${muted ? 'text-ink-variant' : 'text-ink'}`}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Ride, Pabili and Padala. Only rides can be booked today; the other two say so. */
+function Services({ onSoon }: { onSoon: (service: string) => void }) {
+  const t = useT();
+  const tile = (key: string, icon: IconName, label: string, active: boolean) => (
+    <Pressable
+      key={key}
+      onPress={() => !active && onSoon(label)}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={label}
+      className={`flex-1 items-center justify-center gap-1 rounded-xl px-2 py-3 ${
+        active ? 'border-2 border-gold bg-gold-tint' : 'border border-outline bg-field active:opacity-80'
+      }`}
+    >
+      <Ionicons name={icon} size={24} className={active ? 'text-gold-icon' : 'text-primary'} />
+      <Text className={`font-jakarta-semibold text-[15px] ${active ? 'text-gold-ink' : 'text-ink'}`}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <View className="flex-row gap-2" accessibilityLabel={t('home.services')}>
+      {tile('ride', 'car', t('home.service.ride'), true)}
+      {tile('pabili', 'bag-handle-outline', t('home.service.pabili'), false)}
+      {tile('padala', 'cube-outline', t('home.service.padala'), false)}
+    </View>
+  );
+}
+
 /**
- * "Where to?" shortcuts, as in Grab: Home and Work, other saved places, then recent drop-offs.
+ * Saved places as chips (Home, Work, others, Add) and recent drop-offs as rows, as in Grab.
  * A missing Home or Work explains how to add it (drop a pin, then "Save place").
  */
-function Shortcuts({ onPick }: { onPick: (p: DropoffPick) => void }) {
+function Shortcuts({ onPick, onHint }: { onPick: (p: DropoffPick) => void; onHint: (text: string) => void }) {
   const t = useT();
   const places = useQuery({ queryKey: ['places'], queryFn: placesApi.list, staleTime: 60_000 });
-  const [hint, setHint] = useState<string | null>(null);
   const saved = places.data?.saved ?? [];
   const recent = (places.data?.recent ?? []).slice(0, 3);
   const home = saved.find((p) => p.label === 'HOME');
@@ -55,53 +95,44 @@ function Shortcuts({ onPick }: { onPick: (p: DropoffPick) => void }) {
   const others = saved.filter((p) => p.label === 'OTHER').slice(0, 3);
   const pickSaved = (p: SavedPlace) => onPick({ point: { latitude: p.latitude, longitude: p.longitude }, name: p.name, saved: true });
 
-  const shortcut = (which: 'home' | 'work', icon: keyof typeof Ionicons.glyphMap, place: SavedPlace | undefined) => (
-    <Pressable
-      key={which}
-      onPress={() => (place ? pickSaved(place) : setHint(t(which === 'home' ? 'home.hint.home' : 'home.hint.work')))}
-      accessibilityRole="button"
-      accessibilityLabel={place ? t(which === 'home' ? 'home.goHome' : 'home.goWork') : t(which === 'home' ? 'home.addHome' : 'home.addWork')}
-      className="flex-1 flex-row items-center gap-2.5 rounded-2xl bg-surface-3 px-3.5 py-3 active:opacity-80"
-    >
-      <View className="size-8 items-center justify-center rounded-full bg-surface">
-        <Ionicons name={icon} size={16} className="text-ink" />
-      </View>
-      <View className="flex-1">
-        <Text className="font-jakarta-bold text-[15px] text-ink">{t(which === 'home' ? 'fare.place.home' : 'fare.place.work')}</Text>
-        <Text className="font-jakarta text-[12px] text-muted" numberOfLines={1}>
-          {place ? t('home.tapToGo') : t('home.add')}
-        </Text>
-      </View>
-    </Pressable>
-  );
-
-  const row = (key: string, icon: keyof typeof Ionicons.glyphMap, title: string, onPress: () => void) => (
-    <Pressable key={key} onPress={onPress} accessibilityRole="button" className="flex-row items-center gap-3 py-2.5 active:opacity-70">
-      <View className="size-8 items-center justify-center rounded-full bg-surface-3">
-        <Ionicons name={icon} size={16} className="text-muted" />
-      </View>
-      <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink" numberOfLines={1}>
-        {title}
-      </Text>
-      <Ionicons name="chevron-forward" size={16} className="text-line-strong dark:text-faint" />
-    </Pressable>
-  );
-
   return (
-    <View className="gap-2">
-      <View className="flex-row gap-2.5">
-        {shortcut('home', 'home', home)}
-        {shortcut('work', 'briefcase', work)}
-      </View>
-      {hint && <Text className="font-jakarta text-[13px] leading-5 text-muted">{hint}</Text>}
-      {(others.length > 0 || recent.length > 0) && (
-        <View>
-          {others.map((p) => row(p.id, 'bookmark', p.name, () => pickSaved(p)))}
-          {recent.map((r) =>
-            row(`${r.latitude},${r.longitude}`, 'time-outline', r.name ?? t('home.pinned'), () =>
-              onPick({ point: { latitude: r.latitude, longitude: r.longitude }, name: r.name }),
-            ),
-          )}
+    <View className="gap-4">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+        <Chip
+          icon="home-outline"
+          label={home ? t('fare.place.home') : t('home.addHome')}
+          onPress={() => (home ? pickSaved(home) : onHint(t('home.hint.home')))}
+        />
+        <Chip
+          icon="briefcase-outline"
+          label={work ? t('fare.place.work') : t('home.addWork')}
+          onPress={() => (work ? pickSaved(work) : onHint(t('home.hint.work')))}
+        />
+        {others.map((p) => (
+          <Chip key={p.id} icon="bookmark-outline" label={p.name} onPress={() => pickSaved(p)} />
+        ))}
+        <Chip icon="add" label={t('home.add')} muted onPress={() => router.push('/me/places')} />
+      </ScrollView>
+
+      {recent.length > 0 && (
+        <View className="gap-2">
+          <Text className="font-jakarta-semibold text-[11px] uppercase tracking-[0.3px] text-ink-variant">{t('home.recent')}</Text>
+          {recent.map((r) => (
+            <Pressable
+              key={`${r.latitude},${r.longitude}`}
+              onPress={() => onPick({ point: { latitude: r.latitude, longitude: r.longitude }, name: r.name })}
+              accessibilityRole="button"
+              className="flex-row items-center gap-4 rounded-xl border border-outline bg-field p-3 active:opacity-80"
+            >
+              <View className="size-9 items-center justify-center rounded-full border border-outline bg-surface">
+                <Ionicons name="time-outline" size={18} className="text-primary" />
+              </View>
+              <Text className="flex-1 font-jakarta-semibold text-[16px] text-ink" numberOfLines={1}>
+                {r.name ?? t('home.pinned')}
+              </Text>
+              <Ionicons name="chevron-forward" size={18} className="text-ink-variant" />
+            </Pressable>
+          ))}
         </View>
       )}
     </View>
@@ -127,20 +158,20 @@ function EmptyState({
 }) {
   return (
     <View className="flex-1 items-center justify-center px-8 pb-10">
-      <View className="size-20 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-400/10">
-        <View className="size-14 items-center justify-center rounded-full bg-brand-amber/20">
-          <Ionicons name={icon} size={28} className="text-amber-700 dark:text-amber-300" />
+      <View className="size-20 items-center justify-center rounded-full bg-primary/10">
+        <View className="size-14 items-center justify-center rounded-full bg-primary/15">
+          <Ionicons name={icon} size={28} className="text-primary" />
         </View>
       </View>
-      <Text className="mt-6 text-center font-jakarta-extrabold text-[22px] tracking-[-0.4px] text-ink">{title}</Text>
+      <Text className="mt-6 text-center font-outfit text-[22px] tracking-[-0.25px] text-ink">{title}</Text>
       <Text className="mt-2 text-center font-jakarta text-[15px] leading-[22px] text-muted">{body}</Text>
       {action && (
         <Pressable
           onPress={action.onPress}
           accessibilityRole="button"
-          className="mt-7 h-14 w-full max-w-[320px] flex-row items-center justify-center rounded-full bg-brand-amber active:opacity-80"
+          className="mt-7 h-14 w-full max-w-[320px] flex-row items-center justify-center rounded-full bg-primary active:opacity-80"
         >
-          <Text className="font-jakarta-bold text-[16px] text-brand-navy">{action.label}</Text>
+          <Text className="font-jakarta-bold text-[16px] text-on-primary">{action.label}</Text>
         </Pressable>
       )}
       {note}
@@ -177,15 +208,19 @@ export function HomeMapScreen() {
   const mapTarget = useTourTarget('map');
   const shortcutsTarget = useTourTarget('shortcuts');
   const qrTarget = useTourTarget('qr');
+  const [hint, setHint] = useState<string | null>(null);
+  // Bumping the key redraws the map centred on the passenger again.
+  const [recenter, setRecenter] = useState(0);
+  const { isDark } = useTheme();
 
   const name = user.first_name || user.full_name?.split(' ')[0] || '';
 
-  // The white header needs dark status bar icons; the other tabs keep their navy bar.
+  // The light map needs dark status bar icons (light ones in dark mode); the other tabs keep their navy bar.
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle('dark');
+      setStatusBarStyle(isDark ? 'light' : 'dark');
       return () => setStatusBarStyle('light');
-    }, []),
+    }, [isDark]),
   );
 
   const screen = (body: ReactNode) => (
@@ -198,7 +233,7 @@ export function HomeMapScreen() {
   if (state.status === 'loading') {
     return screen(
       <View className="flex-1 items-center justify-center gap-4 bg-surface">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <ActivityIndicator color={isDark ? '#7BD8B1' : '#005D42'} size="large" />
         <Text className="font-jakarta-medium text-[15px] text-muted">{t('home.finding')}</Text>
       </View>,
     );
@@ -265,25 +300,35 @@ export function HomeMapScreen() {
         }
       : null;
 
-  return screen(
-    <>
+  return (
+    <SafeAreaView edges={['top']} className="flex-1 bg-surface">
       <TourAutoStart />
       <View className="flex-1" {...mapTarget}>
         {/* While blocked, taps on the map do nothing: a drop-off cannot be booked from here. */}
-        <PickupMap fix={fix} dropoff={dropoff?.point ?? null} onSelectDropoff={(point) => !blocked && setDropoff({ point, name: null })} />
-        <View pointerEvents="none" className="absolute left-3 top-3 flex-row items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 shadow-sm">
-          <View className={`size-2 rounded-full ${state.test ? 'bg-brand-amber' : 'bg-brand-emerald'}`} />
-          <Text className="font-jakarta-semibold text-xs text-ink-2">{state.test ? 'Test location' : t('home.gps', { m: Math.round(fix.accuracy) })}</Text>
+        <PickupMap key={recenter} fix={fix} dropoff={dropoff?.point ?? null} onSelectDropoff={(point) => !blocked && setDropoff({ point, name: null })} />
+        <View pointerEvents="box-none" className="absolute left-4 right-4 top-4 flex-row items-center justify-between gap-2">
+          <View pointerEvents="none" className="flex-row items-center gap-1 rounded-full border border-outline bg-surface px-3.5 py-2 shadow-sm">
+            <Ionicons name="location" size={16} className={state.test ? 'text-gold' : 'text-primary'} />
+            <Text className="font-jakarta-medium text-[12px] text-ink">{state.test ? 'Test location' : t('home.gpsShort', { m: Math.round(fix.accuracy) })}</Text>
+          </View>
+          <Pressable
+            onPress={() => setRecenter((n) => n + 1)}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.recenter')}
+            className="size-10 items-center justify-center rounded-full border border-outline bg-surface shadow-sm active:bg-field"
+          >
+            <Ionicons name="locate" size={20} className="text-ink" />
+          </Pressable>
         </View>
         {state.test && (
-          <Pressable onPress={retry} accessibilityRole="button" className="absolute left-3 top-12 rounded-full bg-surface px-3 py-1.5 shadow-sm">
+          <Pressable onPress={retry} accessibilityRole="button" className="absolute left-4 top-16 rounded-full bg-surface px-3 py-1.5 shadow-sm">
             <Text className="font-jakarta-semibold text-xs text-ink">Use real GPS</Text>
           </Pressable>
         )}
       </View>
 
       {blocked ? (
-        <View className="flex-row gap-3 rounded-t-[28px] bg-surface px-5 pb-6 pt-5 shadow-lg" accessibilityRole="alert">
+        <View className="-mt-6 flex-row gap-3 rounded-t-3xl border-t border-outline bg-surface px-5 pb-6 pt-5" accessibilityRole="alert">
           <Ionicons name="warning" size={22} className="text-brand-crimson dark:text-red-400" />
           <View className="flex-1">
             <Text className="font-jakarta-bold text-[16px] text-brand-crimson dark:text-red-400">{blocked.title}</Text>
@@ -293,26 +338,40 @@ export function HomeMapScreen() {
       ) : dropoff ? (
         <FareEstimateSheet fix={fix} dropoff={dropoff.point} dropoffName={dropoff.name} saved={dropoff.saved} onCancel={() => setDropoff(null)} />
       ) : (
-        <View className="gap-3 rounded-t-[28px] bg-surface px-5 pb-6 pt-3 shadow-lg">
-          <View className="h-1 w-10 self-center rounded-full bg-line" />
-          <View {...shortcutsTarget}>
-            <Shortcuts onPick={setDropoff} />
-          </View>
-          {!simple && <AdCard placement="RIDE_HOME" at={fix} variant="compact" />}
-          <View className="flex-row items-center justify-center gap-1.5 py-1">
-            <Ionicons name="location-outline" size={14} className="text-faint" />
-            <Text className="font-jakarta text-[13px] text-muted">{t('home.tapMap')}</Text>
-          </View>
-          <View {...qrTarget}>
-            <Pressable
-              onPress={() => setScanning(true)}
-              accessibilityRole="button"
-              className="h-14 flex-row items-center justify-center gap-2 rounded-full bg-brand-navy dark:bg-slate-100 active:opacity-90"
-            >
-              <Ionicons name="qr-code-outline" size={18} className="text-white dark:text-brand-navy" />
-              <Text className="font-jakarta-bold text-[16px] text-white dark:text-brand-navy">{t('home.scan')}</Text>
-            </Pressable>
-          </View>
+        <View className="-mt-6 max-h-[64%] rounded-t-3xl border-t border-outline bg-surface">
+          <ScrollView contentContainerClassName="gap-4 px-4 pb-4 pt-2" keyboardShouldPersistTaps="handled">
+            <View className="h-1 w-10 self-center rounded-full bg-outline" />
+            <View>
+              <Text className="font-outfit text-[24px] leading-[30px] tracking-[-0.25px] text-ink">{t(greetingKey(new Date()), { name })}</Text>
+              <Text className="mt-0.5 font-jakarta-medium text-[12px] leading-4 text-ink-variant">{t('home.sub')}</Text>
+            </View>
+            <AnnouncementBanner />
+
+            <View className="flex-row items-center gap-2 rounded-2xl border border-outline bg-field py-1.5 pl-4 pr-2">
+              <Pressable onPress={() => setHint(t('home.searchHint'))} accessibilityRole="button" className="flex-1 flex-row items-center gap-2 py-2">
+                <Ionicons name="search" size={22} className="text-primary" />
+                <Text className="font-jakarta-semibold text-[16px] text-ink">{t('home.whereShort')}</Text>
+              </Pressable>
+              <View {...qrTarget}>
+                <Pressable
+                  onPress={() => setScanning(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('home.scanShort')}
+                  className="size-8 items-center justify-center rounded-xl border border-outline bg-surface active:opacity-80"
+                >
+                  <Ionicons name="scan-outline" size={18} className="text-ink-variant" />
+                </Pressable>
+              </View>
+            </View>
+            {hint && <Text className="-mt-2 font-jakarta text-[13px] leading-5 text-ink-variant">{hint}</Text>}
+
+            <Services onSoon={(service) => setHint(t('home.soon', { service }))} />
+
+            <View {...shortcutsTarget}>
+              <Shortcuts onPick={setDropoff} onHint={setHint} />
+            </View>
+            {!simple && <AdCard placement="RIDE_HOME" at={fix} variant="compact" />}
+          </ScrollView>
         </View>
       )}
 
@@ -322,6 +381,6 @@ export function HomeMapScreen() {
         onClose={() => setScanning(false)}
         onPick={(d) => setDropoff({ point: d.point, name: d.name })}
       />
-    </>,
+    </SafeAreaView>
   );
 }

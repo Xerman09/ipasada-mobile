@@ -1,6 +1,9 @@
 import '../../global.css';
 
 import { AppUpdateModal, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useIntroStore, useTheme, useThemeStore } from '@itrike/shared';
+import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit';
+import { SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
+import { useFonts } from 'expo-font';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -54,7 +57,10 @@ export default function RootLayout() {
   const hydrate = useAuthStore((s) => s.hydrate);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const user = useAuthStore((s) => s.user);
-  const fontsReady = useBrandFonts();
+  const brandFonts = useBrandFonts();
+  // Passenger headings (Outfit) and fares (Space Mono); the system font stands in if they fail.
+  const [extraLoaded, extraError] = useFonts({ Outfit_600SemiBold, Outfit_700Bold, SpaceMono_700Bold });
+  const fontsReady = brandFonts && (extraLoaded || !!extraError);
   const introSeen = useIntroStore((s) => s.seen);
   const hydrateIntro = useIntroStore((s) => s.hydrate);
   const markIntroSeen = useIntroStore((s) => s.markSeen);

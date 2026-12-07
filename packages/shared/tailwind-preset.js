@@ -18,6 +18,10 @@ module.exports = {
         'jakarta-semibold': ['PlusJakartaSans_600SemiBold'],
         'jakarta-bold': ['PlusJakartaSans_700Bold'],
         'jakarta-extrabold': ['PlusJakartaSans_800ExtraBold'],
+        // Passenger headings and fares (loaded by the passenger app only).
+        outfit: ['Outfit_600SemiBold'],
+        'outfit-bold': ['Outfit_700Bold'],
+        mono: ['SpaceMono_700Bold'],
       },
       colors: {
         // Role colors (bg-surface, text-ink, border-line, ...) follow the app's theme: they read CSS

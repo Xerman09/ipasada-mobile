@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@itrike/shared';
-import { Tabs } from 'expo-router';
-import { type ColorValue, View } from 'react-native';
+import { router, Tabs } from 'expo-router';
+import { type ColorValue, Pressable, View } from 'react-native';
 
 import { useT } from '../../i18n';
 import { AppTour, useTourTarget } from '../../tour/AppTour';
@@ -29,7 +29,24 @@ function icon(name: IconName, active: IconName, tour?: string) {
   };
 }
 
-/** Signed-in passenger app: Ride, Safety, Account. */
+/** The raised "+" in the middle of the bar: goes straight to booking (the Ride tab). */
+function BookButton() {
+  const t = useT();
+  return (
+    <View className="flex-1 items-center justify-center">
+      <Pressable
+        onPress={() => router.navigate('/')}
+        accessibilityRole="button"
+        accessibilityLabel={t('tab.book')}
+        className="h-9 w-12 items-center justify-center rounded-full border-2 border-gold bg-primary shadow-sm active:opacity-80"
+      >
+        <Ionicons name="add" size={22} className="text-on-primary" />
+      </Pressable>
+    </View>
+  );
+}
+
+/** Signed-in passenger app: Ride, Trips, Book (+), Safety, Account. */
 export default function TabsLayout() {
   const t = useT();
   const { isDark, colors } = useTheme();
@@ -42,16 +59,18 @@ export default function TabsLayout() {
         headerTintColor: isDark ? colors.ink : '#FFFFFF',
         headerShadowVisible: false,
         headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors['line-soft'] },
         tabBarLabelStyle: { fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 11 },
-        tabBarInactiveTintColor: isDark ? colors.muted : colors.faint,
-        // amber-700 on white, amber-300 on the dark surface
-        tabBarActiveTintColor: isDark ? '#FCD34D' : '#B45309',
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.outline },
+        tabBarInactiveTintColor: colors['ink-variant'],
+        // Emerald: dark green on white, mint on the dark surface.
+        tabBarActiveTintColor: colors.primary,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'iPasada', headerShown: false, tabBarLabel: t('tab.ride'), tabBarIcon: icon('navigate-outline', 'navigate') }} />
-      <Tabs.Screen name="safety" options={{ title: t('tab.safety'), tabBarIcon: icon('shield-checkmark-outline', 'shield-checkmark', 'tab-safety') }} />
-      <Tabs.Screen name="account" options={{ title: t('tab.account'), headerShown: false, tabBarIcon: icon('person-circle-outline', 'person-circle', 'tab-account') }} />
+      <Tabs.Screen name="index" options={{ title: 'iPasada', headerShown: false, tabBarLabel: t('tab.ride'), tabBarIcon: icon('compass-outline', 'compass') }} />
+      <Tabs.Screen name="trips" options={{ title: t('tab.trips'), tabBarIcon: icon('receipt-outline', 'receipt') }} />
+      <Tabs.Screen name="book" options={{ title: t('tab.book'), tabBarButton: () => <BookButton /> }} />
+      <Tabs.Screen name="safety" options={{ title: t('tab.safety'), tabBarIcon: icon('shield-outline', 'shield', 'tab-safety') }} />
+      <Tabs.Screen name="account" options={{ title: t('tab.account'), headerShown: false, tabBarIcon: icon('person-outline', 'person', 'tab-account') }} />
       </Tabs>
       <AppTour />
     </>

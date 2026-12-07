@@ -5,6 +5,18 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-08
 
+- **New passenger home screen (emerald and gold)**: the Ride tab now matches the new design.
+  - The map sits on top with a location pill and a recenter button; a white sheet below has
+    the greeting, a "Where to?" bar with the TODA QR scanner, Ride / Pabili / Padala tiles,
+    saved-place chips (Home, Work, Add) and recent drop-offs.
+  - Pabili and Padala only say "coming soon" for now; rides are the only service.
+  - The tab bar has five buttons: Ride, Trips (ride history), a "+" that goes straight to
+    booking, Safety and Account. Active tabs are emerald instead of amber.
+  - Headings use Outfit (new font for the passenger app); body text stays Plus Jakarta Sans.
+  - New emerald and gold colors (with dark versions) in the shared theme; the rider app does
+    not use them, so it keeps navy and amber.
+  - New strings in English and Filipino. Bisaya and Ilokano show English for now.
+
 - **Dark mode, phase 7: choose Light, Dark or System**: both apps now follow the phone's light or
   dark setting by default, and anyone can pick their own.
   - Passenger app: Account → Settings → Appearance.
