@@ -76,7 +76,7 @@ export function ReacceptGate() {
                   </Text>
                   {!!d.change_summary && <Text className={`font-jakarta text-[14px] leading-5 ${muted}`}>{d.change_summary}</Text>}
                   <Pressable onPress={() => setReading(d)} accessibilityRole="button" className="self-start active:opacity-60">
-                    <Text className="font-jakarta-semibold text-[14px] text-brand-sky dark:text-sky-400">Read the full {d.title}</Text>
+                    <Text className={`font-jakarta-semibold text-[14px] ${accent.noteText}`}>Read the full {d.title}</Text>
                   </Pressable>
                 </View>
               ))}

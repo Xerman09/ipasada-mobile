@@ -112,7 +112,7 @@ export function OtpScreen() {
         onSubmitEditing={() => code.length === 6 && verify()}
       />
       {testCode && (
-        <View className="rounded-xl border border-brand-sky/40 bg-brand-sky/10 p-3">
+        <View className={`rounded-xl border p-3 ${t.a.note}`}>
           <Text className={`text-sm ${t.body}`}>Local test server: the code is {testCode}. Real phones get it by SMS.</Text>
         </View>
       )}

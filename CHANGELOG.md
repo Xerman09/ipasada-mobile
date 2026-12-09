@@ -5,6 +5,14 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 29.3: last blue bits in sign-in are emerald**: redesign phase 6 restyled sign-in, but
+  three small pieces were still sky blue in the passenger app.
+  - The "Local test server: the code is ..." note on the sign-in and code screens (only seen on a
+    test server).
+  - The "Read the full Terms / Privacy" link on the "please accept the new terms" screen.
+  - The shared accent now has a note color for these. The rider app keeps its blue notes.
+  - Checked in the running app: sign-in, a new-phone code, sign-in with a texted code, the intro.
+
 - **Phase 29.2: errand screens in emerald and gold**: the Pabili and Padala parts of booking now
   match the rest of the passenger app. They still used the old bright green.
   - The errand form in the fare sheet has an emerald outline and a gold icon tile (bag for pabili,

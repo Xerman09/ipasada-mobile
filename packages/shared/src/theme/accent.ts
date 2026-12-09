@@ -36,6 +36,9 @@ export function useAccent() {
       /** The "iP" logo tile. */
       logo: 'bg-primary',
       logoText: 'text-on-primary',
+      /** A side note (the local test code) and an info link such as "Read the full Terms". */
+      note: 'border-primary/30 bg-primary/10',
+      noteText: 'text-primary',
     };
   }
   return {
@@ -58,5 +61,7 @@ export function useAccent() {
     cursor: '#F59E0B',
     logo: 'bg-brand-amber',
     logoText: 'text-brand-navy',
+    note: 'border-brand-sky/40 bg-brand-sky/10',
+    noteText: 'text-brand-sky dark:text-sky-400',
   };
 }

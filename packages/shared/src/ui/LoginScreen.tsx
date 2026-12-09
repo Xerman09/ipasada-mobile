@@ -163,7 +163,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
                     onSubmitEditing={submit}
                   />
                   {codeStep.mockCode && (
-                    <Text className={`font-jakarta text-[13px] text-brand-sky dark:text-sky-400`}>
+                    <Text className={`font-jakarta text-[13px] ${accent.noteText}`}>
                       Local test server: the code is {codeStep.mockCode}. Real phones get it by SMS.
                     </Text>
                   )}
