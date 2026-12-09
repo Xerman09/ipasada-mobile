@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
-import { AccountPage, Badge, EmptyState, type IconName, PillButton, Section } from '../../components/account/AccountUI';
+import { AccountPage, Badge, EmptyState, type IconName, PillButton, Section, Spinner } from '../../components/account/AccountUI';
 
 export const CATEGORIES: { id: SupportCategory; label: string; icon: IconName }[] = [
   { id: 'RIDE_ISSUE', label: 'Problem with a ride', icon: 'car-outline' },
@@ -63,9 +63,9 @@ export function NewSupportRequestScreen() {
                 onPress={() => setCategory(c.id)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                className={`rounded-full border px-3.5 py-2 ${on ? 'border-brand-amber bg-amber-50 dark:bg-amber-400/10' : 'border-line bg-surface'}`}
+                className={`rounded-full border px-3.5 py-2 ${on ? 'border-gold bg-gold-tint' : 'border-line bg-surface'}`}
               >
-                <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-amber-800 dark:text-amber-300' : 'text-ink'}`}>{c.label}</Text>
+                <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-gold-ink' : 'text-ink'}`}>{c.label}</Text>
               </Pressable>
             );
           })}
@@ -76,7 +76,7 @@ export function NewSupportRequestScreen() {
         <Section title="Which ride? (optional)">
           {rides.isLoading ? (
             <View className="items-start p-4">
-              <ActivityIndicator color="#F59E0B" />
+              <Spinner />
             </View>
           ) : (rides.data?.data ?? []).length === 0 ? (
             <Text className="p-4 font-jakarta text-[14px] text-muted">No rides yet.</Text>
@@ -101,7 +101,7 @@ export function NewSupportRequestScreen() {
                   </View>
                   <View
                     className="items-center justify-center rounded-full border-2"
-                    style={{ width: 22, height: 22, borderColor: on ? '#F59E0B' : '#CBD5E1', backgroundColor: on ? '#F59E0B' : 'transparent' }}
+                    style={{ width: 22, height: 22, borderColor: on ? '#047857' : '#CBD5E1', backgroundColor: on ? '#047857' : 'transparent' }}
                   />
                 </Pressable>
               );
@@ -148,7 +148,7 @@ export function SupportRequestsScreen() {
   if (tickets.isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <Spinner size="large" />
       </View>
     );
   }
@@ -200,8 +200,8 @@ function TicketCard({ ticket: t }: { ticket: SupportTicket }) {
         {t.message}
       </Text>
       {t.reply && (
-        <View className="mt-1 gap-1 rounded-xl bg-amber-50 dark:bg-amber-400/10 p-3">
-          <Text className="font-jakarta-bold text-[13px] text-amber-800 dark:text-amber-300">
+        <View className="mt-1 gap-1 rounded-xl bg-gold-tint p-3">
+          <Text className="font-jakarta-bold text-[13px] text-gold-ink">
             Reply{t.replied_at ? ` · ${shortDate(t.replied_at)}` : ''}
           </Text>
           <Text className="font-jakarta text-[14px] leading-5 text-ink">{t.reply}</Text>
@@ -247,7 +247,7 @@ function Stars({ value }: { value: number }) {
   return (
     <View className="flex-row" accessibilityLabel={`${value} of 5 stars`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Ionicons key={n} name={n <= value ? 'star' : 'star-outline'} size={14} color="#F59E0B" />
+        <Ionicons key={n} name={n <= value ? 'star' : 'star-outline'} size={14} color="#D97707" />
       ))}
     </View>
   );
@@ -276,7 +276,7 @@ function RateTicket({ id }: { id: string }) {
             accessibilityState={{ selected: rating === n }}
             className="size-11 items-center justify-center"
           >
-            <Ionicons name={n <= rating ? 'star' : 'star-outline'} size={26} color="#F59E0B" />
+            <Ionicons name={n <= rating ? 'star' : 'star-outline'} size={26} color="#D97707" />
           </Pressable>
         ))}
       </View>

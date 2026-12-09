@@ -5,6 +5,17 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Passenger redesign, phase 5: the Account tab in emerald and gold**: the Account tab and all
+  its pages now match the new look.
+  - Main buttons (Save, Send to support, Share my code and others) are emerald instead of amber.
+  - Your initials circle is emerald. The Rewards points card is emerald in light mode.
+  - Switches in Settings, the checkmarks for language, appearance, text size and payment, and
+    the round tick boxes in Fare discount and support ratings are emerald.
+  - Gold is used for highlights: the "verify your identity" card, the empty-page icons, the
+    voucher icons, the selected support topic, the unread-notification dot and the stars.
+  - Loading spinners use one shared emerald spinner (mint in dark mode).
+  - Status badges ("Being checked", "Waiting for reply" and others) keep their own colors.
+
 - **Passenger redesign, phase 4: Trips and Safety tabs in emerald and gold**: both tabs now match
   the rest of the new look.
   - Trips: the pickup dot is emerald and the drop-off dot is gold, the same as on the map (the

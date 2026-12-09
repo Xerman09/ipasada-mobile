@@ -1,10 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
-import { Text } from '@itrike/shared';
+import { ActivityIndicator, type ActivityIndicatorProps, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Text, useTheme } from '@itrike/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
+
+/** Loading spinner in the passenger app's emerald (mint in dark mode). */
+export function Spinner(props: ActivityIndicatorProps) {
+  const { colors } = useTheme();
+  return <ActivityIndicator color={colors.primary} {...props} />;
+}
 
 /** Light grey page with comfortable side gutters, used by every Account screen. */
 export function AccountPage({ children, edges = false }: { children: ReactNode; edges?: boolean }) {
@@ -130,9 +136,9 @@ export function EmptyState({
 }) {
   return (
     <View className="items-center px-6 py-10">
-      <View className="size-20 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-400/10">
-        <View className="size-14 items-center justify-center rounded-full bg-brand-amber/20">
-          <Ionicons name={icon} size={28} className="text-amber-700 dark:text-amber-300" />
+      <View className="size-20 items-center justify-center rounded-full bg-gold-tint/60">
+        <View className="size-14 items-center justify-center rounded-full bg-gold-tint">
+          <Ionicons name={icon} size={28} className="text-gold-icon" />
         </View>
       </View>
       <Text className="mt-6 text-center font-jakarta-extrabold text-[20px] tracking-[-0.4px] text-ink">{title}</Text>
@@ -159,11 +165,11 @@ export function PillButton({
   const box = disabled
     ? 'bg-line'
     : variant === 'primary'
-      ? 'bg-brand-amber'
+      ? 'bg-primary'
       : variant === 'danger'
         ? 'bg-brand-crimson'
         : 'border border-line bg-surface';
-  const text = disabled ? 'text-faint' : variant === 'danger' ? 'text-white' : variant === 'primary' ? 'text-brand-navy' : 'text-ink';
+  const text = disabled ? 'text-faint' : variant === 'danger' ? 'text-white' : variant === 'primary' ? 'text-on-primary' : 'text-ink';
   return (
     <Pressable
       onPress={onPress}
@@ -228,7 +234,7 @@ export function ConfirmSheet({
   );
 }
 
-/** Initials in an amber circle, as a stand-in profile photo (the API has no photo yet). */
+/** Initials in an emerald circle, as a stand-in profile photo (the API has no photo yet). */
 export function Avatar({ name, size = 64 }: { name: string | null | undefined; size?: number }) {
   const initials =
     (name ?? '')
@@ -238,8 +244,8 @@ export function Avatar({ name, size = 64 }: { name: string | null | undefined; s
       .map((part) => part[0]?.toUpperCase())
       .join('') || '?';
   return (
-    <View className="items-center justify-center rounded-full bg-brand-amber" style={{ width: size, height: size }}>
-      <Text className="font-jakarta-extrabold text-brand-navy" style={{ fontSize: size * 0.36 }}>
+    <View className="items-center justify-center rounded-full bg-primary" style={{ width: size, height: size }}>
+      <Text className="font-jakarta-extrabold text-on-primary" style={{ fontSize: size * 0.36 }}>
         {initials}
       </Text>
     </View>

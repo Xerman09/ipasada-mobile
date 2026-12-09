@@ -3,10 +3,10 @@ import { authErrorMessage, placesApi, type SavedPlace } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
-import { AccountPage, ConfirmSheet, EmptyState, type IconName, Row, Section } from '../../components/account/AccountUI';
+import { AccountPage, ConfirmSheet, EmptyState, type IconName, Row, Section, Spinner } from '../../components/account/AccountUI';
 
 const coords = (p: SavedPlace) => `${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`;
 
@@ -43,7 +43,7 @@ export function SavedPlacesScreen() {
   if (places.isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <Spinner size="large" />
       </View>
     );
   }

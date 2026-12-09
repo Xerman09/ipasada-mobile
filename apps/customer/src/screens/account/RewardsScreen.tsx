@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Share, TextInput, View } from 'react-native';
 
-import { AccountPage, Badge, EmptyState, PillButton, Section } from '../../components/account/AccountUI';
+import { AccountPage, Badge, EmptyState, PillButton, Section, Spinner } from '../../components/account/AccountUI';
 
 const input = 'h-12 flex-1 rounded-xl bg-surface-3 px-4 font-jakarta-semibold text-[16px] uppercase tracking-[1px] text-ink';
 const date = (iso: string) => new Date(iso).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -41,9 +41,9 @@ function CodeEntry({ label, placeholder, maxLength, submit }: { label: string; p
           onPress={() => add.mutate()}
           disabled={code.trim().length < 4 || add.isPending}
           accessibilityRole="button"
-          className={`h-12 items-center justify-center rounded-xl px-5 ${code.trim().length < 4 ? 'bg-surface-3' : 'bg-brand-navy dark:bg-slate-100'}`}
+          className={`h-12 items-center justify-center rounded-xl px-5 ${code.trim().length < 4 ? 'bg-surface-3' : 'bg-primary'}`}
         >
-          {add.isPending ? <ActivityIndicator color="#FFFFFF" /> : <Text className={`font-jakarta-bold text-[15px] ${code.trim().length < 4 ? 'text-faint' : 'text-white dark:text-brand-navy'}`}>Add</Text>}
+          {add.isPending ? <ActivityIndicator color="#FFFFFF" /> : <Text className={`font-jakarta-bold text-[15px] ${code.trim().length < 4 ? 'text-faint' : 'text-on-primary'}`}>Add</Text>}
         </Pressable>
       </View>
       {add.error ? <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(add.error)}</Text> : null}
@@ -63,7 +63,7 @@ export function RewardsScreen() {
   if (rewards.isLoading) {
     return (
       <AccountPage>
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <Spinner size="large" />
       </AccountPage>
     );
   }
@@ -79,10 +79,10 @@ export function RewardsScreen() {
 
   return (
     <AccountPage>
-      <View className="gap-1 rounded-2xl bg-brand-navy dark:bg-surface-3 p-5">
-        <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-slate-300">Your points</Text>
+      <View className="gap-1 rounded-2xl bg-primary dark:bg-surface-3 p-5">
+        <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-white/80 dark:text-slate-300">Your points</Text>
         <Text className="font-jakarta-extrabold text-[36px] text-white">{points.balance.toLocaleString('en-PH')}</Text>
-        <Text className="font-jakarta text-[14px] leading-5 text-slate-300">
+        <Text className="font-jakarta text-[14px] leading-5 text-white/80 dark:text-slate-300">
           {points.worth > 0 ? `Worth ₱${points.worth} off your next fares. ` : ''}
           {points.per_ride > 0 ? `You get ${points.per_ride} points for every ride. ` : ''}
           {toNext > 0 && points.per_block > 0 ? `${toNext} more for ₱${points.block_pesos} off.` : ''}
@@ -95,8 +95,8 @@ export function RewardsScreen() {
         ) : (
           vouchers.map((v, i) => (
             <View key={v.id} className={`flex-row items-center gap-3 px-4 py-3.5 ${i === vouchers.length - 1 ? '' : 'border-b border-line-soft'}`}>
-              <View className="size-10 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-400/15">
-                <Ionicons name={v.source === 'REFERRAL' ? 'gift-outline' : 'pricetag-outline'} size={18} className="text-amber-800 dark:text-amber-300" />
+              <View className="size-10 items-center justify-center rounded-full bg-gold-tint">
+                <Ionicons name={v.source === 'REFERRAL' ? 'gift-outline' : 'pricetag-outline'} size={18} className="text-gold-icon" />
               </View>
               <View className="flex-1">
                 <Text className="font-jakarta-bold text-[15px] text-ink">{v.label}</Text>

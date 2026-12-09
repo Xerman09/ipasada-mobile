@@ -45,7 +45,7 @@ export function PaymentMethodsScreen() {
             title={m.title}
             subtitle={m.subtitle}
             onPress={m.id === shown ? undefined : () => save.mutate(m.id)}
-            right={m.id === shown ? <Ionicons name="checkmark-circle" size={22} className="text-amber-700 dark:text-amber-300" /> : null}
+            right={m.id === shown ? <Ionicons name="checkmark-circle" size={22} className="text-primary" /> : null}
             last={i === METHODS.length - 1}
           />
         ))}

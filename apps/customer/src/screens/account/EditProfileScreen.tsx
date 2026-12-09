@@ -2,9 +2,9 @@ import { accountApi, authErrorMessage, Choice, ErrorBox, Field, isBirthday, type
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
-import { AccountPage, PillButton, Section, SoonNote } from '../../components/account/AccountUI';
+import { AccountPage, PillButton, Section, SoonNote, Spinner } from '../../components/account/AccountUI';
 import { isVerified } from '../../components/account/labels';
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
@@ -15,7 +15,7 @@ export function EditProfileScreen() {
   if (!me.data) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <Spinner size="large" />
       </View>
     );
   }

@@ -87,15 +87,15 @@ export function AccountScreen() {
       )}
 
       {profile && !verified && (
-        <Pressable onPress={go('/verify-identity')} accessibilityRole="button" className="flex-row items-center gap-3 rounded-2xl bg-amber-50 dark:bg-amber-400/10 p-4 active:opacity-80">
-          <View className="size-10 items-center justify-center rounded-full bg-brand-amber/20">
-            <Ionicons name="shield-checkmark-outline" size={20} className="text-amber-700 dark:text-amber-300" />
+        <Pressable onPress={go('/verify-identity')} accessibilityRole="button" className="flex-row items-center gap-3 rounded-2xl bg-gold-tint p-4 active:opacity-80">
+          <View className="size-10 items-center justify-center rounded-full bg-gold/20">
+            <Ionicons name="shield-checkmark-outline" size={20} className="text-gold-icon" />
           </View>
           <View className="flex-1">
             <Text className="font-jakarta-bold text-[15px] text-ink">{t('account.verify.title')}</Text>
             <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-ink-3">{t('account.verify.body')}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} className="text-amber-700 dark:text-amber-300" />
+          <Ionicons name="chevron-forward" size={18} className="text-gold-icon" />
         </Pressable>
       )}
 

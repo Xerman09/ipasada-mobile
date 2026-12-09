@@ -75,7 +75,7 @@ export function SettingsScreen() {
           icon="notifications-outline"
           title={t('settings.rideUpdates')}
           subtitle={t('settings.rideUpdates.sub')}
-          right={<Switch value disabled trackColor={{ true: '#FCD34D', false: colors.line }} thumbColor="#FFFFFF" />}
+          right={<Switch value disabled trackColor={{ true: '#7BD8B1', false: colors.line }} thumbColor="#FFFFFF" />}
         />
         <Row
           icon="megaphone-outline"
@@ -86,7 +86,7 @@ export function SettingsScreen() {
               value={prefs?.notify_promos ?? false}
               disabled={!prefs}
               onValueChange={(on) => save.mutate({ notify_promos: on })}
-              trackColor={{ true: '#F59E0B', false: colors.line }}
+              trackColor={{ true: colors.primary, false: colors.line }}
               thumbColor="#FFFFFF"
               accessibilityLabel={t('settings.promos')}
             />
@@ -105,7 +105,7 @@ export function SettingsScreen() {
               value={prefs?.auto_share_trips ?? false}
               disabled={!prefs}
               onValueChange={(on) => save.mutate({ auto_share_trips: on })}
-              trackColor={{ true: '#F59E0B', false: colors.line }}
+              trackColor={{ true: colors.primary, false: colors.line }}
               thumbColor="#FFFFFF"
               accessibilityLabel={t('settings.autoShare')}
             />
@@ -122,7 +122,7 @@ export function SettingsScreen() {
             title={l.label}
             subtitle={l.sub}
             onPress={l.id === locale ? undefined : () => save.mutate({ locale: l.id })}
-            right={l.id === locale ? <Ionicons name="checkmark" size={20} className="text-amber-700 dark:text-amber-300" /> : null}
+            right={l.id === locale ? <Ionicons name="checkmark" size={20} className="text-primary" /> : null}
             last={i === LANGUAGES.length - 1}
           />
         ))}
@@ -137,7 +137,7 @@ export function SettingsScreen() {
             title={t(o.label)}
             subtitle={o.sub ? t(o.sub) : undefined}
             onPress={o.id === theme ? undefined : () => void setTheme(o.id)}
-            right={o.id === theme ? <Ionicons name="checkmark" size={20} className="text-amber-700 dark:text-amber-300" /> : null}
+            right={o.id === theme ? <Ionicons name="checkmark" size={20} className="text-primary" /> : null}
             last={i === THEMES.length - 1}
           />
         ))}
@@ -156,7 +156,7 @@ export function SettingsScreen() {
                 <PlainText className="font-jakarta-bold text-ink" style={{ fontSize: o.sample }}>
                   Aa
                 </PlainText>
-                <View style={{ width: 20 }}>{o.id === (prefs?.text_size ?? 'NORMAL') && <Ionicons name="checkmark" size={20} className="text-amber-700 dark:text-amber-300" />}</View>
+                <View style={{ width: 20 }}>{o.id === (prefs?.text_size ?? 'NORMAL') && <Ionicons name="checkmark" size={20} className="text-primary" />}</View>
               </View>
             }
             last={i === SIZES.length - 1}
@@ -174,7 +174,7 @@ export function SettingsScreen() {
               value={prefs?.simple_mode ?? false}
               disabled={!prefs}
               onValueChange={(on) => save.mutate({ simple_mode: on, ...(on && prefs?.text_size === 'NORMAL' ? { text_size: 'LARGE' as const } : {}) })}
-              trackColor={{ true: '#F59E0B', false: colors.line }}
+              trackColor={{ true: colors.primary, false: colors.line }}
               thumbColor="#FFFFFF"
               accessibilityLabel={t('display.simple.title')}
             />
@@ -197,7 +197,7 @@ export function SettingsScreen() {
                   value={on}
                   disabled={!prefs}
                   onValueChange={(v) => save.mutate({ assistance_needs: v ? [...needs, a.id] : needs.filter((n) => n !== a.id) })}
-                  trackColor={{ true: '#F59E0B', false: colors.line }}
+                  trackColor={{ true: colors.primary, false: colors.line }}
                   thumbColor="#FFFFFF"
                   accessibilityLabel={t(a.label)}
                 />

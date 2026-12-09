@@ -1,9 +1,9 @@
 import { accountApi, ID_TYPE_LABELS, useAuthStore , Text } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
-import { AccountPage, Avatar, Badge, PillButton, Row, Section } from '../../components/account/AccountUI';
+import { AccountPage, Avatar, Badge, PillButton, Row, Section, Spinner } from '../../components/account/AccountUI';
 import { DISCOUNT_LABEL, isVerified, TIER_LABEL } from '../../components/account/labels';
 
 const SEX_LABEL = { MALE: 'Male', FEMALE: 'Female' } as const;
@@ -100,7 +100,7 @@ export function MyInformationScreen() {
       >
         {kyc.isLoading ? (
           <View className="items-start px-4 py-4">
-            <ActivityIndicator color="#F59E0B" />
+            <Spinner />
           </View>
         ) : (
           <>

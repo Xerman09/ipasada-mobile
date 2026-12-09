@@ -3,10 +3,10 @@ import { authErrorMessage, discountApi, type DiscountType, ErrorBox, Field, isFu
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
-import { AccountPage, Badge, PillButton, Section } from '../../components/account/AccountUI';
+import { AccountPage, Badge, PillButton, Section, Spinner } from '../../components/account/AccountUI';
 
 const TYPES: { id: DiscountType; title: string; hint: string }[] = [
   { id: 'SENIOR', title: 'Senior citizen', hint: '60 or older, with an OSCA senior citizen ID' },
@@ -64,7 +64,7 @@ export function FareDiscountScreen() {
   if (status.isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <Spinner size="large" />
       </View>
     );
   }
@@ -132,7 +132,7 @@ export function FareDiscountScreen() {
                   </View>
                   <View
                     className="rounded-full border-2"
-                    style={{ width: 22, height: 22, borderColor: on ? '#F59E0B' : '#CBD5E1', backgroundColor: on ? '#F59E0B' : 'transparent' }}
+                    style={{ width: 22, height: 22, borderColor: on ? '#047857' : '#CBD5E1', backgroundColor: on ? '#047857' : 'transparent' }}
                   />
                 </Pressable>
               );
@@ -154,7 +154,7 @@ export function FareDiscountScreen() {
                 <View className="gap-2">
                   <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.6, borderRadius: 12 }} resizeMode="cover" accessibilityLabel="Your ID photo" />
                   <Pressable onPress={() => setPhoto(null)} accessibilityRole="button" className="self-start">
-                    <Text className="font-jakarta-semibold text-[14px] text-amber-700 dark:text-amber-300">Take it again</Text>
+                    <Text className="font-jakarta-semibold text-[14px] text-primary">Take it again</Text>
                   </Pressable>
                 </View>
               ) : (

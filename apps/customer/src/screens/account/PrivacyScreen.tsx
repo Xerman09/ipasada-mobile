@@ -3,10 +3,10 @@ import { accountApi, authErrorMessage, type Consent } from '@itrike/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Share, View } from 'react-native';
+import { Platform, Share, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
-import { AccountPage, Row, Section } from '../../components/account/AccountUI';
+import { AccountPage, Row, Section, Spinner } from '../../components/account/AccountUI';
 
 const CONSENT_LABEL: Record<string, string> = { PRIVACY_POLICY: 'Privacy notice', TERMS_OF_SERVICE: 'Terms of Service' };
 
@@ -66,7 +66,7 @@ export function PrivacyScreen() {
       <Section title="What you agreed to">
         {consents.isLoading ? (
           <View className="items-start p-4">
-            <ActivityIndicator color="#F59E0B" />
+            <Spinner />
           </View>
         ) : latest.length === 0 ? (
           <Row title="No consent records found" subtitle="Contact iPasada support if this looks wrong." last />

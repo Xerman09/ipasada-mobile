@@ -3,11 +3,11 @@ import { authErrorMessage, inboxApi, type InboxNotification } from '@itrike/shar
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyState } from '../../components/account/AccountUI';
+import { EmptyState, Spinner } from '../../components/account/AccountUI';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -61,7 +61,7 @@ export function NotificationsScreen() {
   if (inbox.isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <Spinner size="large" />
       </View>
     );
   }
@@ -97,7 +97,7 @@ export function NotificationsScreen() {
             <View className="flex-1 gap-0.5">
               <View className="flex-row items-center gap-2">
                 <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{item.title}</Text>
-                {!item.read && <View className="size-2 rounded-full bg-brand-amber" accessibilityLabel="New" />}
+                {!item.read && <View className="size-2 rounded-full bg-gold" accessibilityLabel="New" />}
               </View>
               <Text className="font-jakarta text-[14px] leading-5 text-ink-3">{item.body}</Text>
               <Text className="mt-1 font-jakarta text-[12px] text-muted">{when(item.created_at)}</Text>

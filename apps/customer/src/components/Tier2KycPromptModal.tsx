@@ -47,7 +47,7 @@ export function Tier2KycPromptModal({
           )}
 
           {canVerify && (
-            <Pressable onPress={onVerify} accessibilityRole="button" className="gap-0.5 rounded-2xl border-2 border-brand-amber bg-brand-amber/10 p-4 active:opacity-80">
+            <Pressable onPress={onVerify} accessibilityRole="button" className="gap-0.5 rounded-2xl border-2 border-gold bg-gold-tint p-4 active:opacity-80">
               <Text className="text-base font-semibold text-ink">Verify your identity</Text>
               <Text className="text-sm text-ink-3">A live selfie and a photo of a government ID. Takes about a minute, and you stay verified.</Text>
             </Pressable>
