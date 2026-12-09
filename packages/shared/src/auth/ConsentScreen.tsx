@@ -20,13 +20,13 @@ function Checkbox({ checked, onToggle, children }: { checked: boolean; onToggle:
       aria-checked={checked}
       accessibilityLabel={children}
       className={`flex-row items-start gap-3 rounded-2xl border p-4 active:opacity-80 ${
-        checked ? 'border-brand-amber bg-brand-amber/10' : 'border-line bg-surface'
+        checked ? (t.a.passenger ? t.a.picked : 'border-brand-amber bg-brand-amber/10') : 'border-line bg-surface'
       }`}
     >
       <View
-        className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border-2 ${checked ? 'border-brand-amber bg-brand-amber' : 'border-slate-400 bg-surface'}`}
+        className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border-2 ${checked ? t.a.tick : 'border-slate-400 bg-surface'}`}
       >
-        {checked && <Ionicons name="checkmark" size={16} color="#0F1E36" />}
+        {checked && <Ionicons name="checkmark" size={16} color={t.a.tickMark} />}
       </View>
       <Text className={`flex-1 font-jakarta-medium text-[15px] leading-[22px] ${t.label}`}>{children}</Text>
     </Pressable>
@@ -57,8 +57,8 @@ function SummaryCard({ doc, icon, title, tag, points }: { doc: LegalDocId; icon:
     <View className={`overflow-hidden rounded-2xl border border-line bg-surface`}>
       <View className="gap-3 p-4">
         <View className="flex-row items-center gap-3">
-          <View className={`h-10 w-10 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-400/10`}>
-            <Ionicons name={icon} size={20} color="#F59E0B" />
+          <View className={`h-10 w-10 items-center justify-center rounded-full ${t.a.tile}`}>
+            <Ionicons name={icon} size={20} color={t.a.passenger ? t.a.iconColor : '#F59E0B'} />
           </View>
           <View className="flex-1">
             <Text className={`font-jakarta-bold text-base ${t.title}`}>{title}</Text>
@@ -67,7 +67,7 @@ function SummaryCard({ doc, icon, title, tag, points }: { doc: LegalDocId; icon:
         </View>
         {points.map((p) => (
           <View key={p} className="flex-row gap-2.5">
-            <View className="rounded-full bg-brand-amber" style={{ width: 5, height: 5, marginTop: 8 }} />
+            <View className={`rounded-full ${t.a.dot}`} style={{ width: 5, height: 5, marginTop: 8 }} />
             <Text className={`flex-1 font-jakarta text-sm leading-[21px] ${t.body}`}>{p}</Text>
           </View>
         ))}
@@ -79,7 +79,7 @@ function SummaryCard({ doc, icon, title, tag, points }: { doc: LegalDocId; icon:
         className={`flex-row items-center justify-between border-t px-4 py-3.5 active:opacity-70 border-line-soft`}
       >
         <Text className={`font-jakarta-semibold text-sm ${t.link}`}>Read the full {title}</Text>
-        <Ionicons name="chevron-forward" size={16} className="text-amber-700 dark:text-amber-300" />
+        <Ionicons name="chevron-forward" size={16} className={t.a.link} />
       </Pressable>
     </View>
   );

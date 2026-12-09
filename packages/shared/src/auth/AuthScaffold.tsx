@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, type TextInputProps, View } from 'react-native';
+import { useAccent } from '../theme/accent';
 import { useTheme } from '../theme/themeStore';
 import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,13 +9,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 /** Sign-up screen classes. Role colors, so both apps follow light and dark mode. */
 export function useAuthTone() {
+  const a = useAccent();
   return {
+    /** Accent colors: emerald and gold in the passenger app, amber in the rider app. */
+    a,
     screen: 'bg-canvas',
     title: 'text-ink',
     body: 'text-ink-3',
     label: 'text-ink',
     field: `rounded-xl border px-4 py-3.5 font-jakarta-medium text-base border-line-strong bg-surface text-ink`,
-    link: 'text-amber-700 dark:text-amber-300',
+    link: a.link,
     placeholder: '#94A3B8',
   };
 }
@@ -66,19 +70,20 @@ export function PrimaryButton({
   onPress,
   disabled,
   busy,
-  tone = 'amber',
+  tone,
 }: {
   label: string;
   busyLabel?: string;
   onPress: () => void;
   disabled?: boolean;
   busy?: boolean;
-  /** 'emerald' is the passenger app's redesigned look; the rider app keeps amber. */
+  /** Defaults to the app's look: emerald in the passenger app, amber in the rider app. */
   tone?: 'amber' | 'emerald';
 }) {
   const off = disabled || busy;
   const { colors } = useTheme();
-  const emerald = tone === 'emerald';
+  const accent = useAccent();
+  const emerald = tone ? tone === 'emerald' : accent.passenger;
   const bg = emerald ? (off ? 'bg-primary/40' : 'bg-primary') : off ? 'bg-brand-amber/40' : 'bg-brand-amber';
 
   return (
@@ -112,7 +117,7 @@ export function Section({ title, hint, children }: { title: string; hint?: strin
   return (
     <View className="gap-3.5">
       <View className="gap-0.5 pt-2">
-        <Text className={`font-jakarta-bold text-[13px] uppercase tracking-[1px] text-amber-700 dark:text-amber-300`}>{title}</Text>
+        <Text className={`font-jakarta-bold text-[13px] uppercase tracking-[1px] ${t.a.heading}`}>{title}</Text>
         {hint && <Text className={`font-jakarta text-[13px] ${t.body}`}>{hint}</Text>}
       </View>
       {children}
@@ -147,10 +152,10 @@ export function Choice<T extends string>({
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               className={`h-12 flex-1 items-center justify-center rounded-xl border ${
-                on ? 'border-brand-amber bg-brand-amber/15' : 'border-line-strong bg-surface'
+                on ? t.a.picked : 'border-line-strong bg-surface'
               }`}
             >
-              <Text className={`font-jakarta-semibold text-[15px] ${on ? 'text-amber-800 dark:text-amber-300' : t.title}`}>{o.label}</Text>
+              <Text className={`font-jakarta-semibold text-[15px] ${on ? t.a.pickedText : t.title}`}>{o.label}</Text>
             </Pressable>
           );
         })}

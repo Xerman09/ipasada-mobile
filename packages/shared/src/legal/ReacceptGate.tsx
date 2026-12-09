@@ -6,6 +6,7 @@ import { Text } from '../ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { contentApi, type PublishedLegalDocument } from '../api';
+import { useAccent } from '../theme/accent';
 import { useTheme } from '../theme/themeStore';
 import { useAuthStore } from '../stores/authStore';
 import { LegalDocumentView } from './LegalDocumentView';
@@ -19,6 +20,7 @@ export function ReacceptGate() {
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
   const night = useTheme().isDark;
+  const accent = useAccent();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [reading, setReading] = useState<PublishedLegalDocument | null>(null);
@@ -58,8 +60,8 @@ export function ReacceptGate() {
         ) : (
           <>
             <ScrollView contentContainerClassName="gap-4 px-5 pb-6">
-              <View className="size-12 items-center justify-center rounded-2xl bg-brand-amber">
-                <Ionicons name="document-text" size={24} color="#0F1E36" />
+              <View className={`size-12 items-center justify-center rounded-2xl ${accent.logo}`}>
+                <Ionicons name="document-text" size={24} color={accent.buttonSpinner} />
               </View>
               <Text accessibilityRole="header" className={`font-jakarta-extrabold text-[26px] tracking-[-0.6px] ${text}`}>
                 We updated our {docs.length > 1 ? 'terms and privacy policy' : docs[0].title}
@@ -85,9 +87,9 @@ export function ReacceptGate() {
                 onPress={() => accept.mutate(docs.map((d) => d.id))}
                 disabled={accept.isPending}
                 accessibilityRole="button"
-                className="h-14 items-center justify-center rounded-2xl bg-brand-amber active:opacity-80"
+                className={`h-14 items-center justify-center rounded-2xl ${accent.button} active:opacity-80`}
               >
-                {accept.isPending ? <ActivityIndicator color="#0F1E36" /> : <Text className="font-jakarta-bold text-base text-brand-navy">I agree</Text>}
+                {accept.isPending ? <ActivityIndicator color={accent.buttonSpinner} /> : <Text className={`font-jakarta-bold text-base ${accent.buttonText}`}>I agree</Text>}
               </Pressable>
               <Pressable onPress={() => signOut()} accessibilityRole="button" className="h-12 items-center justify-center active:opacity-60">
                 <Text className={`font-jakarta-semibold text-[14px] ${muted}`}>I don’t agree · sign out</Text>

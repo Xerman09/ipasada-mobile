@@ -2,12 +2,14 @@ import { View } from 'react-native';
 import { Text } from '../ui/Text';
 
 import type { LegalDocument } from './documents';
+import { useAccent } from '../theme/accent';
 
 /**
  * A full legal document as readable sections, in the theme's colors. The caller provides the
  * scroll container.
  */
 export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
+  const accent = useAccent();
   const heading = 'text-ink';
   const body = 'text-ink-2';
   const card = 'border-line-soft bg-surface';
@@ -31,7 +33,7 @@ export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
           {s.body.map((p) =>
             p.startsWith('• ') ? (
               <View key={p} className="flex-row gap-2.5">
-                <View className="rounded-full bg-brand-amber" style={{ width: 6, height: 6, marginTop: 8 }} />
+                <View className={`rounded-full ${accent.dot}`} style={{ width: 6, height: 6, marginTop: 8 }} />
                 <Text className={`flex-1 font-jakarta text-[15px] leading-[22px] ${body}`}>{p.slice(2)}</Text>
               </View>
             ) : (

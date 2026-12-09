@@ -5,6 +5,17 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Passenger redesign, phase 6: sign-in and first launch in emerald and gold**: everything a new
+  or signed-out passenger sees now matches the rest of the app.
+  - Intro slides: emerald logo, icon tile, step dots and "Next / Get started" button, with gold
+    accents. In dark mode the glow behind the icon is softer.
+  - Sign-in: emerald logo, links, "Sign in" button and the outline of the field you are typing in.
+  - Sign-up, the code screen, your details, "Review and accept", the full Terms and Privacy pages,
+    the ID check and the "please accept the new terms" screen: emerald buttons, links, choices and
+    tick boxes, with gold icon tiles and bullet dots.
+  - These screens are shared with the rider app. A new shared `useAccent()` picks the colors by
+    app, so the rider app keeps its amber and navy sign-in (checked in the preview).
+
 - **Passenger redesign, phase 5: the Account tab in emerald and gold**: the Account tab and all
   its pages now match the new look.
   - Main buttons (Save, Send to support, Share my code and others) are emerald instead of amber.

@@ -5,6 +5,7 @@ import { Text } from './Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { authErrorMessage, useAuthStore } from '../stores/authStore';
+import { useAccent } from '../theme/accent';
 import { useTheme } from '../theme/themeStore';
 
 /** Accepts 09171234567, 9171234567, 639171234567 or +639171234567 and returns +639171234567. */
@@ -26,8 +27,6 @@ interface Props {
   footer?: ReactNode;
 }
 
-const AMBER = '#F59E0B';
-const NAVY = '#0F1E36';
 
 /** Minimal sign-in: logo, title, two fields, and the button at the bottom. Shared by both apps. */
 export function LoginScreen({ badge, title, subtitle, footer }: Props) {
@@ -43,6 +42,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
   const passwordRef = useRef<TextInputHandle>(null);
 
   const night = useTheme().isDark;
+  const accent = useAccent();
   const phoneValid = /^\+639\d{9}$/.test(normalizePhone(phone));
   const codeValid = /^\d{6}$/.test(code);
   const canSubmit = phoneValid && password.length > 0 && (!codeStep || codeValid) && !busy;
@@ -86,11 +86,11 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
         <ScrollView contentContainerClassName="grow px-6 pb-6 pt-10" keyboardShouldPersistTaps="handled">
           <View className="w-full max-w-[420px] flex-1 self-center">
             <View className="flex-row items-center justify-center gap-2">
-              <View className="size-9 items-center justify-center rounded-[11px] bg-brand-amber">
-                <Text className="font-jakarta-extrabold text-[17px] tracking-[-0.5px] text-brand-navy">iP</Text>
+              <View className={`size-9 items-center justify-center rounded-[11px] ${accent.logo}`}>
+                <Text className={`font-jakarta-extrabold text-[17px] tracking-[-0.5px] ${accent.logoText}`}>iP</Text>
               </View>
               <Text className="font-jakarta-extrabold text-[19px] tracking-[-0.4px] text-ink">iPasada</Text>
-              {badge && <Text className="font-jakarta-semibold text-[19px] tracking-[-0.2px] text-amber-600 dark:text-brand-amber">{badge}</Text>}
+              {badge && <Text className={`font-jakarta-semibold text-[19px] tracking-[-0.2px] ${accent.passenger ? accent.link : 'text-amber-600 dark:text-brand-amber'}`}>{badge}</Text>}
             </View>
 
             <Text className={`mt-14 text-center font-jakarta-extrabold text-[34px] leading-[40px] tracking-[-1px] text-ink`}>
@@ -145,7 +145,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
               {codeStep && (
                 <View className="gap-3">
                   <View className="flex-row gap-2.5">
-                    <Ionicons name="shield-checkmark-outline" size={18} color={night ? '#F59E0B' : '#B45309'} />
+                    <Ionicons name="shield-checkmark-outline" size={18} color={accent.iconColor} />
                     <Text className={`flex-1 font-jakarta text-[14px] leading-5 text-ink-3`}>{codeStep.message}</Text>
                   </View>
                   <Field
@@ -189,12 +189,12 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
               accessibilityLabel="Sign in"
               accessibilityState={{ disabled: !canSubmit, busy }}
               className={`h-14 flex-row items-center justify-center gap-2 rounded-full active:opacity-80 ${
-                canSubmit || busy ? 'bg-brand-amber' : 'bg-surface-3'
+                canSubmit || busy ? accent.button : 'bg-surface-3'
               }`}
             >
-              {busy && <ActivityIndicator color={NAVY} />}
+              {busy && <ActivityIndicator color={accent.buttonSpinner} />}
               <Text
-                className={`font-jakarta-bold text-[16px] tracking-[0.1px] ${canSubmit || busy ? 'text-brand-navy' : 'text-faint'}`}
+                className={`font-jakarta-bold text-[16px] tracking-[0.1px] ${canSubmit || busy ? accent.buttonText : 'text-faint'}`}
               >
                 {busy ? 'Signing in' : codeStep ? 'Verify and sign in' : 'Sign in'}
               </Text>
@@ -216,14 +216,15 @@ type FieldProps = TextInputProps & {
   ref?: Ref<TextInputHandle>;
 };
 
-/** A soft filled field; the outline turns amber while typing. */
+/** A soft filled field; the outline takes the app's accent while typing. */
 function Field({ id, label, prefix, trailing, ref, onFocus, onBlur, ...input }: FieldProps) {
+  const accent = useAccent();
   const [focused, setFocused] = useState(false);
 
   return (
     <View
       className={`h-14 flex-row items-center rounded-2xl border bg-surface-3 px-4 ${
-        focused ? 'border-brand-amber' : 'border-transparent'
+        focused ? accent.focus : 'border-transparent'
       }`}
     >
       {prefix && <Text className="mr-3 font-jakarta-semibold text-[17px] text-ink">{prefix}</Text>}
@@ -232,7 +233,7 @@ function Field({ id, label, prefix, trailing, ref, onFocus, onBlur, ...input }: 
         nativeID={id}
         accessibilityLabel={label}
         placeholderTextColor="#94A3B8"
-        selectionColor={AMBER}
+        selectionColor={accent.cursor}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);

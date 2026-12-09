@@ -77,7 +77,7 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
   if (status.isLoading) {
     return (
       <View className={`flex-1 items-center justify-center ${t.screen}`}>
-        <ActivityIndicator color="#F59E0B" />
+        <ActivityIndicator color={t.a.spinner} />
       </View>
     );
   }
@@ -108,7 +108,7 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
             <TextLink label="Retake selfie" onPress={() => setSelfie(null)} />
           </View>
         ) : !permission ? (
-          <ActivityIndicator color="#F59E0B" />
+          <ActivityIndicator color={t.a.spinner} />
         ) : !permission.granted ? (
           <View className={`gap-3 rounded-2xl border p-4 ${card}`}>
             <Text className={`text-sm ${t.body}`}>iPasada needs the camera for a live selfie. Photos from your gallery are not accepted for this step.</Text>
@@ -144,7 +144,7 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
                 accessibilityRole="radio"
                 accessibilityState={{ checked: idType === type }}
                 aria-checked={idType === type}
-                className={`rounded-full border px-3 py-1.5 ${idType === type ? 'border-brand-amber bg-brand-amber/15' : outline}`}
+                className={`rounded-full border px-3 py-1.5 ${idType === type ? t.a.picked : outline}`}
               >
                 <Text className={`text-sm ${optionText}`}>{ID_TYPE_LABELS[type]}</Text>
               </Pressable>

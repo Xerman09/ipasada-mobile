@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Text } from '../ui/Text';
 
 import { getConfig } from '../config';
+import { useAccent } from '../theme/accent';
 import { LoginScreen } from '../ui/LoginScreen';
 import { useSignupStore } from './signupStore';
 
@@ -11,6 +12,7 @@ export function SignInScreen() {
   const router = useRouter();
   const start = useSignupStore((s) => s.start);
   const rider = getConfig().app === 'rider';
+  const accent = useAccent();
 
   const open = (mode: 'signin' | 'signup') => {
     start(mode);
@@ -29,7 +31,7 @@ export function SignInScreen() {
           </Pressable>
           <Pressable onPress={() => open('signup')} accessibilityRole="link" hitSlop={8} className="flex-row">
             <Text className={`font-jakarta text-[15px] text-muted`}>{rider ? 'New driver? ' : 'New to iPasada? '}</Text>
-            <Text className={`font-jakarta-bold text-[15px] text-amber-700 dark:text-amber-300`}>
+            <Text className={`font-jakarta-bold text-[15px] ${accent.link}`}>
               {rider ? 'Apply to drive' : 'Create an account'}
             </Text>
           </Pressable>
