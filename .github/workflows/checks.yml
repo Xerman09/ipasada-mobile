@@ -1,0 +1,32 @@
+# Runs on every push and pull request: TypeScript and ESLint for both apps.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-lint:
+    name: Typecheck and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Typecheck both apps
+        run: npm run typecheck
+
+      - name: Lint both apps
+        run: npm run lint

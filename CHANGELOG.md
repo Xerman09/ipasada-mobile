@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 30.4: checks run on GitHub for every push and pull request**
+  (`.github/workflows/checks.yml`): TypeScript and ESLint for both apps. A type error or lint
+  error now shows up red on GitHub. Locally, `npm run typecheck` and the new `npm run lint` run
+  the same checks. Both apps already pass.
+
 - **Phase 29.7: full check of the passenger app**: went through the passenger screens in the
   running app in light mode, dark mode, and simple mode with large text, and fixed what was left.
   - The "Log out?" and other confirm sheets: the dimmed backdrop no longer wraps the sheet's

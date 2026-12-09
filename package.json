@@ -11,7 +11,8 @@
     "rider": "npm run start -w @itrike/rider",
     "android:customer": "npm run android -w @itrike/customer",
     "android:rider": "npm run android -w @itrike/rider",
-    "typecheck": "npm run typecheck -w @itrike/customer && npm run typecheck -w @itrike/rider"
+    "typecheck": "npm run typecheck -w @itrike/customer && npm run typecheck -w @itrike/rider",
+    "lint": "npm run lint -w @itrike/customer && npm run lint -w @itrike/rider"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
