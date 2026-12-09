@@ -21,11 +21,30 @@ npm run rider               # Metro for the driver app
 npm run android:customer    # development build on a device/emulator
 npm run android:rider
 npm run typecheck           # both apps
+npm run lint                # ESLint, both apps
+npm test                    # Jest unit tests
 ```
 
 Each app reads its own `.env` (copy `.env.example`): `EXPO_PUBLIC_API_URL` must be your PC's LAN IP when testing on a phone, for example `http://192.168.0.238:8001/api/v1`.
 
 Add a dependency to one app with `npx expo install <pkg>` run inside that app's folder. Put code both apps need in `packages/shared/src` and export it from `index.ts`.
+
+## How tests run
+
+Every push and pull request runs `.github/workflows/checks.yml` on GitHub:
+
+| Check (job name) | What it runs | Run it yourself |
+|---|---|---|
+| **Typecheck and lint** | TypeScript and ESLint for both apps | `npm run typecheck`, `npm run lint` |
+| **Unit tests (Jest)** | the tests in `__tests__` folders: phone numbers, fare discounts, error messages, languages | `npm test` |
+
+- Unit tests are for plain logic, not screens. Put a new one next to the code in a `__tests__`
+  folder as `something.test.ts`, with `/// <reference types="jest" />` on the first line.
+- The tap-through tests in `e2e/` (Maestro) need two Android emulators and the local backend, so
+  they run on a PC, not on GitHub. See `e2e/README.md`.
+- Protect `main` so a pull request can only merge when **Typecheck and lint** and
+  **Unit tests (Jest)** are green (Settings → Branches → rule for `main` →
+  "Require status checks to pass").
 
 ## Releases and the update popup (Task 9.7)
 

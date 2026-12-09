@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 30.7: README "How tests run"**: what GitHub checks on every push (typecheck and lint,
+  unit tests), how to run them locally, where new unit tests go, and that `main` should only accept
+  pull requests whose checks are green. Also `.gitattributes` keeps shell scripts on LF line
+  endings, so `e2e/run-trip.sh` still runs after a Windows checkout.
+
 - **Phase 30.6: tap-through tests with Maestro** (`e2e/`). Flows that use the real Android apps
   like a person: the rider goes online and joins the queue, the passenger books, cancels and books
   again, the rider accepts, enters the boarding PIN and drops off, and the passenger rates.
