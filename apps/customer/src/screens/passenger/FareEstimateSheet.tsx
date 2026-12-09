@@ -47,7 +47,7 @@ const SERVICES: { id: Service; name: string; badge: string; active: string }[] =
 ];
 
 /** Phase 24: a ride, or the driver buys something (pabili) or carries a parcel (padala). */
-type Mode = 'RIDE' | ErrandKind;
+export type Mode = 'RIDE' | ErrandKind;
 const MODES: { id: Mode; label: StringKey; icon: keyof typeof Ionicons.glyphMap }[] = [
   { id: 'RIDE', label: 'fare.mode.ride', icon: 'person-outline' },
   { id: 'PABILI', label: 'fare.mode.pabili', icon: 'bag-handle-outline' },
@@ -240,6 +240,7 @@ export function FareEstimateSheet({
   dropoff,
   dropoffName,
   saved = false,
+  initialMode = 'RIDE',
   onCancel,
 }: {
   fix: DeviceFix;
@@ -247,6 +248,8 @@ export function FareEstimateSheet({
   dropoffName: string | null;
   /** True when the drop-off came from a saved place, so there is nothing to save. */
   saved?: boolean;
+  /** The service picked on the home screen (Ride, Pabili or Padala); it can still be changed here. */
+  initialMode?: Mode;
   onCancel: () => void;
 }) {
   const router = useRouter();
@@ -256,7 +259,7 @@ export function FareEstimateSheet({
   const prefs = queryClient.getQueryData<Me>(['me'])?.preferences;
   // Phase 27: simple mode keeps to one ride type and the basics.
   const simple = prefs?.simple_mode ?? false;
-  const [mode, setMode] = useState<Mode>('RIDE');
+  const [mode, setMode] = useState<Mode>(simple ? 'RIDE' : initialMode);
   const [items, setItems] = useState('');
   const [budget, setBudget] = useState('');
   const [recipientName, setRecipientName] = useState('');

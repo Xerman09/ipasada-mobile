@@ -13,7 +13,7 @@ import { TourAutoStart, useTourTarget } from '../../tour/AppTour';
 import { DestinationQRScannerModal } from '../../components/DestinationQRScannerModal';
 import { PickupMap } from '../../components/PickupMap';
 import { useT } from '../../i18n';
-import { FareEstimateSheet } from './FareEstimateSheet';
+import { FareEstimateSheet, type Mode } from './FareEstimateSheet';
 
 /** The backend refuses anything less accurate (BookingOriginTrackerService::MAX_GPS_ACCURACY_METERS). */
 const MAX_ACCURACY_METERS = 50;
@@ -54,15 +54,18 @@ function Chip({ icon, label, onPress, muted }: { icon: IconName; label: string; 
   );
 }
 
-/** Ride, Pabili and Padala. Only rides can be booked today; the other two say so. */
-function Services({ onSoon }: { onSoon: (service: string) => void }) {
+/**
+ * Ride, Pabili and Padala (Phase 24). The picked service opens the fare sheet in that mode once
+ * a point is chosen on the map. Simple mode keeps to rides, like the fare sheet does.
+ */
+function Services({ selected, onSelect, simple }: { selected: Mode; onSelect: (mode: Mode) => void; simple: boolean }) {
   const t = useT();
-  const tile = (key: string, icon: IconName, label: string, active: boolean) => (
+  const tile = (key: Mode, icon: IconName, label: string, active = selected === key) => (
     <Pressable
       key={key}
-      onPress={() => !active && onSoon(label)}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      onPress={() => onSelect(key)}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: active }}
       accessibilityLabel={label}
       className={`flex-1 items-center justify-center gap-1 rounded-xl px-2 py-3 ${
         active ? 'border-2 border-gold bg-gold-tint' : 'border border-outline bg-field active:opacity-80'
@@ -73,10 +76,10 @@ function Services({ onSoon }: { onSoon: (service: string) => void }) {
     </Pressable>
   );
   return (
-    <View className="flex-row gap-2" accessibilityLabel={t('home.services')}>
-      {tile('ride', 'car', t('home.service.ride'), true)}
-      {tile('pabili', 'bag-handle-outline', t('home.service.pabili'), false)}
-      {tile('padala', 'cube-outline', t('home.service.padala'), false)}
+    <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('home.services')}>
+      {tile('RIDE', 'car', t('home.service.ride'))}
+      {!simple && tile('PABILI', 'bag-handle-outline', t('home.service.pabili'))}
+      {!simple && tile('PADALA', 'cube-outline', t('home.service.padala'))}
     </View>
   );
 }
@@ -209,6 +212,12 @@ export function HomeMapScreen() {
   const shortcutsTarget = useTourTarget('shortcuts');
   const qrTarget = useTourTarget('qr');
   const [hint, setHint] = useState<string | null>(null);
+  // Phase 24: Ride, Pabili or Padala, picked on the tiles before choosing a point.
+  const [service, setService] = useState<Mode>('RIDE');
+  const pickService = (mode: Mode) => {
+    setService(mode);
+    setHint(mode === 'PABILI' ? t('home.pabili.hint') : mode === 'PADALA' ? t('home.padala.hint') : null);
+  };
   // Bumping the key redraws the map centred on the passenger again.
   const [recenter, setRecenter] = useState(0);
   const { isDark } = useTheme();
@@ -336,7 +345,7 @@ export function HomeMapScreen() {
           </View>
         </View>
       ) : dropoff ? (
-        <FareEstimateSheet fix={fix} dropoff={dropoff.point} dropoffName={dropoff.name} saved={dropoff.saved} onCancel={() => setDropoff(null)} />
+        <FareEstimateSheet fix={fix} dropoff={dropoff.point} dropoffName={dropoff.name} saved={dropoff.saved} initialMode={simple ? 'RIDE' : service} onCancel={() => setDropoff(null)} />
       ) : (
         <View className="-mt-6 max-h-[64%] rounded-t-3xl border-t border-outline bg-surface">
           <ScrollView contentContainerClassName="gap-4 px-4 pb-4 pt-2" keyboardShouldPersistTaps="handled">
@@ -365,7 +374,7 @@ export function HomeMapScreen() {
             </View>
             {hint && <Text className="-mt-2 font-jakarta text-[13px] leading-5 text-ink-variant">{hint}</Text>}
 
-            <Services onSoon={(service) => setHint(t('home.soon', { service }))} />
+            <Services selected={simple ? 'RIDE' : service} onSelect={pickService} simple={simple} />
 
             <View {...shortcutsTarget}>
               <Shortcuts onPick={setDropoff} onHint={setHint} />

@@ -5,6 +5,15 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 29.1: Pabili and Padala are back on the home screen**: the tiles said "coming soon",
+  but errands have worked since Phase 24. The redesign had hidden them.
+  - Tapping Pabili or Padala picks it (gold, like Ride) and says what to pin: the store for
+    pabili, where the parcel goes for padala.
+  - After a pin or a saved place, the fare sheet opens on that service with its form ready
+    (what to buy and the budget, or who receives the parcel). It can still be changed there.
+  - Simple mode keeps to rides, as the fare sheet already did.
+  - Removed the "coming soon" text in all four languages and added the two hints.
+
 - **Passenger redesign, last pass: Bisaya and Ilokano catch up, last amber removed**
   - Bisaya and Ilokano now cover every passenger string (86 were missing in each): the Trips tab,
     the new home screen and services, the app tour, Appearance, account row subtitles, ads and the
