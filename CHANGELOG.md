@@ -3,6 +3,15 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-09
+
+- **Passenger redesign, phase 1: home screen checked and fixed**: we checked the new emerald and gold
+  home screen in the running app, in light and dark mode, and fixed what was off.
+  - Tab labels (Ride, Trips, Safety, Account) were cut off at the bottom. The tab bar is now a
+    little taller, and still leaves room for the phone's home bar.
+  - The how-to tour that opens on first use now matches the new look: an emerald button and step
+    dots, a gold ring around what it points at, and a gold icon tile instead of amber.
+
 ## 2026-12-08
 
 - **New passenger home screen (emerald and gold)**: the Ride tab now matches the new design.

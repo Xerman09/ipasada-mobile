@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useAuthStore , Text } from '@itrike/shared';
+import { useAuthStore, useTheme, Text } from '@itrike/shared';
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
@@ -85,6 +85,7 @@ export function AppTour() {
   const userId = useAuthStore((s) => s.user?.id);
   const { step, targets, goTo, finish } = useTourStore();
   const { width: W, height: H } = useWindowDimensions();
+  const { colors } = useTheme();
   const [cardHeight, setCardHeight] = useState(220);
 
   if (step === null) return null;
@@ -120,7 +121,7 @@ export function AppTour() {
           <View style={{ position: 'absolute', left: hole.x + hole.width, top: hole.y, width: Math.max(0, W - hole.x - hole.width), height: hole.height, backgroundColor: DIM }} />
           <View
             pointerEvents="none"
-            style={{ position: 'absolute', left: hole.x, top: hole.y, width: hole.width, height: hole.height, borderRadius: 18, borderWidth: 3, borderColor: '#F59E0B' }}
+            style={{ position: 'absolute', left: hole.x, top: hole.y, width: hole.width, height: hole.height, borderRadius: 18, borderWidth: 3, borderColor: colors.gold }}
           />
         </>
       ) : (
@@ -135,8 +136,8 @@ export function AppTour() {
         style={{ position: 'absolute', left, top, width: cardWidth, elevation: 8, shadowColor: '#0F1E36', shadowOpacity: 0.2, shadowRadius: 16 }}
       >
         <View className="flex-row items-center gap-3">
-          <View className="items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-400/15" style={{ width: 44, height: 44 }}>
-            <Ionicons name={current.icon} size={22} className="text-amber-700 dark:text-amber-300" />
+          <View className="items-center justify-center rounded-2xl bg-gold-tint" style={{ width: 44, height: 44 }}>
+            <Ionicons name={current.icon} size={22} className="text-gold-icon" />
           </View>
           <Text className="flex-1 font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-faint">
             {t('tour.progress', { n: step + 1, total: STEPS.length })}
@@ -155,7 +156,7 @@ export function AppTour() {
         <View className="mt-1 flex-row items-center gap-3">
           <View className="flex-1 flex-row gap-1.5">
             {STEPS.map((_, i) => (
-              <View key={i} className={`rounded-full ${i === step ? 'bg-brand-amber' : 'bg-line'}`} style={{ height: 6, width: i === step ? 18 : 6 }} />
+              <View key={i} className={`rounded-full ${i === step ? 'bg-primary' : 'bg-line'}`} style={{ height: 6, width: i === step ? 18 : 6 }} />
             ))}
           </View>
           {step > 0 && (
@@ -166,10 +167,10 @@ export function AppTour() {
           <Pressable
             onPress={() => (last ? close() : goTo(step + 1))}
             accessibilityRole="button"
-            className="h-11 flex-row items-center justify-center gap-1.5 rounded-full bg-brand-amber px-5 active:opacity-80"
+            className="h-11 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-5 active:opacity-80"
           >
-            <Text className="font-jakarta-bold text-[15px] text-brand-navy">{last ? t('tour.done') : step === 0 ? t('tour.start') : t('tour.next')}</Text>
-            <Ionicons name={last ? 'checkmark' : 'arrow-forward'} size={16} className="text-brand-navy" />
+            <Text className="font-jakarta-bold text-[15px] text-on-primary">{last ? t('tour.done') : step === 0 ? t('tour.start') : t('tour.next')}</Text>
+            <Ionicons name={last ? 'checkmark' : 'arrow-forward'} size={16} className="text-on-primary" />
           </Pressable>
         </View>
       </View>

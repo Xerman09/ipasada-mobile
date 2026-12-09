@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@itrike/shared';
 import { router, Tabs } from 'expo-router';
 import { type ColorValue, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '../../i18n';
 import { AppTour, useTourTarget } from '../../tour/AppTour';
@@ -50,6 +51,7 @@ function BookButton() {
 export default function TabsLayout() {
   const t = useT();
   const { isDark, colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <>
@@ -59,8 +61,9 @@ export default function TabsLayout() {
         headerTintColor: isDark ? colors.ink : '#FFFFFF',
         headerShadowVisible: false,
         headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
-        tabBarLabelStyle: { fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 11 },
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.outline },
+        tabBarLabelStyle: { fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 11, lineHeight: 14 },
+        // Room for the icon and a full-height label; the phone's bottom inset is added below it.
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.outline, height: 62 + insets.bottom, paddingTop: 2, paddingBottom: insets.bottom + 4 },
         tabBarInactiveTintColor: colors['ink-variant'],
         // Emerald: dark green on white, mint on the dark surface.
         tabBarActiveTintColor: colors.primary,
