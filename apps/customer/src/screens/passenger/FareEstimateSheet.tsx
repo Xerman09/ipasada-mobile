@@ -125,9 +125,9 @@ function RewardPicker({
       accessibilityRole="radio"
       accessibilityState={{ checked: on }}
       aria-checked={on}
-      className={`rounded-full border px-3 py-2 ${on ? 'border-brand-emerald bg-emerald-50 dark:bg-emerald-400/10' : 'border-line bg-surface'}`}
+      className={`rounded-full border px-3 py-2 ${on ? 'border-primary bg-primary' : 'border-line bg-surface'}`}
     >
-      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-emerald-800 dark:text-emerald-300' : 'text-ink'}`}>{label}</Text>
+      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-on-primary' : 'text-ink'}`}>{label}</Text>
     </Pressable>
   );
 

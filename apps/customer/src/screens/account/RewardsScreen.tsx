@@ -47,7 +47,7 @@ function CodeEntry({ label, placeholder, maxLength, submit }: { label: string; p
         </Pressable>
       </View>
       {add.error ? <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(add.error)}</Text> : null}
-      {add.data ? <Text className="font-jakarta-semibold text-[13px] text-emerald-700 dark:text-emerald-300">{add.data.message}</Text> : null}
+      {add.data ? <Text className="font-jakarta-semibold text-[13px] text-primary">{add.data.message}</Text> : null}
     </View>
   );
 }
@@ -144,7 +144,7 @@ export function RewardsScreen() {
                 <Text className="font-jakarta-semibold text-[14px] text-ink">{h.note ?? h.reason}</Text>
                 <Text className="font-jakarta text-[12px] text-muted">{date(h.created_at)}</Text>
               </View>
-              <Text className={`font-jakarta-bold text-[15px] ${h.points >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-ink-3'}`}>
+              <Text className={`font-jakarta-bold text-[15px] ${h.points >= 0 ? 'text-primary' : 'text-ink-3'}`}>
                 {h.points >= 0 ? '+' : '−'}
                 {Math.abs(h.points)}
               </Text>

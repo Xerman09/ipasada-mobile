@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 29.5: rewards in emerald**: the Rewards page and the reward choice when booking still had
+  bits of the old bright green. (Passengers have no wallet; payment methods were checked in 29.4.)
+  - On the fare sheet, the picked reward (points or a voucher) is a solid emerald chip with light
+    text, the same as the picked help and payment chips.
+  - Rewards page: the "+10" points in the history and the "promo code added" message are emerald.
+  - Checked the Rewards page in light and dark mode.
+
 - **Phase 29.4: account screens checked**: went through every account page in the running app,
   in light and dark mode: Account, My information, Edit details, Saved places, Emergency contacts
   (Safety tab), Settings and Payment methods. They already matched the redesign (phase 5).
