@@ -83,7 +83,7 @@ export default function RootLayout() {
   if (!isHydrated || !fontsReady || introSeen === null || !themeReady) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading" />
+        <ActivityIndicator color={colors.primary} size="large" accessibilityLabel="Loading" />
       </View>
     );
   }

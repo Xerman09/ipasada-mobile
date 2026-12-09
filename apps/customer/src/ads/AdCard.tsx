@@ -81,8 +81,8 @@ export function AdCard({ placement, at, variant = 'card', className = '' }: Prop
     </Pressable>
   );
   const button = ad.cta_label && ad.cta_url && (
-    <Pressable onPress={open} accessibilityRole="link" className="self-start rounded-full bg-brand-amber px-3.5 py-1.5 active:opacity-80">
-      <Text className="font-jakarta-bold text-[13px] text-brand-navy">{ad.cta_url.startsWith('tel:') ? t('ads.call') : t('ads.learnMore')}</Text>
+    <Pressable onPress={open} accessibilityRole="link" className="self-start rounded-full bg-primary px-3.5 py-1.5 active:opacity-80">
+      <Text className="font-jakarta-bold text-[13px] text-on-primary">{ad.cta_url.startsWith('tel:') ? t('ads.call') : t('ads.learnMore')}</Text>
     </Pressable>
   );
 
@@ -100,7 +100,7 @@ export function AdCard({ placement, at, variant = 'card', className = '' }: Prop
               {ad.title}
             </Text>
             {ad.cta_label && ad.cta_url && (
-              <Text className="mt-0.5 font-jakarta-semibold text-[12px] text-amber-700 dark:text-amber-300">{ad.cta_url.startsWith('tel:') ? t('ads.call') : t('ads.learnMore')} ›</Text>
+              <Text className="mt-0.5 font-jakarta-semibold text-[12px] text-primary">{ad.cta_url.startsWith('tel:') ? t('ads.call') : t('ads.learnMore')} ›</Text>
             )}
           </Pressable>
         </View>

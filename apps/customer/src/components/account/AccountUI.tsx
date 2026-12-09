@@ -46,7 +46,7 @@ type Tone = 'neutral' | 'amber' | 'emerald' | 'crimson' | 'sky';
 
 const BADGE: Record<Tone, { box: string; text: string }> = {
   neutral: { box: 'bg-surface-3', text: 'text-ink-3' },
-  amber: { box: 'bg-amber-100 dark:bg-amber-400/15', text: 'text-amber-800 dark:text-amber-300' },
+  amber: { box: 'bg-gold-tint', text: 'text-gold-ink dark:text-gold-icon' },
   emerald: { box: 'bg-emerald-50 dark:bg-emerald-400/10', text: 'text-emerald-700 dark:text-emerald-300' },
   crimson: { box: 'bg-red-50 dark:bg-red-400/10', text: 'text-brand-crimson dark:text-red-400' },
   sky: { box: 'bg-sky-50 dark:bg-sky-400/10', text: 'text-sky-700 dark:text-sky-300' },

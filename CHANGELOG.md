@@ -5,6 +5,15 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Passenger redesign, last pass: Bisaya and Ilokano catch up, last amber removed**
+  - Bisaya and Ilokano now cover every passenger string (86 were missing in each): the Trips tab,
+    the new home screen and services, the app tour, Appearance, account row subtitles, ads and the
+    Pabili/Padala errand text. Before, these showed in English. They are drafts that still need a
+    native speaker's review.
+  - The last amber bits in the passenger app are now emerald: the startup spinner and the ad
+    button and link. "Waiting" status badges use the gold palette.
+  - Checked in dark mode with Bisaya on: home, Trips and Account read well and the tab labels fit.
+
 - **Passenger redesign, phase 6: sign-in and first launch in emerald and gold**: everything a new
   or signed-out passenger sees now matches the rest of the app.
   - Intro slides: emerald logo, icon tile, step dots and "Next / Get started" button, with gold
