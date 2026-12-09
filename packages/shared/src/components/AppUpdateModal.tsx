@@ -4,6 +4,7 @@ import { Text } from '../ui/Text';
 
 import type { AppName } from '../api';
 import { useAppUpdateCheck } from '../hooks/useAppUpdateCheck';
+import { useAccent } from '../theme/accent';
 
 /**
  * Task 9.7: the update popup. Mount it once at the root of the app. "Download update" opens
@@ -13,6 +14,7 @@ import { useAppUpdateCheck } from '../hooks/useAppUpdateCheck';
 export function AppUpdateModal({ app }: { app: AppName }) {
   const { visible, force, latest, dismiss } = useAppUpdateCheck(app);
   const [openError, setOpenError] = useState(false);
+  const accent = useAccent();
 
   if (!latest) return null;
 
@@ -42,7 +44,7 @@ export function AppUpdateModal({ app }: { app: AppName }) {
           accessibilityLabel={force ? 'Update required' : 'Update available'}
         >
           <View className="gap-1">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-300">{force ? 'Update required' : 'Update available'}</Text>
+            <Text className={`text-xs font-semibold uppercase tracking-wide ${accent.passenger ? accent.heading : 'text-amber-600 dark:text-amber-300'}`}>{force ? 'Update required' : 'Update available'}</Text>
             <Text className="text-xl font-bold text-ink">Version {latest.version_name} is out</Text>
             <Text className="text-sm text-ink-3">
               {force
@@ -64,8 +66,8 @@ export function AppUpdateModal({ app }: { app: AppName }) {
           {openError && <Text className="text-sm text-red-600 dark:text-red-300">Could not open the download. Check your connection and try again.</Text>}
 
           <View className="gap-2">
-            <Pressable onPress={() => void download()} accessibilityRole="button" className="items-center rounded-xl bg-amber-500 py-3.5 active:opacity-80">
-              <Text className="text-base font-semibold text-ink">Download update</Text>
+            <Pressable onPress={() => void download()} accessibilityRole="button" className={`items-center rounded-xl py-3.5 active:opacity-80 ${accent.passenger ? accent.button : 'bg-amber-500'}`}>
+              <Text className={`text-base font-semibold ${accent.passenger ? accent.buttonText : 'text-ink'}`}>Download update</Text>
             </Pressable>
             {!force && (
               <Pressable onPress={dismiss} accessibilityRole="button" className="items-center rounded-xl py-3 active:opacity-70">

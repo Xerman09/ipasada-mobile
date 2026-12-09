@@ -13,6 +13,8 @@ export function useAccent() {
       /** Big main button. */
       button: 'bg-primary',
       buttonText: 'text-on-primary',
+      /** Small print on the main color, such as the time on your own chat message. */
+      buttonTextSoft: 'text-on-primary/70',
       buttonSpinner: colors['on-primary'],
       /** Links and small action text. */
       link: 'text-primary',
@@ -45,6 +47,7 @@ export function useAccent() {
     passenger: false,
     button: 'bg-brand-amber',
     buttonText: 'text-brand-navy',
+    buttonTextSoft: 'text-brand-navy/70',
     buttonSpinner: '#0F1E36',
     link: 'text-amber-700 dark:text-amber-300',
     spinner: '#F59E0B',

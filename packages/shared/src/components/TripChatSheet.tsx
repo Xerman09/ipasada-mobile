@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { safetyApi, type TripChatMessage } from '../api';
 import { getConfig } from '../config';
+import { useAccent } from '../theme/accent';
 import { useTheme } from '../theme/themeStore';
 import { useChannel } from '../services/useChannel';
 import { authErrorMessage, useAuthStore } from '../stores/authStore';
@@ -24,6 +25,8 @@ const QUICK = {
 export function TripChatSheet({ visible, bookingId, title, onClose }: { visible: boolean; bookingId: string; title: string; onClose: () => void }) {
   const app = getConfig().app;
   const night = useTheme().isDark;
+  // Your own messages and the send button: emerald in the passenger app, amber in the rider app.
+  const accent = useAccent();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const key = ['trip-chat', bookingId];
@@ -67,14 +70,14 @@ export function TripChatSheet({ visible, bookingId, title, onClose }: { visible:
           </View>
 
           <ScrollView ref={scroll} className="flex-1" contentContainerClassName="gap-2 p-4">
-            {chat.isLoading && <ActivityIndicator color="#F59E0B" />}
+            {chat.isLoading && <ActivityIndicator color={accent.spinner} />}
             {!chat.isLoading && messages.length === 0 && (
               <Text className={`py-6 text-center font-jakarta text-[14px] text-muted`}>No messages yet. Tap a quick reply or type one.</Text>
             )}
             {messages.map((m) => (
-              <View key={m.id} className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 ${m.mine ? 'self-end bg-brand-amber' : 'self-start bg-surface'}`}>
-                <Text className={`font-jakarta text-[15px] ${m.mine ? 'text-brand-navy' : 'text-ink'}`}>{m.body}</Text>
-                <Text className={`mt-0.5 text-right font-jakarta text-[11px] ${m.mine ? 'text-brand-navy/70' : 'text-muted'}`}>
+              <View key={m.id} className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 ${m.mine ? `self-end ${accent.button}` : 'self-start bg-surface'}`}>
+                <Text className={`font-jakarta text-[15px] ${m.mine ? accent.buttonText : 'text-ink'}`}>{m.body}</Text>
+                <Text className={`mt-0.5 text-right font-jakarta text-[11px] ${m.mine ? accent.buttonTextSoft : 'text-muted'}`}>
                   {new Date(m.created_at).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}
                 </Text>
               </View>
@@ -106,9 +109,9 @@ export function TripChatSheet({ visible, bookingId, title, onClose }: { visible:
                   disabled={!text.trim() || send.isPending}
                   accessibilityRole="button"
                   accessibilityLabel="Send"
-                  className={`size-11 items-center justify-center rounded-full ${text.trim() ? 'bg-brand-amber' : 'bg-line'}`}
+                  className={`size-11 items-center justify-center rounded-full ${text.trim() ? accent.button : 'bg-line'}`}
                 >
-                  {send.isPending ? <ActivityIndicator color="#0F1E36" /> : <Ionicons name="send" size={18} color="#0F1E36" />}
+                  {send.isPending ? <ActivityIndicator color={accent.buttonSpinner} /> : <Ionicons name="send" size={18} color={accent.buttonSpinner} />}
                 </Pressable>
               </View>
               {send.isError && <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(send.error)}</Text>}

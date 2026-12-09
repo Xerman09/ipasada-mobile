@@ -5,6 +5,15 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 29.6: help, notifications, trip chat and the update popup**: checked the Help center,
+  Notifications and My requests in the running app; they already matched the redesign. Two shared
+  pieces the passenger sees were still amber:
+  - Trip chat with the driver: your own messages and the send button are emerald with light text
+    in the passenger app (they were amber with navy text). The loading spinner is emerald too.
+  - The "Update available / Update required" popup: the label is gold and "Download update" is an
+    emerald button.
+  - The rider app keeps amber for both.
+
 - **Phase 29.5: rewards in emerald**: the Rewards page and the reward choice when booking still had
   bits of the old bright green. (Passengers have no wallet; payment methods were checked in 29.4.)
   - On the fare sheet, the picked reward (points or a voucher) is a solid emerald chip with light
