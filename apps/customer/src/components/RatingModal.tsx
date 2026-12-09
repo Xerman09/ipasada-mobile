@@ -43,7 +43,7 @@ export function RatingModal({ bookingId, driverName, visible, onClose }: { booki
                   hitSlop={4}
                   className="p-1"
                 >
-                  <Text className={`text-4xl ${n <= stars ? 'text-brand-amber' : 'text-slate-300'}`}>★</Text>
+                  <Text className={`text-4xl ${n <= stars ? 'text-gold' : 'text-line-strong'}`}>★</Text>
                 </Pressable>
               ))}
             </View>
@@ -63,7 +63,7 @@ export function RatingModal({ bookingId, driverName, visible, onClose }: { booki
           />
 
           <ErrorBox message={rate.error ? authErrorMessage(rate.error) : null} />
-          <PrimaryButton label="Send rating" busyLabel="Sending" onPress={() => rate.mutate()} disabled={stars === 0} busy={rate.isPending} />
+          <PrimaryButton tone="emerald" label="Send rating" busyLabel="Sending" onPress={() => rate.mutate()} disabled={stars === 0} busy={rate.isPending} />
           <Pressable onPress={onClose} accessibilityRole="button" className="items-center py-1">
             <Text className="text-sm font-semibold text-muted">Skip</Text>
           </Pressable>

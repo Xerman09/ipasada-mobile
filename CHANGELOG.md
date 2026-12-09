@@ -5,6 +5,17 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Passenger redesign, phase 3: the ride itself in emerald and gold**: every screen from "finding
+  your tricycle" to the rating now matches the new look. Checked with a full test ride
+  (booked, accepted, driver arrived, boarded, dropped off, rated) in light and dark mode.
+  - Ride screens and the Trips and Safety tabs have an emerald header in light mode instead of
+    navy. Dark mode keeps the dark header.
+  - The boarding PIN card is emerald. "Share live trip" and the waiting timer are emerald.
+  - On the ride map, your pickup pin is emerald and your drop-off pin is gold.
+  - Shared rides: the next stop is gold. The unread-messages badge is gold.
+  - Rating: the stars are gold and "Send rating" is emerald.
+  - The red SOS slider and the red cancel button stay red on purpose.
+
 - **Passenger redesign, phase 2: booking screens in emerald and gold**: the screens between
   "Where to?" and a booked ride now match the new home screen.
   - Fare sheet: the Book button, the selected payment and needs chips, "Change", the iRide card

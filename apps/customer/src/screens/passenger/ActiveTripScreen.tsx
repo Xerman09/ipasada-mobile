@@ -62,14 +62,14 @@ function StopList({ stops }: { stops: TripStop[] }) {
         const next = !s.done && stops.slice(0, i).every((p) => p.done);
         return (
           <View key={i} className="flex-row items-center gap-3" accessible accessibilityLabel={`${label}, ${s.done ? t('trip.stop.done') : next ? t('trip.stop.next') : t('trip.stop.later')}`}>
-            <View className={`h-6 w-6 items-center justify-center rounded-full ${s.done ? 'bg-brand-emerald' : next ? 'bg-brand-amber' : 'border-2 border-line-strong'}`}>
+            <View className={`h-6 w-6 items-center justify-center rounded-full ${s.done ? 'bg-brand-emerald' : next ? 'bg-gold' : 'border-2 border-line-strong'}`}>
               {s.done && <Text className="text-xs font-bold text-white">✓</Text>}
             </View>
             <Text className={`flex-1 text-sm ${s.mine ? 'font-semibold text-ink' : 'text-ink-3'} ${s.done ? 'line-through opacity-60' : ''}`}>
               {label}
               {s.mine && s.location?.address ? ` (${s.location.address})` : ''}
             </Text>
-            {next && <Text className="text-xs font-semibold text-brand-amber">{t('trip.stop.next')}</Text>}
+            {next && <Text className="text-xs font-semibold text-gold-icon">{t('trip.stop.next')}</Text>}
           </View>
         );
       })}
@@ -126,8 +126,8 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
 
   const markers = [
     ...(driverAt ? [{ key: 'driver', point: driverAt, color: '#0F1E36', label: t('trip.tricycleOf', { name }) }] : []),
-    { key: 'pickup', point: booking.pickup, color: '#0284C7', label: t('trip.yourPickup') },
-    { key: 'dropoff', point: booking.dropoff, color: '#F59E0B', label: t('trip.yourDropoff') },
+    { key: 'pickup', point: booking.pickup, color: '#047857', label: t('trip.yourPickup') },
+    { key: 'dropoff', point: booking.dropoff, color: '#D97707', label: t('trip.yourDropoff') },
   ];
 
   return (
@@ -144,7 +144,7 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
 
         <View className="gap-1 rounded-2xl border border-line bg-surface p-4" accessibilityLiveRegion="polite">
           <Text className="text-xl font-semibold text-ink">{title}</Text>
-          {detail && <Text className={`text-sm font-medium ${waiting ? 'text-brand-sky dark:text-sky-400' : 'text-brand-crimson dark:text-red-400'}`}>{detail}</Text>}
+          {detail && <Text className={`text-sm font-medium ${waiting ? 'text-primary' : 'text-brand-crimson dark:text-red-400'}`}>{detail}</Text>}
           <Text className="text-sm text-ink-3">
             {[trip.driver.body_number && t('trip.body', { n: trip.driver.body_number }), trip.driver.plate_number && t('trip.plate', { plate: trip.driver.plate_number }), trip.driver.make_model]
               .filter(Boolean)
@@ -169,8 +169,8 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
             <Ionicons name="chatbubble-ellipses-outline" size={20} className="text-ink" />
             <Text className="flex-1 text-base font-semibold text-ink">{t('trip.message', { name })}</Text>
             {safety.unread_messages > 0 && (
-              <View className="min-w-6 items-center rounded-full bg-brand-amber px-2 py-0.5">
-                <Text className="text-xs font-bold text-brand-navy">{safety.unread_messages}</Text>
+              <View className="min-w-6 items-center rounded-full bg-gold px-2 py-0.5">
+                <Text className="text-xs font-bold text-white">{safety.unread_messages}</Text>
               </View>
             )}
             <Ionicons name="chevron-forward" size={18} className="text-faint" />

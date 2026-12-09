@@ -13,12 +13,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LocaleSync } from '../i18n';
 
-/** Ride screens: a navy header in light mode, the dark surface in dark mode. */
+/** Ride screens: an emerald header in light mode, the dark surface in dark mode. */
 function useHeaders() {
   const { isDark, colors } = useTheme();
   const header = {
     headerShown: true,
-    headerStyle: { backgroundColor: isDark ? colors.surface : '#0F1E36' },
+    headerStyle: { backgroundColor: isDark ? colors.surface : colors.primary },
     headerTintColor: isDark ? colors.ink : '#FFFFFF',
     headerShadowVisible: false,
     headerBackButtonDisplayMode: 'minimal',

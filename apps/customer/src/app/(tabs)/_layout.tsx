@@ -57,7 +57,7 @@ export default function TabsLayout() {
     <>
       <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: isDark ? colors.surface : '#0F1E36' },
+        headerStyle: { backgroundColor: isDark ? colors.surface : colors.primary },
         headerTintColor: isDark ? colors.ink : '#FFFFFF',
         headerShadowVisible: false,
         headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
