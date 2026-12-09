@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Text } from '../ui/Text';
 
 import { authErrorMessage, sendOtp, useAuthStore } from '../stores/authStore';
-import { normalizePhone } from '../ui/LoginScreen';
+import { normalizePhone } from '../ui/phone';
 import { AuthScaffold, ErrorBox, Field, PrimaryButton, TextLink, useAuthTone } from './AuthScaffold';
 import { useSignupStore } from './signupStore';
 

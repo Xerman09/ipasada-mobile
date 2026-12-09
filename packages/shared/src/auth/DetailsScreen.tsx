@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { getConfig } from '../config';
 import { authErrorMessage, useAuthStore } from '../stores/authStore';
-import { normalizePhone } from '../ui/LoginScreen';
+import { normalizePhone } from '../ui/phone';
 import { AuthScaffold, Choice, ErrorBox, Field, isStrongPassword, PasswordStrength, PrimaryButton, Section, TextLink } from './AuthScaffold';
 import { useSignupStore } from './signupStore';
 

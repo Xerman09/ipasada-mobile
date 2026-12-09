@@ -25,7 +25,8 @@ export { type DeviceFix, type LocationState, useDeviceLocation } from './locatio
 export { LiveBadge } from './ui/LiveBadge';
 export { Text, TEXT_SCALE, useTextSizeStore } from './ui/Text';
 export { useBrandFonts } from './ui/fonts';
-export { LoginScreen, normalizePhone } from './ui/LoginScreen';
+export { LoginScreen } from './ui/LoginScreen';
+export { normalizePhone } from './ui/phone';
 
 export { AppUpdateModal } from './components/AppUpdateModal';
 export { SosSlider } from './components/SosSlider';

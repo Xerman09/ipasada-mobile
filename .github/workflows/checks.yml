@@ -1,4 +1,4 @@
-# Runs on every push and pull request: TypeScript and ESLint for both apps.
+# Runs on every push and pull request: TypeScript, ESLint and the Jest unit tests.
 name: Checks
 
 on:
@@ -30,3 +30,21 @@ jobs:
 
       - name: Lint both apps
         run: npm run lint
+
+  unit-tests:
+    name: Unit tests (Jest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Run the unit tests
+        run: npm test -- --ci

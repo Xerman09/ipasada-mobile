@@ -12,10 +12,13 @@
     "android:customer": "npm run android -w @itrike/customer",
     "android:rider": "npm run android -w @itrike/rider",
     "typecheck": "npm run typecheck -w @itrike/customer && npm run typecheck -w @itrike/rider",
-    "lint": "npm run lint -w @itrike/customer && npm run lint -w @itrike/rider"
+    "lint": "npm run lint -w @itrike/customer && npm run lint -w @itrike/rider",
+    "test": "jest"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "jest": "^30.5.2",
     "prettier-plugin-tailwindcss": "^0.5.14",
     "typescript": "~6.0.3"
   }

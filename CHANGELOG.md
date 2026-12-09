@@ -5,6 +5,18 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 30.5: unit tests with Jest** (`npm test`, 39 tests, also run on GitHub). They cover the
+  logic that is easy to get wrong without noticing:
+  - phone numbers: 0917…, 917…, 63917… and +63917… all become +63917…;
+  - voucher and points discounts on the fare: rounding to the centavo, the minimum fare, the
+    most a voucher may take off, never more than the fare (the server uses the same rules);
+  - the error sentence a user reads when a request fails (validation, too many tries, timeout,
+    server unreachable, wrong app);
+  - languages in both apps: every Filipino, Bisaya and Ilokano string exists in English, and a
+    missing one falls back to English.
+  `normalizePhone` moved to its own file (`packages/shared/src/ui/phone.ts`) so the tests can load
+  it without React Native. The apps import it the same way as before.
+
 - **Phase 30.4: checks run on GitHub for every push and pull request**
   (`.github/workflows/checks.yml`): TypeScript and ESLint for both apps. A type error or lint
   error now shows up red on GitHub. Locally, `npm run typecheck` and the new `npm run lint` run
