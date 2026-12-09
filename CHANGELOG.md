@@ -5,6 +5,14 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Real phone check list (Phase 31.7).** New `docs/PHONE_CHECKS.md`: what to test on two real
+  Android phones (one cheap, one recent) with the staging builds. It covers rider location with
+  the app minimized, the screen locked and battery saver on (with a database query for the longest
+  gap in a trip's track), the update popup, and quick end-to-end checks, plus a results table.
+  Found on the way: **the apps never register for push notifications.** The backend can send them
+  and has `POST /api/v1/auth/fcm-token`, but neither app calls it, so no phone gets a push. The
+  push check is marked blocked until that is added.
+
 - **Staging builds of both apps (Phase 31.3).** A new workflow builds both APKs pointed at the
   staging server, on a push to `staging` or by hand. They are named "iPasada Staging" and
   "iPasada Rider Staging" and have their own package names, so they install next to the real

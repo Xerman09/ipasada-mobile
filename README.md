@@ -77,3 +77,4 @@ testers and the outside security test.
 - The workflow needs the `STAGING_API_URL` and `STAGING_REVERB_*` repository variables (listed at
   the top of the workflow) and refuses an API address without "staging" in it.
 - To see the ribbon locally: set `EXPO_PUBLIC_APP_VARIANT=staging` before `npx expo start`.
+- Before a launch, run the real-phone checks in `docs/PHONE_CHECKS.md` with these builds.
