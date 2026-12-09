@@ -75,7 +75,7 @@ export function SettingsScreen() {
           icon="notifications-outline"
           title={t('settings.rideUpdates')}
           subtitle={t('settings.rideUpdates.sub')}
-          right={<Switch value disabled trackColor={{ true: '#7BD8B1', false: colors.line }} thumbColor="#FFFFFF" />}
+          right={<Switch value disabled trackColor={{ true: colors.primary, false: colors.line }} thumbColor="#FFFFFF" accessibilityLabel={t('settings.rideUpdates')} />}
         />
         <Row
           icon="megaphone-outline"

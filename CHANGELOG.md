@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 29.4: account screens checked**: went through every account page in the running app,
+  in light and dark mode: Account, My information, Edit details, Saved places, Emergency contacts
+  (Safety tab), Settings and Payment methods. They already matched the redesign (phase 5).
+  - One fix: the always-on "Ride updates" switch in Settings used a fixed mint color, the dark
+    mode shade, even in light mode. It now uses the theme's emerald like the other switches, and
+    screen readers name it.
+
 - **Phase 29.3: last blue bits in sign-in are emerald**: redesign phase 6 restyled sign-in, but
   three small pieces were still sky blue in the passenger app.
   - The "Local test server: the code is ..." note on the sign-in and code screens (only seen on a
