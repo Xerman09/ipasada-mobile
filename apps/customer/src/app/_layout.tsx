@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { AppUpdateModal, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useIntroStore, useTheme, useThemeStore } from '@itrike/shared';
+import { AppUpdateModal, queryClient, ReacceptGate, StagingLabel, useAuthStore, useBrandFonts, useIntroStore, useTheme, useThemeStore } from '@itrike/shared';
 import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit';
 import { SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 import { useFonts } from 'expo-font';
@@ -106,6 +106,8 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
         </Stack>
+        {/* Staging builds only: a label on every screen, so they are never taken for the real app. */}
+        <StagingLabel />
         <StatusBar style={user || isDark ? 'light' : 'dark'} />
         {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
         <AppUpdateModal app="customer" />

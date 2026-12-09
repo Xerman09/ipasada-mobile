@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, useAuthStore, useBrandFonts, useTheme, useThemeStore } from '@itrike/shared';
+import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, StagingLabel, useAuthStore, useBrandFonts, useTheme, useThemeStore } from '@itrike/shared';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -155,6 +155,8 @@ export default function RootLayout() {
         <LocaleSync />
         {isHydrated && fontsReady && themeReady ? <RootNavigator /> : <Spinner />}
         {/* Signed in, every screen has a navy or dark header; signed-out screens are light in light mode. */}
+        {/* Staging builds only: a label on every screen, so they are never taken for the real app. */}
+        <StagingLabel />
         <StatusBar style={user || isDark ? 'light' : 'dark'} />
         {/* Task 9.7: checks for a newer APK on launch and on resume, signed in or not. */}
         <AppUpdateModal app="rider" />

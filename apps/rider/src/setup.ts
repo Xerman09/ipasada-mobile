@@ -7,6 +7,7 @@ const host = devServerHost() ?? 'localhost';
 configureITrike({
   app: 'rider',
   allowedRole: 'DRIVER',
+  variant: process.env.EXPO_PUBLIC_APP_VARIANT === 'staging' ? 'staging' : 'production',
   apiUrl: process.env.EXPO_PUBLIC_API_URL || `http://${host}:8001/api/v1`,
   reverb: {
     key: process.env.EXPO_PUBLIC_REVERB_APP_KEY ?? '',

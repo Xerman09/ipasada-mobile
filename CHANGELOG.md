@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Staging builds of both apps (Phase 31.3).** A new workflow builds both APKs pointed at the
+  staging server, on a push to `staging` or by hand. They are named "iPasada Staging" and
+  "iPasada Rider Staging" and have their own package names, so they install next to the real
+  apps. A STAGING ribbon in the top-right corner of every screen means they are never mistaken
+  for the real apps. Staging builds never show the update popup, which would offer the real app.
+  See README "Staging builds".
+
 - **Phase 30.7: README "How tests run"**: what GitHub checks on every push (typecheck and lint,
   unit tests), how to run them locally, where new unit tests go, and that `main` should only accept
   pull requests whose checks are green. Also `.gitattributes` keeps shell scripts on LF line

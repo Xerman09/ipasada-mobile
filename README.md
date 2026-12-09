@@ -61,3 +61,19 @@ git push origin v1.2.3
 - Mark a release as forced in the portal (System > App releases), or put `[force-update]` in the release notes before the workflow finishes.
 - The workflow needs repository secrets (release keystore and passwords, the backend webhook URL and secret) and the `EXPO_PUBLIC_*` variables; the list is at the top of the workflow file. Keep the same keystore forever: Android refuses an update signed with another key.
 - In Expo Go and the web preview the popup uses app.json's version, so a release above 1.0.0 shows it there too.
+
+## Staging builds (Phase 31.3)
+
+Builds of both apps that talk to the staging server (`itrike-backend/docs/STAGING.md`), for
+testers and the outside security test.
+
+- Push to the `staging` branch, or run **Actions > Build staging APKs** by hand. Download the APKs
+  from the run's artifacts (`.github/workflows/build-staging-apk.yml`). They are not published as
+  a release, and the backend is not told.
+- Each is called "iPasada Staging" / "iPasada Rider Staging", with `.staging` after its package
+  name (`scripts/set-app-variant.mjs`), so it installs next to the real app.
+- A STAGING ribbon sits in the top-right corner of every screen (`EXPO_PUBLIC_APP_VARIANT=staging`).
+  Staging builds never show the update popup.
+- The workflow needs the `STAGING_API_URL` and `STAGING_REVERB_*` repository variables (listed at
+  the top of the workflow) and refuses an API address without "staging" in it.
+- To see the ribbon locally: set `EXPO_PUBLIC_APP_VARIANT=staging` before `npx expo start`.

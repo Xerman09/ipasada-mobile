@@ -1,0 +1,94 @@
+# Phase 31.3: builds both apps pointed at the staging server. Each gets " Staging" after its name
+# and ".staging" after its package name, so it installs next to the real app, and shows a STAGING
+# ribbon on every screen. They are not published as a GitHub Release and the backend is not told:
+# download them from the run's artifacts.
+#
+# Runs on every push to the "staging" branch, or by hand (Actions > Build staging APKs > Run).
+#
+# Repository variables (staging server values):
+#   STAGING_API_URL            https://staging.portal.example.ph/api/v1
+#   STAGING_REVERB_APP_KEY     staging's REVERB_APP_KEY
+#   STAGING_REVERB_HOST        staging.portal.example.ph
+#   STAGING_REVERB_PORT        443
+#   STAGING_REVERB_SCHEME      https
+# Signed with the build's debug key: testers install them by hand, and the real apps' release
+# key is never used for a staging build.
+
+name: Build staging APKs
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-apk-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.app }} staging APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [customer, rider]
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_APP_VARIANT: staging
+      EXPO_PUBLIC_API_URL: ${{ vars.STAGING_API_URL }}
+      EXPO_PUBLIC_REVERB_APP_KEY: ${{ vars.STAGING_REVERB_APP_KEY }}
+      EXPO_PUBLIC_REVERB_HOST: ${{ vars.STAGING_REVERB_HOST }}
+      EXPO_PUBLIC_REVERB_PORT: ${{ vars.STAGING_REVERB_PORT }}
+      EXPO_PUBLIC_REVERB_SCHEME: ${{ vars.STAGING_REVERB_SCHEME }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check staging settings
+        run: |
+          [ -n "$EXPO_PUBLIC_API_URL" ] || { echo "::error::Set the STAGING_API_URL repository variable first."; exit 1; }
+          case "$EXPO_PUBLIC_API_URL" in
+            *staging*) ;;
+            *) echo "::error::STAGING_API_URL ($EXPO_PUBLIC_API_URL) does not look like the staging server."; exit 1 ;;
+          esac
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Make it the staging build
+        run: node scripts/set-app-variant.mjs apps/${{ matrix.app }} staging
+
+      - name: Generate the Android project
+        working-directory: apps/${{ matrix.app }}
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Build the APK
+        working-directory: apps/${{ matrix.app }}/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Name the APK
+        run: cp "apps/${{ matrix.app }}/android/app/build/outputs/apk/release/app-release.apk" "itrike-${{ matrix.app }}-staging-${GITHUB_SHA::7}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-apk-${{ matrix.app }}
+          path: itrike-${{ matrix.app }}-staging-*.apk
+          if-no-files-found: error
+          retention-days: 30

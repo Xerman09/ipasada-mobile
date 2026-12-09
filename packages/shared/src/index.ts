@@ -1,4 +1,4 @@
-export { configureITrike, getConfig, type ITrikeConfig } from './config';
+export { configureITrike, getConfig, isStaging, type ITrikeConfig } from './config';
 export type { AuthUser, UserRole } from './types';
 
 export { apiClient, newIdempotencyKey, setUnauthorizedHandler } from './services/apiClient';
@@ -23,6 +23,7 @@ export * from './legal';
 export { ID_TYPE_LABELS, IdentityCheckScreen } from './kyc/IdentityCheckScreen';
 export { type DeviceFix, type LocationState, useDeviceLocation } from './location/useDeviceLocation';
 export { LiveBadge } from './ui/LiveBadge';
+export { StagingLabel } from './ui/StagingLabel';
 export { Text, TEXT_SCALE, useTextSizeStore } from './ui/Text';
 export { useBrandFonts } from './ui/fonts';
 export { LoginScreen } from './ui/LoginScreen';

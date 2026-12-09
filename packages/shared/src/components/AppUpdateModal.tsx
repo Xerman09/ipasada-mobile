@@ -4,6 +4,7 @@ import { Text } from '../ui/Text';
 
 import type { AppName } from '../api';
 import { useAppUpdateCheck } from '../hooks/useAppUpdateCheck';
+import { isStaging } from '../config';
 import { useAccent } from '../theme/accent';
 
 /**
@@ -16,7 +17,8 @@ export function AppUpdateModal({ app }: { app: AppName }) {
   const [openError, setOpenError] = useState(false);
   const accent = useAccent();
 
-  if (!latest) return null;
+  // Staging builds have their own package name; a production APK would install beside them.
+  if (!latest || isStaging()) return null;
 
   const download = async () => {
     setOpenError(false);
