@@ -3,6 +3,13 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-10
+
+- **The apps report their version (Phase 32.6).** Every API request now sends `X-App-Version`
+  (the installed app's version, for example 1.2.0), so the App releases page can count how many
+  phones run each version and show when an old one can be forced off. Nothing else about the
+  phone is sent with it. Expo Go and the web preview send no version.
+
 ## 2026-12-09
 
 - **Crash reports from both apps (Phase 32.1).** The passenger and driver apps now send crashes

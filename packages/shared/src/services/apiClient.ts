@@ -1,4 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import * as Application from 'expo-application';
 
 import { getConfig } from '../config';
 import { getDeviceFingerprint } from './deviceFingerprint';
@@ -31,6 +32,8 @@ apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) =>
 
   config.headers.set('X-Device-Fingerprint', await getDeviceFingerprint());
   config.headers.set('X-ITrike-App', app);
+  // Phase 32.6: the server counts phones per app version (no header in Expo Go or the web preview).
+  if (Application.nativeApplicationVersion) config.headers.set('X-App-Version', Application.nativeApplicationVersion);
 
   const isBooking = config.method === 'post' && config.url?.includes('/bookings');
   if (isBooking && !config.headers.has('Idempotency-Key')) {
