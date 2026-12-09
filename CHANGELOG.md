@@ -5,6 +5,15 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 30.6: tap-through tests with Maestro** (`e2e/`). Flows that use the real Android apps
+  like a person: the rider goes online and joins the queue, the passenger books, cancels and books
+  again, the rider accepts, enters the boarding PIN and drops off, and the passenger rates.
+  `e2e/run-trip.sh` runs them as one trip on two emulators against the local demo backend. See
+  `e2e/README.md`. Not run yet: this PC has no Android emulator, so the button labels were checked
+  against the code and the passenger web app only.
+  - The login fields, the Sign in button and the rider's PIN keys got `testID`s so the flows
+    can tell them apart from text that appears twice on screen. Nothing changes for users.
+
 - **Phase 30.5: unit tests with Jest** (`npm test`, 39 tests, also run on GitHub). They cover the
   logic that is easy to get wrong without noticing:
   - phone numbers: 0917…, 917…, 63917… and +63917… all become +63917…;

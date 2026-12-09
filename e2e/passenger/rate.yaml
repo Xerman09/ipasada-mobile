@@ -1,0 +1,12 @@
+# Passenger: after the driver finishes the trip, give 5 stars.
+# Run after rider/accept-and-drive.yaml, without clearing the app (it stays signed in).
+appId: ph.itrike.customer
+---
+- extendedWaitUntil:
+    visible: "How was your ride.*"
+    timeout: 180000
+- tapOn: "5 stars.*"
+- tapOn: "Send rating"
+- extendedWaitUntil:
+    notVisible: "Send rating"
+    timeout: 15000

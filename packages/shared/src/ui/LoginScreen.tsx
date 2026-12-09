@@ -178,6 +178,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
             <Pressable
               onPress={submit}
               disabled={!canSubmit}
+              testID="sign-in-button"
               accessibilityRole="button"
               accessibilityLabel="Sign in"
               accessibilityState={{ disabled: !canSubmit, busy }}
@@ -224,6 +225,7 @@ function Field({ id, label, prefix, trailing, ref, onFocus, onBlur, ...input }: 
       <TextInput
         ref={ref}
         nativeID={id}
+        testID={id}
         accessibilityLabel={label}
         placeholderTextColor="#94A3B8"
         selectionColor={accent.cursor}

@@ -98,6 +98,7 @@ export function PinVerificationModal({
               <Pressable
                 key={key}
                 onPress={() => press(key)}
+                testID={`pin-key-${key}`}
                 disabled={busy}
                 accessibilityRole="button"
                 accessibilityLabel={key === 'clear' ? 'Clear' : key === 'back' ? 'Delete last digit' : key}

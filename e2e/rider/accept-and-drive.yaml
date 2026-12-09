@@ -1,0 +1,35 @@
+# Rider: accept the offer, arrive, type the passenger's boarding PIN, drop off, finish.
+# PIN1..PIN4 are the PIN's digits (run-trip.sh reads them from the local database).
+appId: ph.itrike.rider
+---
+- extendedWaitUntil:
+    visible: "Accept ride for .* pesos"
+    timeout: 120000
+- tapOn: "Accept ride for .* pesos"
+- extendedWaitUntil:
+    visible: "I.ve arrived"
+    timeout: 30000
+- tapOn: "I.ve arrived"
+- extendedWaitUntil:
+    visible: "Enter boarding PIN"
+    timeout: 15000
+- tapOn: "Enter boarding PIN"
+- tapOn:
+    id: "pin-key-${PIN1}"
+- tapOn:
+    id: "pin-key-${PIN2}"
+- tapOn:
+    id: "pin-key-${PIN3}"
+- tapOn:
+    id: "pin-key-${PIN4}"
+- extendedWaitUntil:
+    visible: "Dropped off"
+    timeout: 15000
+- tapOn: "Dropped off"
+- extendedWaitUntil:
+    visible: "Finish trip"
+    timeout: 15000
+- tapOn: "Finish trip"
+- extendedWaitUntil:
+    notVisible: "Finish trip"
+    timeout: 30000

@@ -1,0 +1,28 @@
+# Rider: sign in, start the shift and join the queue at TERMINAL.
+# The phone must be at the terminal (run-trip.sh sets the emulator's GPS there) and the
+# emulator's camera is used for the pre-shift selfie.
+appId: ph.itrike.rider
+---
+- runFlow:
+    file: ../common/sign-in.yaml
+    env:
+      APP_ID: ph.itrike.rider
+- extendedWaitUntil:
+    visible: "On shift"
+    timeout: 30000
+- tapOn: "On shift"
+- extendedWaitUntil:
+    visible: "Join the queue at ${TERMINAL}"
+    timeout: 30000
+- tapOn: "Join the queue at ${TERMINAL}"
+- extendedWaitUntil:
+    visible: "Take selfie"
+    timeout: 15000
+- tapOn: "Take selfie"
+- extendedWaitUntil:
+    visible: "Join the queue"
+    timeout: 15000
+- tapOn: "Join the queue"
+- extendedWaitUntil:
+    visible: "Open queue.*"
+    timeout: 30000

@@ -1,0 +1,45 @@
+# Signs in with PHONE and PASSWORD on a fresh install of either app.
+# On a phone the account hasn't used, the local server asks for a device code and shows it
+# on screen ("Local test server: the code is …"), so this reads it from there.
+appId: ${APP_ID}
+---
+- launchApp:
+    appId: ${APP_ID}
+    clearState: true
+    permissions:
+      all: allow
+# Passenger app only: the intro slides.
+- runFlow:
+    when:
+      visible: "Skip intro"
+    commands:
+      - tapOn: "Skip intro"
+- extendedWaitUntil:
+    visible:
+      id: "phone"
+    timeout: 30000
+- tapOn:
+    id: "phone"
+- inputText: ${PHONE}
+- tapOn:
+    id: "password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "sign-in-button"
+- runFlow:
+    when:
+      visible: "Local test server: the code is.*"
+    commands:
+      - copyTextFrom: "Local test server: the code is.*"
+      - evalScript: ${output.deviceCode = maestro.copiedText.match(/\d{6}/)[0]}
+      - tapOn:
+          id: "device-code"
+      - inputText: ${output.deviceCode}
+      - hideKeyboard
+      - tapOn:
+          id: "sign-in-button"
+- extendedWaitUntil:
+    notVisible:
+      id: "sign-in-button"
+    timeout: 30000

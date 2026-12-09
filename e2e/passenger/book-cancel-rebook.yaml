@@ -1,0 +1,24 @@
+# Passenger: sign in, book a ride, cancel it, then book again.
+# Leaves the second booking waiting for a driver ("Finding your tricycle"). run-trip.sh then has
+# the rider accept it, and passenger/rate.yaml rates it once the driver finishes.
+# The phone's location must already be inside a TODA's area (run-trip.sh sets it).
+appId: ph.itrike.customer
+---
+- runFlow:
+    file: ../common/sign-in.yaml
+    env:
+      APP_ID: ph.itrike.customer
+- runFlow:
+    file: book.yaml
+- tapOn: "Cancel booking"
+- assertVisible: 'Cancel this booking\?'
+# The sheet's button, not the one behind it.
+- tapOn:
+    text: "Cancel booking"
+    below: 'Cancel this booking\?'
+- extendedWaitUntil:
+    visible: "Booking cancelled"
+    timeout: 15000
+- tapOn: "Back to the map"
+- runFlow:
+    file: book.yaml

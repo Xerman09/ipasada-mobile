@@ -1,0 +1,28 @@
+# From the map: drop a pin above the sheet as the drop-off and book an iRide.
+appId: ph.itrike.customer
+---
+# First visit only: the home tour and the location prompt.
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+- runFlow:
+    when:
+      visible: "Allow location"
+    commands:
+      - tapOn: "Allow location"
+- extendedWaitUntil:
+    visible: 'Where to\?'
+    timeout: 30000
+- tapOn:
+    point: "50%,22%"
+- extendedWaitUntil:
+    visible: "Book iRide.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Book iRide.*"
+- tapOn: "Book iRide.*"
+- extendedWaitUntil:
+    visible: "Finding your tricycle"
+    timeout: 20000
