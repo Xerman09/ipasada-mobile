@@ -32,9 +32,11 @@ export function ErrandStatusCard({ errand }: { errand: Errand }) {
         : 'Your driver will pick up the parcel';
 
   return (
-    <View className="gap-3 rounded-2xl border border-brand-emerald/40 bg-surface p-4" accessibilityLiveRegion="polite">
-      <View className="flex-row items-center gap-2">
-        <Ionicons name={pabili ? 'bag-handle-outline' : 'cube-outline'} size={20} className="text-emerald-700 dark:text-emerald-300" />
+    <View className="gap-3 rounded-2xl border border-primary/30 bg-surface p-4" accessibilityLiveRegion="polite">
+      <View className="flex-row items-center gap-3">
+        <View className="size-9 items-center justify-center rounded-xl bg-gold-tint">
+          <Ionicons name={pabili ? 'bag-handle-outline' : 'cube-outline'} size={18} className="text-gold-icon" />
+        </View>
         <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">
           {ERRAND_LABELS[errand.kind]} · {step}
         </Text>

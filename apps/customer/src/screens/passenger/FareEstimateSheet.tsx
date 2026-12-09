@@ -446,9 +446,12 @@ export function FareEstimateSheet({
           )}
 
           {errandKind ? (
-            <View className="gap-3 rounded-2xl border-2 border-brand-emerald/60 p-3">
-              <View className="flex-row items-center justify-between">
-                <Text className="font-jakarta-semibold text-[15px] text-ink">
+            <View className="gap-3 rounded-2xl border-2 border-primary/40 p-3">
+              <View className="flex-row items-center gap-3">
+                <View className="size-9 items-center justify-center rounded-xl bg-gold-tint">
+                  <Ionicons name={errandKind === 'PABILI' ? 'bag-handle-outline' : 'cube-outline'} size={18} className="text-gold-icon" />
+                </View>
+                <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">
                   {errandKind === 'PABILI' ? t('fare.pabili.title') : t('fare.padala.title')}
                 </Text>
               </View>
@@ -551,11 +554,11 @@ export function FareEstimateSheet({
             <RewardPicker rewards={rewards.data} total={option.quote.total} todaId={estimate.data.toda.id} choice={reward} onChoose={setReward} />
           )}
           {(rewardOff > 0 || errandFee > 0) && (
-            <View className="flex-row justify-between rounded-xl bg-emerald-50 dark:bg-emerald-400/10 px-3 py-2">
-              <Text className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+            <View className="flex-row justify-between rounded-xl bg-primary/10 px-3 py-2">
+              <Text className="text-sm font-semibold text-primary">
                 {[rewardOff > 0 ? t('fare.rewardOff', { off: peso(rewardOff) }) : null, errandFee > 0 ? t('fare.errandFee', { fee: peso(errandFee) }) : null].filter(Boolean).join(' · ')}
               </Text>
-              <Text className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">{t('fare.youPay', { total: peso(toPay) })}</Text>
+              <Text className="text-sm font-semibold text-primary">{t('fare.youPay', { total: peso(toPay) })}</Text>
             </View>
           )}
 

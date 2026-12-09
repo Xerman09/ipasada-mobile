@@ -5,6 +5,15 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 29.2: errand screens in emerald and gold**: the Pabili and Padala parts of booking now
+  match the rest of the passenger app. They still used the old bright green.
+  - The errand form in the fare sheet has an emerald outline and a gold icon tile (bag for pabili,
+    box for padala) beside its title.
+  - The "Errand fee · You pay" strip (also shown when points or a voucher take money off) is
+    emerald instead of bright green, and reads well in dark mode.
+  - The errand card during the trip (what is bought or sent, the photos) gets the same outline and
+    gold icon tile.
+
 - **Phase 29.1: Pabili and Padala are back on the home screen**: the tiles said "coming soon",
   but errands have worked since Phase 24. The redesign had hidden them.
   - Tapping Pabili or Padala picks it (gold, like Ride) and says what to pin: the store for
