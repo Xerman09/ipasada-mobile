@@ -71,7 +71,8 @@
             "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "@sentry/react-native"
     ]
   }
 }

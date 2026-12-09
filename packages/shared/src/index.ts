@@ -4,6 +4,7 @@ export type { AuthUser, UserRole } from './types';
 export { apiClient, newIdempotencyKey, setUnauthorizedHandler } from './services/apiClient';
 export { devServerHost } from './services/devHost';
 export { getDeviceFingerprint } from './services/deviceFingerprint';
+export { initErrorReporting } from './services/errorReporting';
 export { disconnectEcho, getEcho } from './services/echo';
 export { type LiveState, useChannel, useLiveConnection } from './services/useChannel';
 export * from './api';

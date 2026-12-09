@@ -48,6 +48,12 @@ jobs:
       EXPO_PUBLIC_REVERB_HOST: ${{ vars.EXPO_PUBLIC_REVERB_HOST }}
       EXPO_PUBLIC_REVERB_PORT: ${{ vars.EXPO_PUBLIC_REVERB_PORT }}
       EXPO_PUBLIC_REVERB_SCHEME: ${{ vars.EXPO_PUBLIC_REVERB_SCHEME }}
+      # Crash reports (Phase 32.1): one Sentry project per app. Source maps upload only with a token.
+      EXPO_PUBLIC_SENTRY_DSN: ${{ matrix.app == 'rider' && vars.SENTRY_DSN_RIDER || vars.SENTRY_DSN_CUSTOMER }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+      SENTRY_PROJECT: ${{ matrix.app == 'rider' && vars.SENTRY_PROJECT_RIDER || vars.SENTRY_PROJECT_CUSTOMER }}
+      SENTRY_DISABLE_AUTO_UPLOAD: ${{ secrets.SENTRY_AUTH_TOKEN == '' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
 

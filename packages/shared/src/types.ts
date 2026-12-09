@@ -9,4 +9,6 @@ export interface AuthUser {
   phone_number: string;
   role: UserRole;
   toda_id: string | null;
+  /** The driver's TODA town; null for passengers. Tags error reports (no other use). */
+  town?: string | null;
 }

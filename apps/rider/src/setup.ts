@@ -1,4 +1,4 @@
-import { configureITrike, devServerHost } from '@itrike/shared';
+import { configureITrike, devServerHost, initErrorReporting } from '@itrike/shared';
 
 // Empty .env values fall back to the PC running Expo, so a new Wi-Fi IP needs no config change.
 const host = devServerHost() ?? 'localhost';
@@ -16,3 +16,6 @@ configureITrike({
     scheme: process.env.EXPO_PUBLIC_REVERB_SCHEME || 'http',
   },
 });
+
+// Crash and error reports, when the build has a DSN (Phase 32.1).
+initErrorReporting(process.env.EXPO_PUBLIC_SENTRY_DSN);

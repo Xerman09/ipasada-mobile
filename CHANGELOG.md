@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Crash reports from both apps (Phase 32.1).** The passenger and driver apps now send crashes
+  and unhandled errors to Sentry, tagged with the app, its version, staging or production, and
+  the driver's town. Before a report leaves the phone, names, phone numbers, coordinates, request
+  bodies, query strings and the device name are removed, and console logs are not sent (tested in
+  `errorScrub.test.ts`). It stays off until the build has a DSN (`SENTRY_DSN_CUSTOMER` /
+  `SENTRY_DSN_RIDER` in GitHub; see the README) and never runs in development.
+
 - **Real phone check list (Phase 31.7).** New `docs/PHONE_CHECKS.md`: what to test on two real
   Android phones (one cheap, one recent) with the staging builds. It covers rider location with
   the app minimized, the screen locked and battery saver on (with a database query for the longest

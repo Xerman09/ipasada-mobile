@@ -78,3 +78,17 @@ testers and the outside security test.
   the top of the workflow) and refuses an API address without "staging" in it.
 - To see the ribbon locally: set `EXPO_PUBLIC_APP_VARIANT=staging` before `npx expo start`.
 - Before a launch, run the real-phone checks in `docs/PHONE_CHECKS.md` with these builds.
+
+## Crash reports
+
+Both apps send crashes and unhandled errors to Sentry when the build has a DSN.
+
+- Make two Sentry projects (React Native): one per app. In GitHub, set the repository variables
+  `SENTRY_DSN_CUSTOMER` and `SENTRY_DSN_RIDER`. Staging builds use the same projects, with the
+  environment set to `staging`.
+- For readable stack traces, also set the secret `SENTRY_AUTH_TOKEN` and the variables
+  `SENTRY_ORG`, `SENTRY_PROJECT_CUSTOMER` and `SENTRY_PROJECT_RIDER`. Without a token the build
+  skips the source map upload.
+- Each report carries the app, its version and the driver's town. Names, phone numbers,
+  coordinates, request bodies, query strings and the device name are removed on the phone first
+  (`packages/shared/src/services/errorScrub.ts`). Development builds never report.

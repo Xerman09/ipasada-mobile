@@ -16,6 +16,7 @@
     "zustand": "^5.1.0"
   },
   "peerDependencies": {
+    "@sentry/react-native": "*",
     "expo-application": "*",
     "expo-camera": "*",
     "expo-constants": "*",
