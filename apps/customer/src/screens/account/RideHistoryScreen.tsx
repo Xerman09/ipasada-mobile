@@ -3,7 +3,7 @@ import { authErrorMessage, passengerApi, type RideHistoryItem } from '@itrike/sh
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
-import { Text } from '@itrike/shared';
+import { Text, useTheme } from '@itrike/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Badge, EmptyState, PillButton } from '../../components/account/AccountUI';
@@ -34,13 +34,13 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
       </View>
       <View className="gap-1.5">
         <View className="flex-row items-center gap-2.5">
-          <View className="rounded-full bg-emerald-500" style={{ width: 8, height: 8 }} />
+          <View className="rounded-full bg-primary-dot" style={{ width: 8, height: 8 }} />
           <Text className="flex-1 font-jakarta text-[14px] text-ink-3" numberOfLines={1}>
             {ride.pickup.address ?? 'Pickup point'}
           </Text>
         </View>
         <View className="flex-row items-center gap-2.5">
-          <View className="rounded-full bg-brand-crimson" style={{ width: 8, height: 8 }} />
+          <View className="rounded-full bg-gold" style={{ width: 8, height: 8 }} />
           <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink" numberOfLines={1}>
             {ride.dropoff.address ?? 'Pinned drop-off'}
           </Text>
@@ -58,7 +58,7 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
         )}
         {ride.rating ? (
           <View className="ml-auto flex-row items-center gap-1">
-            <Ionicons name="star" size={13} color="#F59E0B" />
+            <Ionicons name="star" size={13} color="#D97707" />
             <Text className="font-jakarta-semibold text-[13px] text-ink">{ride.rating}</Text>
           </View>
         ) : null}
@@ -69,6 +69,7 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
 
 /** GET /passenger/bookings, 20 at a time; tapping a ride opens it (live view, rating). */
 export function RideHistoryScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const rides = useInfiniteQuery({
@@ -81,7 +82,7 @@ export function RideHistoryScreen() {
   if (rides.isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <ActivityIndicator color={colors.primary} size="large" />
       </View>
     );
   }
@@ -116,7 +117,7 @@ export function RideHistoryScreen() {
       }
       ListFooterComponent={
         rides.isFetchingNextPage ? (
-          <ActivityIndicator className="py-4" color="#F59E0B" />
+          <ActivityIndicator className="py-4" color={colors.primary} />
         ) : rides.hasNextPage ? (
           <PillButton label="Show more" variant="secondary" onPress={() => rides.fetchNextPage()} />
         ) : undefined

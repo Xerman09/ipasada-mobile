@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { Text } from '@itrike/shared';
+import { Text, useTheme } from '@itrike/shared';
 
 import { AccountPage, Badge, ConfirmSheet, EmptyState, Section } from '../../components/account/AccountUI';
 
@@ -65,6 +65,7 @@ function RideRow({ ride, last, onCancel, onOpen }: { ride: ScheduledRide; last: 
 
 /** Account → Booked rides: rides booked for later, and repeat rides (Phase 20). */
 export function BookedRidesScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const queryClient = useQueryClient();
   const list = useQuery({ queryKey: ['scheduled-rides'], queryFn: scheduledRideApi.mine, refetchInterval: 60_000 });
@@ -82,7 +83,7 @@ export function BookedRidesScreen() {
   if (list.isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <ActivityIndicator color={colors.primary} size="large" />
       </View>
     );
   }

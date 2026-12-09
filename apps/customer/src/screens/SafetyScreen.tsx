@@ -1,4 +1,4 @@
-import { accountApi, authErrorMessage, normalizePhone , Text } from '@itrike/shared';
+import { accountApi, authErrorMessage, normalizePhone, useTheme, Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -12,6 +12,7 @@ const MAX_CONTACTS = 3;
  * Emergency contacts: the people texted a live tracking link when this passenger presses SOS.
  */
 export function SafetyScreen() {
+  const { colors } = useTheme();
   const queryClient = useQueryClient();
   const t = useT();
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
@@ -44,7 +45,7 @@ export function SafetyScreen() {
         <Text className="mt-1 text-sm text-ink-3">{t('safety.about', { max: MAX_CONTACTS })}</Text>
 
         {contacts.isLoading ? (
-          <ActivityIndicator className="mt-4 self-start" color="#F59E0B" />
+          <ActivityIndicator className="mt-4 self-start" color={colors.primary} />
         ) : list.length === 0 ? (
           <Text className="mt-4 text-sm text-muted">{t('safety.none')}</Text>
         ) : (
@@ -99,9 +100,9 @@ export function SafetyScreen() {
             onPress={() => add.mutate()}
             disabled={!name.trim() || !phone.trim() || add.isPending}
             accessibilityRole="button"
-            className={`items-center rounded-xl px-3 py-3 ${!name.trim() || !phone.trim() ? 'bg-line' : 'bg-brand-amber active:scale-[0.98]'}`}
+            className={`items-center rounded-xl px-3 py-3 ${!name.trim() || !phone.trim() ? 'bg-line' : 'bg-primary active:scale-[0.98]'}`}
           >
-            <Text className={`text-base font-semibold ${!name.trim() || !phone.trim() ? 'text-muted' : 'text-brand-navy'}`}>{add.isPending ? t('common.saving') : t('safety.save')}</Text>
+            <Text className={`text-base font-semibold ${!name.trim() || !phone.trim() ? 'text-muted' : 'text-on-primary'}`}>{add.isPending ? t('common.saving') : t('safety.save')}</Text>
           </Pressable>
         </View>
       )}

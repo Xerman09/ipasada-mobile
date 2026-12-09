@@ -5,6 +5,14 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Passenger redesign, phase 4: Trips and Safety tabs in emerald and gold**: both tabs now match
+  the rest of the new look.
+  - Trips: the pickup dot is emerald and the drop-off dot is gold, the same as on the map (the
+    drop-off was red). Rating stars and loading spinners use the new colors. Booked rides
+    (Account → Booked rides) gets the same spinner.
+  - Safety: "Save contact" is emerald instead of amber.
+  - Ride status badges (for example "Finding a driver") keep their own status colors.
+
 - **Passenger redesign, phase 3: the ride itself in emerald and gold**: every screen from "finding
   your tricycle" to the rating now matches the new look. Checked with a full test ride
   (booked, accepted, driver arrived, boarded, dropped off, rated) in light and dark mode.
