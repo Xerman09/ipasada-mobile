@@ -5,6 +5,17 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Passenger redesign, phase 2: booking screens in emerald and gold**: the screens between
+  "Where to?" and a booked ride now match the new home screen.
+  - Fare sheet: the Book button, the selected payment and needs chips, "Change", the iRide card
+    and the loading spinners are emerald. "Save place", the rush-hour notice and the selected
+    saved-place chip are gold. The iRide badge has readable text in dark mode too.
+  - The drop-off pin on the map is the design's gold instead of amber.
+  - Book for later: the selected day and repeat-day chips are emerald with light text.
+  - TODA QR scanner: emerald buttons and links; the greyed-out "Look up" is readable now.
+  - The shared big button has a new emerald option that only the passenger app uses, so the
+    rider app keeps its amber buttons. Sign-in screens move to emerald in a later phase.
+
 - **Passenger redesign, phase 1: home screen checked and fixed**: we checked the new emerald and gold
   home screen in the running app, in light and dark mode, and fixed what was off.
   - Tab labels (Ride, Trips, Safety, Account) were cut off at the bottom. The tab bar is now a

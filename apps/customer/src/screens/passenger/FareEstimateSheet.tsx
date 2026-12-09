@@ -17,6 +17,7 @@ import {
   pointsDiscount,
   PrimaryButton,
   rewardsApi,
+  useTheme,
   voucherDiscount,
 } from '@itrike/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -41,8 +42,8 @@ const HELP: { id: AssistanceNeed; label: StringKey; icon: keyof typeof Ionicons.
 ];
 
 const SERVICES: { id: Service; name: string; badge: string; active: string }[] = [
-  { id: 'IRIDE', name: 'iRide', badge: 'bg-brand-amber', active: 'border-brand-amber' },
-  { id: 'WERIDE', name: 'weRide', badge: 'bg-brand-sky', active: 'border-brand-sky' },
+  { id: 'IRIDE', name: 'iRide', badge: 'bg-primary text-on-primary', active: 'border-primary' },
+  { id: 'WERIDE', name: 'weRide', badge: 'bg-brand-sky text-white', active: 'border-brand-sky' },
 ];
 
 /** Phase 24: a ride, or the driver buys something (pabili) or carries a parcel (padala). */
@@ -182,8 +183,8 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
   if (!open) {
     return (
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" hitSlop={8} className="flex-row items-center gap-1.5 self-start">
-        <Ionicons name="bookmark-outline" size={15} className="text-amber-700 dark:text-amber-300" />
-        <Text className="font-jakarta-semibold text-[13px] text-amber-700 dark:text-amber-300">{t('fare.savePlace')}</Text>
+        <Ionicons name="bookmark-outline" size={15} className="text-gold-icon" />
+        <Text className="font-jakarta-semibold text-[13px] text-gold-icon">{t('fare.savePlace')}</Text>
       </Pressable>
     );
   }
@@ -194,7 +195,7 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
       onPress={onPress}
       disabled={save.isPending}
       accessibilityRole="button"
-      className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-brand-amber bg-amber-50 dark:bg-amber-400/10' : 'border-line bg-surface'}`}
+      className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-gold bg-gold-tint' : 'border-line bg-surface'}`}
     >
       <Ionicons name={icon} size={14} className="text-ink" />
       <Text className="font-jakarta-semibold text-[13px] text-ink">{label}</Text>
@@ -223,9 +224,9 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
             onPress={() => save.mutate('OTHER')}
             disabled={name.trim() === '' || save.isPending}
             accessibilityRole="button"
-            className={`h-11 items-center justify-center rounded-xl px-4 ${name.trim() === '' ? 'bg-surface-3' : 'bg-brand-navy dark:bg-slate-100'}`}
+            className={`h-11 items-center justify-center rounded-xl px-4 ${name.trim() === '' ? 'bg-surface-3' : 'bg-primary'}`}
           >
-            <Text className={`font-jakarta-bold text-[14px] ${name.trim() === '' ? 'text-faint' : 'text-white dark:text-brand-navy'}`}>{t('common.save')}</Text>
+            <Text className={`font-jakarta-bold text-[14px] ${name.trim() === '' ? 'text-faint' : 'text-on-primary'}`}>{t('common.save')}</Text>
           </Pressable>
         </View>
       )}
@@ -250,6 +251,7 @@ export function FareEstimateSheet({
 }) {
   const router = useRouter();
   const t = useT();
+  const { colors } = useTheme();
   const queryClient = useQueryClient();
   const prefs = queryClient.getQueryData<Me>(['me'])?.preferences;
   // Phase 27: simple mode keeps to one ride type and the basics.
@@ -397,7 +399,7 @@ export function FareEstimateSheet({
           )}
         </View>
         <Pressable onPress={onCancel} accessibilityRole="button" hitSlop={8}>
-          <Text className="text-sm font-semibold text-brand-sky dark:text-sky-400">{t('fare.change')}</Text>
+          <Text className="text-sm font-semibold text-primary">{t('fare.change')}</Text>
         </Pressable>
       </View>
 
@@ -424,17 +426,17 @@ export function FareEstimateSheet({
 
       {estimate.isLoading ? (
         <View className="items-center py-6">
-          <ActivityIndicator color="#F59E0B" accessibilityLabel={t('fare.loading')} />
+          <ActivityIndicator color={colors.primary} accessibilityLabel={t('fare.loading')} />
         </View>
       ) : estimate.error ? (
         <>
           <ErrorBox message={authErrorMessage(estimate.error)} />
-          <PrimaryButton label={t('common.tryAgain')} onPress={() => estimate.refetch()} />
+          <PrimaryButton tone="emerald" label={t('common.tryAgain')} onPress={() => estimate.refetch()} />
         </>
       ) : estimate.data ? (
         <>
           {estimate.data.peak.active && (
-            <View className="flex-row items-center gap-2 rounded-xl border border-brand-amber/50 bg-brand-amber/10 px-3 py-2" accessibilityRole="alert">
+            <View className="flex-row items-center gap-2 rounded-xl border border-gold/50 bg-gold-tint px-3 py-2" accessibilityRole="alert">
               <Text className="text-base">⚡</Text>
               <Text className="flex-1 text-sm text-ink">{t('fare.rush', { x: estimate.data.peak.multiplier.toFixed(2) })}</Text>
             </View>
@@ -522,7 +524,7 @@ export function FareEstimateSheet({
                   className={`flex-1 gap-1 rounded-2xl border-2 p-3 ${selected ? s.active : 'border-line'} ${o.available && !blocked ? '' : 'opacity-50'}`}
                 >
                   <View className="flex-row items-center justify-between">
-                    <Text className={`rounded-full px-2 py-0.5 text-xs font-semibold text-white ${s.badge}`}>{s.name}</Text>
+                    <Text className={`rounded-full px-2 py-0.5 text-xs font-semibold ${s.badge}`}>{s.name}</Text>
                     <Text className="text-base font-semibold text-ink">{o.quote ? peso(o.quote.total) : '—'}</Text>
                   </View>
                   <Text className="text-xs text-ink-3">{blocked
@@ -567,10 +569,10 @@ export function FareEstimateSheet({
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
                       aria-checked={on}
-                      className={`min-h-11 flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-brand-navy bg-brand-navy dark:border-slate-100 dark:bg-slate-100' : 'border-line-strong bg-surface'}`}
+                      className={`min-h-11 flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${on ? 'border-primary bg-primary' : 'border-line-strong bg-surface'}`}
                     >
-                      <Ionicons name={h.icon} size={16} className={on ? 'text-white dark:text-brand-navy' : 'text-ink'} />
-                      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-white dark:text-brand-navy' : 'text-ink'}`}>{t(h.label)}</Text>
+                      <Ionicons name={h.icon} size={16} className={on ? 'text-on-primary' : 'text-ink'} />
+                      <Text className={`font-jakarta-semibold text-[13px] ${on ? 'text-on-primary' : 'text-ink'}`}>{t(h.label)}</Text>
                     </Pressable>
                   );
                 })}
@@ -609,9 +611,9 @@ export function FareEstimateSheet({
                   accessibilityRole="radio"
                   accessibilityState={{ checked: payment === p.id }}
                   aria-checked={payment === p.id}
-                  className={`flex-1 items-center rounded-xl border py-2.5 ${payment === p.id ? 'border-brand-navy bg-brand-navy dark:border-slate-100 dark:bg-slate-100' : 'border-line-strong'}`}
+                  className={`flex-1 items-center rounded-xl border py-2.5 ${payment === p.id ? 'border-primary bg-primary' : 'border-line-strong'}`}
                 >
-                  <Text className={`text-sm font-semibold ${payment === p.id ? 'text-white dark:text-brand-navy' : 'text-ink'}`}>{p.label === 'common.cash' ? t('common.cash') : p.label}</Text>
+                  <Text className={`text-sm font-semibold ${payment === p.id ? 'text-on-primary' : 'text-ink'}`}>{p.label === 'common.cash' ? t('common.cash') : p.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -629,7 +631,7 @@ export function FareEstimateSheet({
           )}
 
           <ErrorBox message={bookError} />
-          <PrimaryButton
+          <PrimaryButton tone="emerald"
             label={
               option?.quote
                 ? t(errandKind === 'PABILI' ? 'fare.book.pabili' : 'fare.book', {

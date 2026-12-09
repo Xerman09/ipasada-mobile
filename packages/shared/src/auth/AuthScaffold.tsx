@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, type TextInputProps, View } from 'react-native';
+import { useTheme } from '../theme/themeStore';
 import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -65,14 +66,20 @@ export function PrimaryButton({
   onPress,
   disabled,
   busy,
+  tone = 'amber',
 }: {
   label: string;
   busyLabel?: string;
   onPress: () => void;
   disabled?: boolean;
   busy?: boolean;
+  /** 'emerald' is the passenger app's redesigned look; the rider app keeps amber. */
+  tone?: 'amber' | 'emerald';
 }) {
   const off = disabled || busy;
+  const { colors } = useTheme();
+  const emerald = tone === 'emerald';
+  const bg = emerald ? (off ? 'bg-primary/40' : 'bg-primary') : off ? 'bg-brand-amber/40' : 'bg-brand-amber';
 
   return (
     <Pressable
@@ -80,10 +87,10 @@ export function PrimaryButton({
       disabled={off}
       accessibilityRole="button"
       accessibilityState={{ disabled: off, busy }}
-      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 py-4 active:scale-[0.98] ${off ? 'bg-brand-amber/40' : 'bg-brand-amber'}`}
+      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 py-4 active:scale-[0.98] ${bg}`}
     >
-      {busy && <ActivityIndicator color="#0F1E36" />}
-      <Text className="font-jakarta-bold text-base text-brand-navy">{busy ? (busyLabel ?? label) : label}</Text>
+      {busy && <ActivityIndicator color={emerald ? colors['on-primary'] : '#0F1E36'} />}
+      <Text className={`font-jakarta-bold text-base ${emerald ? 'text-on-primary' : 'text-brand-navy'}`}>{busy ? (busyLabel ?? label) : label}</Text>
     </Pressable>
   );
 }

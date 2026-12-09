@@ -72,7 +72,7 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
   });
 
   const step = (delta: number) => setMinutes((m) => (m + delta + 24 * 60) % (24 * 60));
-  const chip = (on: boolean) => `rounded-full border px-3.5 py-2 ${on ? 'border-brand-amber bg-brand-amber' : 'border-line-strong bg-surface'}`;
+  const chip = (on: boolean) => `rounded-full border px-3.5 py-2 ${on ? 'border-primary bg-primary' : 'border-line-strong bg-surface'}`;
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -99,7 +99,7 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
               <View className="flex-row flex-wrap gap-2">
                 {dayChoices.map((d) => (
                   <Pressable key={d.offset} onPress={() => setDayOffset(d.offset)} accessibilityRole="radio" accessibilityState={{ checked: dayOffset === d.offset }} className={chip(dayOffset === d.offset)}>
-                    <Text className="font-jakarta-semibold text-[14px] text-ink">{d.label}</Text>
+                    <Text className={`font-jakarta-semibold text-[14px] ${dayOffset === d.offset ? 'text-on-primary' : 'text-ink'}`}>{d.label}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -113,7 +113,7 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
                   const on = days.includes(iso);
                   return (
                     <Pressable key={n} onPress={() => setDays((d) => (on ? d.filter((x) => x !== iso) : [...d, iso]))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} className={chip(on)}>
-                      <Text className="font-jakarta-semibold text-[14px] text-ink">{n}</Text>
+                      <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-on-primary' : 'text-ink'}`}>{n}</Text>
                     </Pressable>
                   );
                 })}
@@ -152,7 +152,7 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
           </View>
 
           <ErrorBox message={save.error ? authErrorMessage(save.error) : null} />
-          <PrimaryButton
+          <PrimaryButton tone="emerald"
             label={mode === 'once' ? `Book for ${dayChoices[dayOffset].label.toLowerCase()} at ${timeLabel(minutes)}` : `Repeat at ${timeLabel(minutes)}`}
             onPress={() => save.mutate()}
             busy={save.isPending}

@@ -12,7 +12,7 @@ export function PickupMap({ fix, dropoff, onSelectDropoff }: { fix: DeviceFix; d
       onPress={onSelectDropoff}
       markers={[
         { key: 'pickup', point: fix, color: '#047857', label: 'Pickup: your current location' },
-        ...(dropoff ? [{ key: 'dropoff', point: dropoff, color: '#F59E0B', label: 'Drop-off' }] : []),
+        ...(dropoff ? [{ key: 'dropoff', point: dropoff, color: '#D97707', label: 'Drop-off' }] : []),
       ]}
     />
   );

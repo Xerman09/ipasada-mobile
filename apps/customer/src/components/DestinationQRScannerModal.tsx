@@ -1,4 +1,4 @@
-import { authErrorMessage, ErrorBox, type LatLng, passengerApi, PrimaryButton, qrHashFrom, type QrResolution } from '@itrike/shared';
+import { authErrorMessage, ErrorBox, type LatLng, passengerApi, PrimaryButton, qrHashFrom, type QrResolution, useTheme } from '@itrike/shared';
 import { useMutation } from '@tanstack/react-query';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
@@ -18,6 +18,7 @@ export interface ScannedDestination {
  * drivers, so they are explained instead of used.
  */
 export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { visible: boolean; from: LatLng; onClose: () => void; onPick: (d: ScannedDestination) => void }) {
+  const { colors } = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [pasted, setPasted] = useState('');
   const [notOurs, setNotOurs] = useState(false);
@@ -56,7 +57,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
             Scan a destination poster
           </Text>
           <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close scanner" hitSlop={10}>
-            <Text className="text-base font-semibold text-brand-sky dark:text-sky-400">Close</Text>
+            <Text className="text-base font-semibold text-primary">Close</Text>
           </Pressable>
         </View>
 
@@ -66,14 +67,14 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
               <View className="gap-3 rounded-2xl border border-line bg-surface p-4">
                 <Text className="text-base font-semibold text-ink">This is a driver check-in code</Text>
                 <Text className="text-sm text-ink-3">Terminal posters are for tricycle drivers joining the queue. Look for the destination poster of the place you want to go.</Text>
-                <PrimaryButton label="Scan another poster" onPress={() => resolve.reset()} />
+                <PrimaryButton tone="emerald" label="Scan another poster" onPress={() => resolve.reset()} />
               </View>
             ) : (
               <View className="gap-3 rounded-2xl border border-line bg-surface p-4">
                 <Text className="text-xs font-semibold uppercase tracking-wide text-muted">Destination</Text>
                 <Text className="text-xl font-semibold text-ink">{result.landmark_name}</Text>
                 {result.toda && <Text className="text-sm text-ink-3">Poster from {result.toda.name}</Text>}
-                <PrimaryButton
+                <PrimaryButton tone="emerald"
                   label="Set as my drop-off"
                   onPress={() => {
                     onPick({ point: result.destination, name: result.landmark_name, todaName: result.toda?.name ?? null });
@@ -81,7 +82,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                   }}
                 />
                 <Pressable onPress={() => resolve.reset()} accessibilityRole="button" className="items-center py-2">
-                  <Text className="text-sm font-semibold text-brand-sky dark:text-sky-400">Scan a different poster</Text>
+                  <Text className="text-sm font-semibold text-primary">Scan a different poster</Text>
                 </Pressable>
               </View>
             )
@@ -89,7 +90,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
             <>
               <View className="h-72 items-center justify-center overflow-hidden rounded-2xl bg-black">
                 {!permission ? (
-                  <ActivityIndicator color="#F59E0B" />
+                  <ActivityIndicator color={colors.primary} />
                 ) : permission.granted ? (
                   <CameraView
                     style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
@@ -107,15 +108,15 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                         : 'Point your camera at the QR code on a TODA destination poster.'}
                     </Text>
                     {!cameraBlocked ? (
-                      <PrimaryButton label="Allow camera" onPress={requestPermission} />
+                      <PrimaryButton tone="emerald" label="Allow camera" onPress={requestPermission} />
                     ) : (
-                      Platform.OS !== 'web' && <PrimaryButton label="Open settings" onPress={() => Linking.openSettings()} />
+                      Platform.OS !== 'web' && <PrimaryButton tone="emerald" label="Open settings" onPress={() => Linking.openSettings()} />
                     )}
                   </View>
                 )}
                 {resolve.isPending && (
                   <View className="absolute inset-0 items-center justify-center bg-black/50">
-                    <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Looking up the poster" />
+                    <ActivityIndicator color={colors.primary} size="large" accessibilityLabel="Looking up the poster" />
                   </View>
                 )}
               </View>
@@ -140,9 +141,9 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                     onPress={() => lookUp(pasted)}
                     disabled={!pasted.trim()}
                     accessibilityRole="button"
-                    className={`justify-center rounded-xl px-4 ${pasted.trim() ? 'bg-brand-navy dark:bg-slate-100' : 'bg-line-strong'}`}
+                    className={`justify-center rounded-xl px-4 ${pasted.trim() ? 'bg-primary' : 'bg-line-strong'}`}
                   >
-                    <Text className="text-base font-semibold text-white dark:text-brand-navy">Look up</Text>
+                    <Text className={`text-base font-semibold ${pasted.trim() ? 'text-on-primary' : 'text-faint'}`}>Look up</Text>
                   </Pressable>
                 </View>
               </View>

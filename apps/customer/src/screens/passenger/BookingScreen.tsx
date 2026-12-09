@@ -1,4 +1,4 @@
-import { authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, useAuthStore, useChannel , Text } from '@itrike/shared';
+import { authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, useAuthStore, useChannel, useTheme, Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -23,6 +23,7 @@ const LIVE_STATUSES = ['PENDING', 'ACCEPTED', 'BOARDED'];
  * (BookingDispatchUpdated, TripStatusChanged), with polling as a fallback.
  */
 export function BookingScreen() {
+  const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const t = useT();
@@ -59,7 +60,7 @@ export function BookingScreen() {
   if (query.isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" />
+        <ActivityIndicator color={colors.primary} size="large" />
       </View>
     );
   }
@@ -67,7 +68,7 @@ export function BookingScreen() {
     return (
       <View className="flex-1 gap-4 bg-canvas p-5">
         <ErrorBox message={authErrorMessage(query.error)} />
-        <PrimaryButton label={t('common.tryAgain')} onPress={() => query.refetch()} />
+        <PrimaryButton tone="emerald" label={t('common.tryAgain')} onPress={() => query.refetch()} />
       </View>
     );
   }
@@ -114,7 +115,7 @@ export function BookingScreen() {
       </View>
       <View className="gap-2 rounded-2xl border border-line bg-surface p-4" accessibilityLiveRegion="polite">
         <View className="flex-row items-center gap-3">
-          {searching && <ActivityIndicator color="#F59E0B" />}
+          {searching && <ActivityIndicator color={colors.primary} />}
           <Text className="flex-1 text-xl font-semibold text-ink">{title}</Text>
         </View>
         <Text className="text-sm text-ink-3">{body}</Text>
@@ -165,7 +166,7 @@ export function BookingScreen() {
             {t('booking.rated', { stars: '★'.repeat(booking.rating) + '☆'.repeat(5 - booking.rating) })}
           </Text>
         ) : (
-          <PrimaryButton label={t('booking.rate')} onPress={() => setRatingOpen(true)} />
+          <PrimaryButton tone="emerald" label={t('booking.rate')} onPress={() => setRatingOpen(true)} />
         ))}
 
       {booking.status === 'COMPLETED' && (!!booking.rating || !ratingOpen) && <AdCard placement="TRIP_DONE" />}
