@@ -175,7 +175,7 @@ function SavePlace({ dropoff, suggestedName }: { dropoff: LatLng; suggestedName:
   if (save.isSuccess) {
     return (
       <View className="flex-row items-center gap-1.5">
-        <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+        <Ionicons name="checkmark-circle" size={16} className="text-primary" />
         <Text className="font-jakarta-semibold text-[13px] text-ink-3">{t('fare.saved', { name: save.data.name })}</Text>
       </View>
     );

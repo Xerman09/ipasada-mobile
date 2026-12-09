@@ -220,7 +220,7 @@ export function HomeMapScreen() {
   };
   // Bumping the key redraws the map centred on the passenger again.
   const [recenter, setRecenter] = useState(0);
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
 
   const name = user.first_name || user.full_name?.split(' ')[0] || '';
 
@@ -242,7 +242,7 @@ export function HomeMapScreen() {
   if (state.status === 'loading') {
     return screen(
       <View className="flex-1 items-center justify-center gap-4 bg-surface">
-        <ActivityIndicator color={isDark ? '#7BD8B1' : '#005D42'} size="large" />
+        <ActivityIndicator color={colors.primary} size="large" />
         <Text className="font-jakarta-medium text-[15px] text-muted">{t('home.finding')}</Text>
       </View>,
     );

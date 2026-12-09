@@ -218,18 +218,17 @@ export function ConfirmSheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <Pressable className="flex-1 justify-end bg-black/40" onPress={onCancel} accessibilityRole="button" accessibilityLabel="Close">
-        <Pressable
-          className="gap-3 rounded-t-3xl bg-surface px-5 pt-6"
-          style={{ paddingBottom: insets.bottom + 20 }}
-          onPress={(e) => e.stopPropagation()}
-        >
+      <View className="flex-1 justify-end">
+        {/* The dimmed backdrop closes the sheet. It sits beside the sheet, not around it, so the
+            sheet's buttons are not buttons inside a button (the web build warned about that). */}
+        <Pressable className="absolute inset-0 bg-black/40" onPress={onCancel} accessibilityRole="button" accessibilityLabel="Close" />
+        <View className="gap-3 rounded-t-3xl bg-surface px-5 pt-6" style={{ paddingBottom: insets.bottom + 20 }}>
           <Text className="font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-ink">{title}</Text>
           {body && <Text className="font-jakarta text-[15px] leading-[22px] text-muted">{body}</Text>}
           <PillButton label={busy ? 'Please wait…' : confirmLabel} onPress={onConfirm} disabled={busy} variant={destructive ? 'danger' : 'primary'} className="mt-3" />
           <PillButton label={cancelLabel} onPress={onCancel} variant="secondary" />
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

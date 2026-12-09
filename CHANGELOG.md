@@ -5,6 +5,19 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-09
 
+- **Phase 29.7: full check of the passenger app**: went through the passenger screens in the
+  running app in light mode, dark mode, and simple mode with large text, and fixed what was left.
+  - The "Log out?" and other confirm sheets: the dimmed backdrop no longer wraps the sheet's
+    buttons. It still closes the sheet when tapped, and the web build no longer warns about a
+    button inside a button.
+  - The home screen's loading spinner and the "Saved" tick after saving a place use the theme
+    color instead of fixed color codes.
+  - Checked: Pabili and Padala from the home tiles in both modes, simple mode (Ride only), sign-in
+    and sign-out, Account, Settings, Rewards, Help, Notifications and My requests.
+  - Not checked in the running app: the trip chat, the update popup and the errand card during a
+    live errand (they need a driver or a new release), and the rider app, whose shared screens
+    only got passenger-only colors. Both apps typecheck.
+
 - **Phase 29.6: help, notifications, trip chat and the update popup**: checked the Help center,
   Notifications and My requests in the running app; they already matched the redesign. Two shared
   pieces the passenger sees were still amber:
