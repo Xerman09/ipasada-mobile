@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 
+import { TownHotlineSection } from '../components/TownHotlineRows';
 import { useT } from '../i18n';
 
 const MAX_CONTACTS = 3;
@@ -106,6 +107,8 @@ export function SafetyScreen() {
           </Pressable>
         </View>
       )}
+
+      <TownHotlineSection />
     </ScrollView>
   );
 }

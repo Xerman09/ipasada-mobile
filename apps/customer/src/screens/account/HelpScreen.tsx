@@ -7,6 +7,7 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
 import { AccountPage, Badge, Row, Section } from '../../components/account/AccountUI';
+import { TownHotlineRows } from '../../components/TownHotlineRows';
 import { useTourStore } from '../../tour/tourStore';
 import { msg, useTl } from '../../i18n';
 
@@ -121,6 +122,7 @@ export function HelpScreen() {
 
       <Section title={tl('Still need help?')} footer={tl('For an emergency during a ride, use the SOS button on your ride screen.')}>
         <Row icon="shield-outline" title={tl('Safety')} subtitle={tl('SOS and emergency contacts')} onPress={() => router.navigate('/safety')} />
+        <TownHotlineRows />
         <Row icon="flag-outline" title={tl('Report a problem with a ride')} subtitle={tl('Lost item, fare, driver or route')} onPress={() => router.push({ pathname: '/me/support/new', params: { category: 'RIDE_ISSUE' } })} />
         <Row icon="chatbubble-ellipses-outline" title={tl('Contact support')} subtitle={tl('Anything else, including your account')} onPress={() => router.push('/me/support/new')} />
         <Row icon="file-tray-outline" title={tl('My requests')} subtitle={tl('See replies from iPasada support')} onPress={() => router.push('/me/support')} last />

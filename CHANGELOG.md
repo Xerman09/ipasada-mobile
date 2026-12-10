@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **Your town's hotline in both apps (Phase 35.3).** The Help and Safety screens in the
+  passenger app, and the Help and emergency-contacts screens in the rider app, now show "Call the
+  {town} hotline" and "Email {town} support" when the town has them. Tapping opens the dialer or
+  mail app. Drivers see their TODA's town. Passengers see the town where they last were (only
+  if location is already allowed; the app never asks just for this), else the town of their
+  last ride.
+
 - **"Tell me when it opens" (Phase 35.2).** The coming-soon screen has a button that puts the
   passenger on the town's waiting list. They get a push and an SMS when the town opens, can stop
   waiting from the same screen, and the screen remembers that they asked. The part of the app

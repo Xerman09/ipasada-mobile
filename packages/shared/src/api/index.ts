@@ -162,8 +162,19 @@ export interface WalletLink {
   linked_at: string | null;
 }
 
+/** Phase 35.3: the town a driver or passenger is in, with its hotline. */
+export interface MyTown {
+  name: string;
+  status: 'ACTIVE' | 'SETUP' | 'PAUSED';
+  hotline_phone: string | null;
+  support_email: string | null;
+}
+
 export const accountApi = {
   me: () => apiClient.get<Me>('/auth/me').then((r) => r.data),
+  /** Phase 35.3: pass where the passenger is now when known; drivers use their TODA's town. */
+  myTown: (at?: { latitude: number; longitude: number }) =>
+    apiClient.get<{ town: MyTown | null }>('/me/town', { params: at }).then((r) => r.data.town),
   /** Phase 33.7: linked wallets; available is false when the payment gateway cannot link them. */
   walletLinks: () =>
     apiClient.get<{ available: boolean; methods: ('GCASH' | 'MAYA')[]; links: WalletLink[] }>('/me/wallet-links').then((r) => r.data),

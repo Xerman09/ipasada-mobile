@@ -397,4 +397,7 @@ export const filText: Record<string, string> = {
   'We will text you when it opens': 'Ite-text ka namin kapag bukas na',
   'Stop waiting': 'Huwag na akong abisuhan',
   'Tell me when it opens': 'Sabihan ako kapag bukas na',
+  'Call the {town} hotline': 'Tawagan ang hotline ng {town}',
+  'Email {town} support': 'Mag-email sa support ng {town}',
+  'Your town': 'Ang iyong bayan',
 };

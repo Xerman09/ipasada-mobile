@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
 import { Page, Pill, Section } from '../../components/account/RiderUI';
+import { TownHotlineSection } from '../../components/TownHotlineRows';
 import { useTl } from '../../i18n';
 
 const MAX_CONTACTS = 3;
@@ -91,6 +92,7 @@ export function EmergencyContactsScreen() {
           </View>
         </Section>
       )}
+      <TownHotlineSection />
     </Page>
   );
 }

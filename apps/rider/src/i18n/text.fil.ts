@@ -397,4 +397,7 @@ export const filText: Record<string, string> = {
   'Commission ₱{commission}': 'Komisyon ₱{commission}',
   'Could not load your trips. Pull down to retry.': 'Hindi ma-load ang iyong mga biyahe. Hilahin pababa para subukan ulit.',
   'Your trips will show here.': 'Lalabas dito ang iyong mga biyahe.',
+  'Call the {town} hotline': 'Tawagan ang hotline ng {town}',
+  'Email {town} support': 'Mag-email sa support ng {town}',
+  'Your town': 'Ang iyong bayan',
 };

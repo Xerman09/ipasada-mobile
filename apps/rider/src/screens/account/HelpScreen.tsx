@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Page, Row, Section } from '../../components/account/RiderUI';
+import { TownHotlineRows } from '../../components/TownHotlineRows';
 import { msg, useTl } from '../../i18n';
 
 /** Answers describe how the rider app works today; keep them in step with the queue and trip flow. */
@@ -62,6 +63,7 @@ export function HelpScreen() {
         ))}
       </Section>
       <Section title={tl('Still need help?')}>
+        <TownHotlineRows />
         <Row icon="flag-outline" title={tl('Report a problem with a trip')} subtitle={tl('A passenger, fare, route or lost item')} onPress={() => router.push({ pathname: '/me/support/new', params: { category: 'RIDE_ISSUE' } })} />
         <Row icon="chatbubble-ellipses-outline" title={tl('Contact support')} subtitle={tl('Wallet, account, papers or anything else')} onPress={() => router.push('/me/support/new')} />
         <Row icon="file-tray-outline" title={tl('My requests')} subtitle={tl('See replies from iPasada support')} onPress={() => router.push('/me/support')} last />
