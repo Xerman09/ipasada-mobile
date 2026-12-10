@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **Link a GCash or Maya account (Phase 33.7, passenger app).** Account â†’ Payment methods no longer
+  says "coming soon". When the server's gateway can link wallets, a "Linked accounts" list lets the
+  passenger link GCash or Maya (approved in the wallet app; the screen updates when it is done)
+  and unlink it after a confirmation. A linked account pays GCash or Maya rides by itself when a
+  driver accepts, and the ride screen says so. When linking isn't available, the screen says so
+  plainly. The method descriptions now say you pay once a driver accepts, not when you book.
+
 - **Top up the wallet by GCash or Maya (Phase 33.5, driver app).** The wallet screen has a top-up
   card when the server has a payment gateway: pick an amount (â‚±100, â‚±200, â‚±500 or your own,
   within the limits) and GCash or Maya, and the checkout opens. A top-up waiting for confirmation

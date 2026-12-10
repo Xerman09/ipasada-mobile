@@ -163,6 +163,7 @@ export const ilo: Partial<Record<StringKey, string>> = {
   'ride.pay.paid': 'Nabayadanen ti {amount} babaen ti {method}',
   'ride.pay.refunded': 'Naisubli ti {amount} iti {method}',
   'ride.pay.error': 'Saan a maluktan ti {method}. Padasem manen, wenno bayadam iti cash ti driver.',
+  'ride.pay.linked': 'Mabayadan manipud iti nai-link a {method}. Apagbiit laeng.',
   'fare.upgrade': 'Kasapulan daytoy a lugan ti naberipika nga account wenno umuna a bayad. I-tap tapno makita dagiti pagpilian.',
   'fare.book': 'I-book ti {what} · {total}',
   'fare.book.pabili': 'I-book ti pabili · {total} + gatangen',

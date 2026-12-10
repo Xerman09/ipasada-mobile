@@ -244,6 +244,7 @@ export const en = {
   'ride.pay.paid': 'Paid {amount} with {method}',
   'ride.pay.refunded': '{amount} was sent back to your {method}',
   'ride.pay.error': 'Could not open {method}. Try again, or pay the driver in cash.',
+  'ride.pay.linked': 'Paying from your linked {method}. This takes a moment.',
   'fare.upgrade': 'This ride needs a verified account or payment ahead. Tap to see your options.',
   'fare.book': 'Book {what} · {total}',
   'fare.book.pabili': 'Book pabili · {total} + items',

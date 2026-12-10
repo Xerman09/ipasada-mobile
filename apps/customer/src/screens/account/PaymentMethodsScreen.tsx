@@ -1,28 +1,39 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, type Me, type Preferences } from '@itrike/shared';
+import { accountApi, authErrorMessage, type Me, type Preferences, Text, type WalletLink } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Text } from '@itrike/shared';
+import { Linking } from 'react-native';
 
-import { AccountPage, type IconName, Row, Section, SoonNote } from '../../components/account/AccountUI';
+import { AccountPage, ConfirmSheet, type IconName, Row, Section, SoonNote } from '../../components/account/AccountUI';
 
 type Method = Preferences['default_payment_method'];
+type Wallet = WalletLink['method'];
 
 const METHODS: { id: Method; title: string; subtitle: string; icon: IconName }[] = [
   { id: 'CASH', title: 'Cash', subtitle: 'Pay your driver when you arrive', icon: 'cash-outline' },
-  { id: 'GCASH', title: 'GCash', subtitle: 'Prepay when you book', icon: 'phone-portrait-outline' },
-  { id: 'MAYA', title: 'Maya', subtitle: 'Prepay when you book', icon: 'card-outline' },
+  { id: 'GCASH', title: 'GCash', subtitle: 'Pay in the app once a driver accepts', icon: 'phone-portrait-outline' },
+  { id: 'MAYA', title: 'Maya', subtitle: 'Pay in the app once a driver accepts', icon: 'card-outline' },
 ];
+const WALLET_NAME: Record<Wallet, string> = { GCASH: 'GCash', MAYA: 'Maya' };
 
 /**
- * The default way to pay (users.default_payment_method), picked first on the fare screen.
- * It can still be changed for each ride. Linking a GCash or Maya account needs a payment gateway.
+ * The default way to pay (users.default_payment_method), picked first on the fare screen, and
+ * (Phase 33.7) linked GCash / Maya accounts: a linked account pays GCash or Maya rides by itself
+ * when a driver accepts, without opening the wallet app.
  */
 export function PaymentMethodsScreen() {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   const current = me.data?.preferences?.default_payment_method ?? 'CASH';
   const [error, setError] = useState(false);
+  const [unlinking, setUnlinking] = useState<WalletLink | null>(null);
+
+  // Refreshes while a link waits for the passenger to approve it in GCash or Maya.
+  const links = useQuery({
+    queryKey: ['wallet-links'],
+    queryFn: accountApi.walletLinks,
+    refetchInterval: (q) => (q.state.data?.links.some((l) => l.status === 'PENDING') ? 4000 : false),
+  });
 
   const save = useMutation({
     mutationFn: (method: Method) => accountApi.updatePreferences({ default_payment_method: method }),
@@ -33,7 +44,22 @@ export function PaymentMethodsScreen() {
     },
     onError: () => setError(true),
   });
+  const link = useMutation({
+    mutationFn: accountApi.linkWallet,
+    onSuccess: ({ auth_url }) => {
+      void queryClient.invalidateQueries({ queryKey: ['wallet-links'] });
+      void Linking.openURL(auth_url);
+    },
+  });
+  const unlink = useMutation({
+    mutationFn: (l: WalletLink) => accountApi.unlinkWallet(l.id),
+    onSuccess: () => {
+      setUnlinking(null);
+      void queryClient.invalidateQueries({ queryKey: ['wallet-links'] });
+    },
+  });
   const shown = save.isPending ? save.variables : current;
+  const linkFor = (m: Wallet) => links.data?.links.find((l) => l.method === m);
 
   return (
     <AccountPage>
@@ -53,7 +79,43 @@ export function PaymentMethodsScreen() {
 
       {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">Couldn’t save. Check your connection and try again.</Text>}
 
-      <SoonNote>Linking your GCash or Maya account to iPasada is coming soon.</SoonNote>
+      {links.data?.available ? (
+        <Section title="Linked accounts" footer="A linked account pays your GCash or Maya rides by itself when a driver accepts. Unlink it any time.">
+          {links.data.methods.map((m, i) => {
+            const l = linkFor(m);
+            const active = l?.status === 'ACTIVE';
+            const pending = l?.status === 'PENDING';
+            return (
+              <Row
+                key={m}
+                icon={m === 'GCASH' ? 'phone-portrait-outline' : 'card-outline'}
+                title={WALLET_NAME[m]}
+                subtitle={active ? `Linked${l?.account_hint ? ` · ${l.account_hint}` : ''}` : pending ? 'Waiting for you to approve it in the app' : 'Not linked'}
+                value={active ? 'Unlink' : pending ? 'Open again' : 'Link'}
+                onPress={active ? () => setUnlinking(l!) : () => link.mutate(m)}
+                disabled={link.isPending}
+                last={i === links.data.methods.length - 1}
+              />
+            );
+          })}
+        </Section>
+      ) : (
+        links.data && <SoonNote>Linking a GCash or Maya account is not available yet. You can still pay with them on each ride.</SoonNote>
+      )}
+      {(link.isError || unlink.isError) && (
+        <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(link.error ?? unlink.error)}</Text>
+      )}
+
+      <ConfirmSheet
+        visible={!!unlinking}
+        title={`Unlink ${unlinking ? WALLET_NAME[unlinking.method] : ''}?`}
+        body="Your rides won’t be paid from it anymore. You can still pay with it on each ride, or link it again."
+        confirmLabel="Unlink"
+        destructive
+        busy={unlink.isPending}
+        onConfirm={() => unlinking && unlink.mutate(unlinking)}
+        onCancel={() => setUnlinking(null)}
+      />
     </AccountPage>
   );
 }

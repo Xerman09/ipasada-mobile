@@ -163,6 +163,7 @@ export const ceb: Partial<Record<StringKey, string>> = {
   'ride.pay.paid': 'Nabayran na ang {amount} gamit ang {method}',
   'ride.pay.refunded': 'Gibalik ang {amount} sa imong {method}',
   'ride.pay.error': 'Dili maablihan ang {method}. Sulayi pag-usab, o bayri og cash ang drayber.',
+  'ride.pay.linked': 'Gibayran gikan sa imong na-link nga {method}. Kadiyot lang.',
   'fare.upgrade': 'Kinahanglan niini nga sakay ang beripikado nga account o una nga bayad. I-tap aron makita ang mga opsyon.',
   'fare.book': 'I-book ang {what} · {total}',
   'fare.book.pabili': 'I-book ang pabili · {total} + paliton',

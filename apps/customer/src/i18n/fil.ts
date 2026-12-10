@@ -245,6 +245,7 @@ export const fil: Partial<Record<StringKey, string>> = {
   'ride.pay.paid': 'Bayad na ang {amount} gamit ang {method}',
   'ride.pay.refunded': 'Ibinalik ang {amount} sa iyong {method}',
   'ride.pay.error': 'Hindi mabuksan ang {method}. Subukan ulit, o bayaran ng cash ang driver.',
+  'ride.pay.linked': 'Binabayaran mula sa naka-link mong {method}. Sandali lang.',
   'fare.upgrade': 'Kailangan ng beripikadong account o paunang bayad sa sakay na ito. I-tap para makita ang mga opsyon.',
   'fare.book': 'I-book ang {what} · {total}',
   'fare.book.pabili': 'I-book ang pabili · {total} + bibilhin',

@@ -153,8 +153,24 @@ export interface ProfileUpdate {
   address_city: string;
 }
 
+/** Phase 33.7: a linked GCash / Maya account. Only a masked hint of the number is shown. */
+export interface WalletLink {
+  id: string;
+  method: 'GCASH' | 'MAYA';
+  status: 'PENDING' | 'ACTIVE' | 'ENDED';
+  account_hint: string | null;
+  linked_at: string | null;
+}
+
 export const accountApi = {
   me: () => apiClient.get<Me>('/auth/me').then((r) => r.data),
+  /** Phase 33.7: linked wallets; available is false when the payment gateway cannot link them. */
+  walletLinks: () =>
+    apiClient.get<{ available: boolean; methods: ('GCASH' | 'MAYA')[]; links: WalletLink[] }>('/me/wallet-links').then((r) => r.data),
+  /** Starts linking; open auth_url so the passenger approves it in GCash or Maya. */
+  linkWallet: (method: 'GCASH' | 'MAYA') =>
+    apiClient.post<{ link: WalletLink; auth_url: string }>('/me/wallet-links', { method }).then((r) => r.data),
+  unlinkWallet: (id: string) => apiClient.delete<{ link: WalletLink }>(`/me/wallet-links/${id}`).then((r) => r.data),
   /** Latest identity check (Tier 2 KYC); NOT_SUBMITTED when there is none. */
   kycStatus: () => apiClient.get<KycResult>('/kyc/status').then((r) => r.data),
   emergencyContacts: () => apiClient.get<EmergencyContact[]>('/me/emergency-contacts').then((r) => r.data),
