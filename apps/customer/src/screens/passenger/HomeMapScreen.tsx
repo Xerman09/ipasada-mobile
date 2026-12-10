@@ -12,7 +12,7 @@ import { AdCard } from '../../ads/AdCard';
 import { TourAutoStart, useTourTarget } from '../../tour/AppTour';
 import { DestinationQRScannerModal } from '../../components/DestinationQRScannerModal';
 import { PickupMap } from '../../components/PickupMap';
-import { useT } from '../../i18n';
+import { useT, useTl } from '../../i18n';
 import { FareEstimateSheet, type Mode } from './FareEstimateSheet';
 
 /** The backend refuses anything less accurate (BookingOriginTrackerService::MAX_GPS_ACCURACY_METERS). */
@@ -159,6 +159,7 @@ function EmptyState({
   /** Development only: try the app with a fixed test pickup. */
   onTestLocation?: () => void;
 }) {
+  const tl = useTl();
   return (
     <View className="flex-1 items-center justify-center px-8 pb-10">
       <View className="size-20 items-center justify-center rounded-full bg-primary/10">
@@ -186,7 +187,7 @@ function EmptyState({
           className="mt-6 flex-row items-center gap-1.5 rounded-full border border-dashed border-line-strong px-4 py-2.5"
         >
           <Ionicons name="construct-outline" size={14} className="text-muted" />
-          <Text className="font-jakarta-semibold text-[13px] text-ink-3">Use test location (development only)</Text>
+          <Text className="font-jakarta-semibold text-[13px] text-ink-3">{tl('Use test location (development only)')}</Text>
         </Pressable>
       )}
     </View>
@@ -200,6 +201,7 @@ function EmptyState({
  * before the backend refuses them too.
  */
 export function HomeMapScreen() {
+  const tl = useTl();
   const user = useAuthStore((s) => s.user)!;
   const t = useT();
   // Phase 27: simple mode leaves out the ad.
@@ -318,7 +320,7 @@ export function HomeMapScreen() {
         <View pointerEvents="box-none" className="absolute left-4 right-4 top-4 flex-row items-center justify-between gap-2">
           <View pointerEvents="none" className="flex-row items-center gap-1 rounded-full border border-outline bg-surface px-3.5 py-2 shadow-sm">
             <Ionicons name="location" size={16} className={state.test ? 'text-gold' : 'text-primary'} />
-            <Text className="font-jakarta-medium text-[12px] text-ink">{state.test ? 'Test location' : t('home.gpsShort', { m: Math.round(fix.accuracy) })}</Text>
+            <Text className="font-jakarta-medium text-[12px] text-ink">{state.test ? tl('Test location') : t('home.gpsShort', { m: Math.round(fix.accuracy) })}</Text>
           </View>
           <Pressable
             onPress={() => setRecenter((n) => n + 1)}
@@ -331,7 +333,7 @@ export function HomeMapScreen() {
         </View>
         {state.test && (
           <Pressable onPress={retry} accessibilityRole="button" className="absolute left-4 top-16 rounded-full bg-surface px-3 py-1.5 shadow-sm">
-            <Text className="font-jakarta-semibold text-xs text-ink">Use real GPS</Text>
+            <Text className="font-jakarta-semibold text-xs text-ink">{tl('Use real GPS')}</Text>
           </Pressable>
         )}
       </View>

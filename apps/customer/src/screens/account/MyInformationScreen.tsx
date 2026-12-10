@@ -5,8 +5,9 @@ import { View } from 'react-native';
 
 import { AccountPage, Avatar, Badge, PillButton, Row, Section, Spinner } from '../../components/account/AccountUI';
 import { DISCOUNT_LABEL, isVerified, TIER_LABEL } from '../../components/account/labels';
+import { msg, useTl } from '../../i18n';
 
-const SEX_LABEL = { MALE: 'Male', FEMALE: 'Female' } as const;
+const SEX_LABEL = { MALE: msg('Male'), FEMALE: msg('Female') } as const;
 
 /** 1995-08-21 => Aug 21, 1995 (read as a calendar date, not a UTC instant). */
 function formatBirthday(value: string | null | undefined): string {
@@ -21,6 +22,7 @@ function formatBirthday(value: string | null | undefined): string {
  * "Edit details" opens /me/edit (PATCH /me/profile).
  */
 export function MyInformationScreen() {
+  const tl = useTl();
   const router = useRouter();
   const user = useAuthStore((s) => s.user)!;
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
@@ -45,45 +47,45 @@ export function MyInformationScreen() {
     <AccountPage>
       <View className="items-center gap-2 pt-2">
         <Avatar name={data.full_name} size={80} />
-        <Text className="mt-2 font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-ink">{data.full_name ?? 'Passenger'}</Text>
+        <Text className="mt-2 font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-ink">{data.full_name ?? tl('Passenger')}</Text>
         {tier && (
           <Badge
-            label={verified ? 'Verified passenger' : `${TIER_LABEL[tier] ?? tier} account`}
+            label={verified ? tl('Verified passenger') : tl('{tier} account', { tier: TIER_LABEL[tier] ? tl(TIER_LABEL[tier]) : tier })}
             tone={verified ? 'emerald' : 'neutral'}
             icon={verified ? 'shield-checkmark' : 'person-outline'}
           />
         )}
       </View>
 
-      <Section title="Personal details">
-        <Row title="First name" value={data.first_name || '—'} />
-        {data.middle_name ? <Row title="Middle name" value={data.middle_name} /> : null}
-        <Row title="Last name" value={data.last_name || '—'} />
-        <Row title="Mobile number" value={data.phone_number} />
-        <Row title="Birthday" value={formatBirthday(me.data?.birth_date)} />
-        <Row title="Sex" value={me.data?.sex ? SEX_LABEL[me.data.sex] : '—'} />
-        <Row title="Email" value={me.data?.email || '—'} last />
+      <Section title={tl('Personal details')}>
+        <Row title={tl('First name')} value={data.first_name || '—'} />
+        {data.middle_name ? <Row title={tl('Middle name')} value={data.middle_name} /> : null}
+        <Row title={tl('Last name')} value={data.last_name || '—'} />
+        <Row title={tl('Mobile number')} value={data.phone_number} />
+        <Row title={tl('Birthday')} value={formatBirthday(me.data?.birth_date)} />
+        <Row title={tl('Sex')} value={me.data?.sex ? tl(SEX_LABEL[me.data.sex]) : '—'} />
+        <Row title={tl('Email')} value={me.data?.email || '—'} last />
       </Section>
 
-      <Section title="Home address">
+      <Section title={tl('Home address')}>
         <Row title={address || '—'} last />
       </Section>
 
-      <Section title="Fares">
+      <Section title={tl('Fares')}>
         <Row
-          title="Fare discount"
+          title={tl('Fare discount')}
           onPress={() => router.push('/me/discount')}
-          value={profile ? (DISCOUNT_LABEL[profile.discount_type] ?? profile.discount_type) : '—'}
-          right={profile && profile.discount_type !== 'NONE' && !profile.discount_id_verified ? <Badge label="ID not checked" tone="amber" /> : null}
+          value={profile ? (DISCOUNT_LABEL[profile.discount_type] ? tl(DISCOUNT_LABEL[profile.discount_type]) : profile.discount_type) : '—'}
+          right={profile && profile.discount_type !== 'NONE' && !profile.discount_id_verified ? <Badge label={tl('ID not checked')} tone="amber" /> : null}
           last={!profile?.no_show_strike_count}
         />
         {profile && profile.no_show_strike_count > 0 && (
-          <Row title="Missed pickups" subtitle="Times a driver waited and you didn’t board" value={String(profile.no_show_strike_count)} last />
+          <Row title={tl('Missed pickups')} subtitle={tl('Times a driver waited and you didn’t board')} value={String(profile.no_show_strike_count)} last />
         )}
       </Section>
 
       <Section
-        title="Identity verification"
+        title={tl('Identity verification')}
         footer={
           check?.status === 'REJECTED' && check.reasons?.length ? (
             <View className="mt-2 gap-1 px-1">
@@ -94,7 +96,7 @@ export function MyInformationScreen() {
               ))}
             </View>
           ) : (
-            'Tier 2 lets you book cash rides that would otherwise need prepayment, such as rides between 9 PM and 5 AM.'
+            tl('Tier 2 lets you book cash rides that would otherwise need prepayment, such as rides between 9 PM and 5 AM.')
           )
         }
       >
@@ -105,19 +107,19 @@ export function MyInformationScreen() {
         ) : (
           <>
             <Row
-              title="Status"
+              title={tl('Status')}
               value={kycValue}
               right={check?.status === 'VERIFIED' ? <Badge label="Tier 2" tone="emerald" icon="checkmark" /> : null}
               last={!check?.id_type}
             />
-            {check?.id_type && <Row title="ID used" value={ID_TYPE_LABELS[check.id_type] ?? check.id_type} last />}
+            {check?.id_type && <Row title={tl('ID used')} value={ID_TYPE_LABELS[check.id_type] ? tl(ID_TYPE_LABELS[check.id_type]) : check.id_type} last />}
           </>
         )}
       </Section>
 
-      {!verified && <PillButton label={check?.status === 'REJECTED' ? 'Try verifying again' : 'Verify my identity'} onPress={() => router.push('/verify-identity')} />}
+      {!verified && <PillButton label={check?.status === 'REJECTED' ? tl('Try verifying again') : tl('Verify my identity')} onPress={() => router.push('/verify-identity')} />}
 
-      <PillButton label="Edit details" onPress={() => router.push('/me/edit')} variant="secondary" disabled={!me.data} />
+      <PillButton label={tl('Edit details')} onPress={() => router.push('/me/edit')} variant="secondary" disabled={!me.data} />
     </AccountPage>
   );
 }

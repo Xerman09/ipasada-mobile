@@ -4,6 +4,7 @@ import { Image, Pressable, View } from 'react-native';
 import { Text, useTheme } from '@itrike/shared';
 
 import { fitKey, type MapCanvasProps } from './mapTypes';
+import { useTl } from '../../i18n';
 
 /**
  * Browser build: react-native-maps has no web map, so this draws OpenStreetMap tiles
@@ -57,6 +58,7 @@ function Pin({ x, y, color, label }: { x: number; y: number; color: string; labe
 }
 
 export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }: MapCanvasProps) {
+  const tl = useTl();
   const { isDark } = useTheme();
   const tapLayer = useRef<ComponentRef<typeof Pressable>>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -141,11 +143,11 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }:
       />
 
       <View className="absolute right-3 top-3 overflow-hidden rounded-xl border border-line-strong bg-surface">
-        <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={() => setZoom((z) => Math.min(MAX_ZOOM, z + 1))} className="h-10 w-10 items-center justify-center active:bg-surface-3">
+        <Pressable accessibilityRole="button" accessibilityLabel={tl('Zoom in')} onPress={() => setZoom((z) => Math.min(MAX_ZOOM, z + 1))} className="h-10 w-10 items-center justify-center active:bg-surface-3">
           <Text className="text-xl text-ink">+</Text>
         </Pressable>
         <View className="h-px bg-line" />
-        <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={() => setZoom((z) => Math.max(MIN_ZOOM, z - 1))} className="h-10 w-10 items-center justify-center active:bg-surface-3">
+        <Pressable accessibilityRole="button" accessibilityLabel={tl('Zoom out')} onPress={() => setZoom((z) => Math.max(MIN_ZOOM, z - 1))} className="h-10 w-10 items-center justify-center active:bg-surface-3">
           <Text className="text-xl text-ink">−</Text>
         </Pressable>
       </View>

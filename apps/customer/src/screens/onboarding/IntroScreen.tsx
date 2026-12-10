@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { msg, tlNow, useTl } from '../../i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -24,34 +25,34 @@ const SLIDES: Slide[] = [
     key: 'ride',
     icon: 'navigate',
     extras: ['location', 'time'],
-    chip: 'Pickup in minutes',
-    title: 'Tricycle rides, one tap away',
-    body: 'Book a tricycle from your local TODA without walking to the terminal or waiting by the road.',
+    chip: msg('Pickup in minutes'),
+    title: msg('Tricycle rides, one tap away'),
+    body: msg('Book a tricycle from your local TODA without walking to the terminal or waiting by the road.'),
   },
   {
     key: 'safety',
     icon: 'shield-checkmark',
     extras: ['people', 'alert-circle'],
-    chip: 'Verified TODA drivers',
-    title: 'Safety on every trip',
-    body: 'Drivers are checked by their TODA and by iPasada. Share your trip live with family, and press SOS if you ever need help.',
+    chip: msg('Verified TODA drivers'),
+    title: msg('Safety on every trip'),
+    body: msg('Drivers are checked by their TODA and by iPasada. Share your trip live with family, and press SOS if you ever need help.'),
   },
   {
     key: 'book',
     icon: 'map',
     extras: ['flag', 'navigate-circle'],
-    chip: 'Three easy steps',
-    title: 'How to book',
-    body: 'From your phone to your doorstep:',
-    steps: ['Pin where we should pick you up', 'Choose where you’re going', 'Track your driver as they arrive'],
+    chip: msg('Three easy steps'),
+    title: msg('How to book'),
+    body: msg('From your phone to your doorstep:'),
+    steps: [msg('Pin where we should pick you up'), msg('Choose where you’re going'), msg('Track your driver as they arrive')],
   },
   {
     key: 'pay',
     icon: 'wallet',
     extras: ['cash', 'phone-portrait'],
-    chip: 'Fare shown upfront',
-    title: 'Know your fare before you ride',
-    body: 'Pay in cash, GCash or Maya. Student, senior citizen and PWD discounts apply once your ID is verified.',
+    chip: msg('Fare shown upfront'),
+    title: msg('Know your fare before you ride'),
+    body: msg('Pay in cash, GCash or Maya. Student, senior citizen and PWD discounts apply once your ID is verified.'),
   },
 ];
 
@@ -71,7 +72,7 @@ function Illustration({ slide }: { slide: Slide }) {
       </View>
       <View className="absolute flex-row items-center gap-1.5 rounded-full bg-surface px-3 py-1.5" style={{ bottom: 4, elevation: 2, shadowColor: '#0F1E36', shadowOpacity: 0.08, shadowRadius: 8 }}>
         <View className="rounded-full bg-primary-dot" style={{ width: 7, height: 7 }} />
-        <Text className="font-jakarta-semibold text-[12px] text-ink">{slide.chip}</Text>
+        <Text className="font-jakarta-semibold text-[12px] text-ink">{tlNow(slide.chip)}</Text>
       </View>
     </View>
   );
@@ -82,6 +83,7 @@ function Illustration({ slide }: { slide: Slide }) {
  * Skip or Get started marks the intro as seen on this device and opens sign-in.
  */
 export function IntroScreen() {
+  const tl = useTl();
   const router = useRouter();
   const markSeen = useIntroStore((s) => s.markSeen);
   const { width } = useWindowDimensions();
@@ -117,8 +119,8 @@ export function IntroScreen() {
           <Text className="font-jakarta-extrabold text-[17px] tracking-[-0.4px] text-ink">iPasada</Text>
         </View>
         {!last && (
-          <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel="Skip intro" hitSlop={10} className="rounded-full px-3 py-1.5 active:bg-surface-3">
-            <Text className="font-jakarta-semibold text-[15px] text-muted">Skip</Text>
+          <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel={tl('Skip intro')} hitSlop={10} className="rounded-full px-3 py-1.5 active:bg-surface-3">
+            <Text className="font-jakarta-semibold text-[15px] text-muted">{tl('Skip')}</Text>
           </Pressable>
         )}
       </View>
@@ -137,13 +139,13 @@ export function IntroScreen() {
         className="flex-1"
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
         renderItem={({ item, index: i }) => (
-          <View style={{ width, height: height || undefined }} className="items-center justify-center px-8" accessibilityLabel={`Slide ${i + 1} of ${SLIDES.length}`}>
+          <View style={{ width, height: height || undefined }} className="items-center justify-center px-8" accessibilityLabel={tl('Slide {value} of {SLIDES}', { value: i + 1, SLIDES: SLIDES.length })}>
             <View className="w-full max-w-[420px] items-center">
               <Illustration slide={item} />
               <Text accessibilityRole="header" className="mt-10 text-center font-jakarta-extrabold text-[26px] leading-[32px] tracking-[-0.6px] text-ink">
-                {item.title}
+                {tl(item.title)}
               </Text>
-              <Text className="mt-3 text-center font-jakarta text-base leading-6 text-muted">{item.body}</Text>
+              <Text className="mt-3 text-center font-jakarta text-base leading-6 text-muted">{tl(item.body)}</Text>
               {item.steps && (
                 <View className="mt-5 w-full gap-3 rounded-2xl bg-canvas p-4">
                   {item.steps.map((s, n) => (
@@ -151,7 +153,7 @@ export function IntroScreen() {
                       <View className="items-center justify-center rounded-full bg-primary dark:bg-surface-3" style={{ width: 28, height: 28 }}>
                         <Text className="font-jakarta-bold text-[13px] text-white">{n + 1}</Text>
                       </View>
-                      <Text className="flex-1 font-jakarta-medium text-[15px] text-ink">{s}</Text>
+                      <Text className="flex-1 font-jakarta-medium text-[15px] text-ink">{tl(s)}</Text>
                     </View>
                   ))}
                 </View>
@@ -162,7 +164,7 @@ export function IntroScreen() {
       />
 
       <View className="w-full max-w-[420px] gap-6 self-center px-6 pb-4 pt-2">
-        <View className="flex-row justify-center gap-2" accessibilityLabel={`Slide ${index + 1} of ${SLIDES.length}`}>
+        <View className="flex-row justify-center gap-2" accessibilityLabel={tl('Slide {index} of {SLIDES}', { index: index + 1, SLIDES: SLIDES.length })}>
           {SLIDES.map((s, i) => (
             <View key={s.key} className={`h-2 rounded-full ${i === index ? 'w-6 bg-primary' : 'w-2 bg-line'}`} />
           ))}
@@ -172,7 +174,7 @@ export function IntroScreen() {
           accessibilityRole="button"
           className="flex-row items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 active:scale-[0.98]"
         >
-          <Text className="font-jakarta-bold text-base text-on-primary">{last ? 'Get started' : 'Next'}</Text>
+          <Text className="font-jakarta-bold text-base text-on-primary">{last ? tl('Get started') : tl('Next')}</Text>
           <Ionicons name={last ? 'checkmark' : 'arrow-forward'} size={18} className="text-on-primary" />
         </Pressable>
       </View>

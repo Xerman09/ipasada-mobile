@@ -6,8 +6,9 @@ import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { msg, useTl } from '../i18n';
 
-const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAY_NAMES = [msg('Mon'), msg('Tue'), msg('Wed'), msg('Thu'), msg('Fri'), msg('Sat'), msg('Sun')];
 const MIN_LEAD_MINUTES = 30;
 
 /** Minutes since midnight, rounded up to the next quarter hour. */
@@ -33,6 +34,7 @@ function timeLabel(minutes: number): string {
  * paid in cash. No date-picker dependency: days are chips and the time steps by 15 minutes.
  */
 export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean; trip: ScheduledRideTrip; onClose: () => void }) {
+  const tl = useTl();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<'once' | 'repeat'>('once');
@@ -45,9 +47,9 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
       Array.from({ length: 7 }, (_, i) => {
         const d = new Date();
         d.setDate(d.getDate() + i);
-        return { offset: i, label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${DAY_NAMES[(d.getDay() + 6) % 7]} ${d.getDate()}` };
+        return { offset: i, label: i === 0 ? tl('Today') : i === 1 ? tl('Tomorrow') : `${tl(DAY_NAMES[(d.getDay() + 6) % 7])} ${d.getDate()}` };
       }),
-    [],
+    [tl],
   );
 
   const pickupAt = useMemo(() => {
@@ -78,8 +80,8 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
         <View className="flex-row items-center gap-3 border-b border-line bg-surface px-4 py-3">
-          <Text className="flex-1 font-jakarta-bold text-[18px] text-ink">Book for later</Text>
-          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}>
+          <Text className="flex-1 font-jakarta-bold text-[18px] text-ink">{tl('Book for later')}</Text>
+          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={tl('Close')} hitSlop={10}>
             <Ionicons name="close" size={24} className="text-ink-3" />
           </Pressable>
         </View>
@@ -88,14 +90,14 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
           <View className="flex-row rounded-full bg-surface-3 p-1">
             {(['once', 'repeat'] as const).map((m) => (
               <Pressable key={m} onPress={() => setMode(m)} accessibilityRole="tab" accessibilityState={{ selected: mode === m }} className={`flex-1 items-center rounded-full py-2 ${mode === m ? 'bg-surface' : ''}`}>
-                <Text className="font-jakarta-semibold text-[14px] text-ink">{m === 'once' ? 'One time' : 'Repeat'}</Text>
+                <Text className="font-jakarta-semibold text-[14px] text-ink">{m === 'once' ? tl('One time') : tl('Repeat')}</Text>
               </Pressable>
             ))}
           </View>
 
           {mode === 'once' ? (
             <View className="gap-2">
-              <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">Day</Text>
+              <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">{tl('Day')}</Text>
               <View className="flex-row flex-wrap gap-2">
                 {dayChoices.map((d) => (
                   <Pressable key={d.offset} onPress={() => setDayOffset(d.offset)} accessibilityRole="radio" accessibilityState={{ checked: dayOffset === d.offset }} className={chip(dayOffset === d.offset)}>
@@ -106,7 +108,7 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
             </View>
           ) : (
             <View className="gap-2">
-              <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">Every</Text>
+              <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">{tl('Every')}</Text>
               <View className="flex-row flex-wrap gap-2">
                 {DAY_NAMES.map((n, i) => {
                   const iso = i + 1;
@@ -118,42 +120,40 @@ export function ScheduleRideSheet({ visible, trip, onClose }: { visible: boolean
                   );
                 })}
               </View>
-              <Text className="font-jakarta text-[13px] text-muted">Rides are booked 2 days ahead. Stop it any time from Booked rides.</Text>
+              <Text className="font-jakarta text-[13px] text-muted">{tl('Rides are booked 2 days ahead. Stop it any time from Booked rides.')}</Text>
             </View>
           )}
 
           <View className="gap-2">
-            <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">Pickup time</Text>
+            <Text className="font-jakarta-bold text-[13px] uppercase tracking-wide text-muted">{tl('Pickup time')}</Text>
             <View className="flex-row items-center justify-between rounded-2xl border border-line bg-surface p-3">
-              <Pressable onPress={() => step(-60)} accessibilityRole="button" accessibilityLabel="One hour earlier" className="rounded-full bg-surface-3 px-3 py-2">
+              <Pressable onPress={() => step(-60)} accessibilityRole="button" accessibilityLabel={tl('One hour earlier')} className="rounded-full bg-surface-3 px-3 py-2">
                 <Text className="font-jakarta-bold text-ink">−1h</Text>
               </Pressable>
-              <Pressable onPress={() => step(-15)} accessibilityRole="button" accessibilityLabel="15 minutes earlier" className="rounded-full bg-surface-3 px-3 py-2">
+              <Pressable onPress={() => step(-15)} accessibilityRole="button" accessibilityLabel={tl('15 minutes earlier')} className="rounded-full bg-surface-3 px-3 py-2">
                 <Text className="font-jakarta-bold text-ink">−15</Text>
               </Pressable>
               <Text className="font-jakarta-extrabold text-[26px] text-ink" accessibilityLiveRegion="polite">
                 {timeLabel(minutes)}
               </Text>
-              <Pressable onPress={() => step(15)} accessibilityRole="button" accessibilityLabel="15 minutes later" className="rounded-full bg-surface-3 px-3 py-2">
+              <Pressable onPress={() => step(15)} accessibilityRole="button" accessibilityLabel={tl('15 minutes later')} className="rounded-full bg-surface-3 px-3 py-2">
                 <Text className="font-jakarta-bold text-ink">+15</Text>
               </Pressable>
-              <Pressable onPress={() => step(60)} accessibilityRole="button" accessibilityLabel="One hour later" className="rounded-full bg-surface-3 px-3 py-2">
+              <Pressable onPress={() => step(60)} accessibilityRole="button" accessibilityLabel={tl('One hour later')} className="rounded-full bg-surface-3 px-3 py-2">
                 <Text className="font-jakarta-bold text-ink">+1h</Text>
               </Pressable>
             </View>
-            {tooSoon && <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">Pick a time at least {MIN_LEAD_MINUTES} minutes from now.</Text>}
+            {tooSoon && <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{tl('Pick a time at least {MIN_LEAD_MINUTES} minutes from now.', { MIN_LEAD_MINUTES })}</Text>}
           </View>
 
           <View className="gap-1 rounded-2xl bg-surface p-4">
-            <Text className="font-jakarta text-[14px] text-ink-3">To {trip.dropoff_address ?? 'your pinned drop-off'}</Text>
-            <Text className="font-jakarta text-[13px] text-muted">
-              iRide, paid in cash. A driver of your TODA may accept it ahead. We remind you 30 minutes before, and your tricycle is found 10 minutes before.
-            </Text>
+            <Text className="font-jakarta text-[14px] text-ink-3">{tl('To {place}', { place: trip.dropoff_address ?? tl('your pinned drop-off') })}</Text>
+            <Text className="font-jakarta text-[13px] text-muted">{tl('iRide, paid in cash. A driver of your TODA may accept it ahead. We remind you 30 minutes before, and your tricycle is found 10 minutes before.')}</Text>
           </View>
 
           <ErrorBox message={save.error ? authErrorMessage(save.error) : null} />
           <PrimaryButton tone="emerald"
-            label={mode === 'once' ? `Book for ${dayChoices[dayOffset].label.toLowerCase()} at ${timeLabel(minutes)}` : `Repeat at ${timeLabel(minutes)}`}
+            label={mode === 'once' ? tl('Book for {label} at {minutes}', { label: dayChoices[dayOffset].label.toLowerCase(), minutes: timeLabel(minutes) }) : tl('Repeat at {minutes}', { minutes: timeLabel(minutes) })}
             onPress={() => save.mutate()}
             busy={save.isPending}
             disabled={tooSoon || (mode === 'repeat' && days.length === 0)}

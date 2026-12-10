@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Modal, Platform, Pressable, TextInput, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTl } from '../i18n';
 
 export interface ScannedDestination {
   point: LatLng;
@@ -18,6 +19,7 @@ export interface ScannedDestination {
  * drivers, so they are explained instead of used.
  */
 export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { visible: boolean; from: LatLng; onClose: () => void; onPick: (d: ScannedDestination) => void }) {
+  const tl = useTl();
   const { colors } = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [pasted, setPasted] = useState('');
@@ -53,11 +55,9 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
     <Modal visible={visible} animationType="slide" onRequestClose={close} presentationStyle="pageSheet">
       <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
         <View className="flex-row items-center justify-between px-5 py-3">
-          <Text className="text-lg font-semibold text-ink" accessibilityRole="header">
-            Scan a destination poster
-          </Text>
-          <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close scanner" hitSlop={10}>
-            <Text className="text-base font-semibold text-primary">Close</Text>
+          <Text className="text-lg font-semibold text-ink" accessibilityRole="header">{tl('Scan a destination poster')}</Text>
+          <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={tl('Close scanner')} hitSlop={10}>
+            <Text className="text-base font-semibold text-primary">{tl('Close')}</Text>
           </Pressable>
         </View>
 
@@ -65,24 +65,24 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
           {result ? (
             result.qr_type === 'TERMINAL_CHECKIN' ? (
               <View className="gap-3 rounded-2xl border border-line bg-surface p-4">
-                <Text className="text-base font-semibold text-ink">This is a driver check-in code</Text>
-                <Text className="text-sm text-ink-3">Terminal posters are for tricycle drivers joining the queue. Look for the destination poster of the place you want to go.</Text>
-                <PrimaryButton tone="emerald" label="Scan another poster" onPress={() => resolve.reset()} />
+                <Text className="text-base font-semibold text-ink">{tl('This is a driver check-in code')}</Text>
+                <Text className="text-sm text-ink-3">{tl('Terminal posters are for tricycle drivers joining the queue. Look for the destination poster of the place you want to go.')}</Text>
+                <PrimaryButton tone="emerald" label={tl('Scan another poster')} onPress={() => resolve.reset()} />
               </View>
             ) : (
               <View className="gap-3 rounded-2xl border border-line bg-surface p-4">
-                <Text className="text-xs font-semibold uppercase tracking-wide text-muted">Destination</Text>
+                <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{tl('Destination')}</Text>
                 <Text className="text-xl font-semibold text-ink">{result.landmark_name}</Text>
-                {result.toda && <Text className="text-sm text-ink-3">Poster from {result.toda.name}</Text>}
+                {result.toda && <Text className="text-sm text-ink-3">{tl('Poster from {name}', { name: result.toda.name })}</Text>}
                 <PrimaryButton tone="emerald"
-                  label="Set as my drop-off"
+                  label={tl('Set as my drop-off')}
                   onPress={() => {
                     onPick({ point: result.destination, name: result.landmark_name, todaName: result.toda?.name ?? null });
                     close();
                   }}
                 />
                 <Pressable onPress={() => resolve.reset()} accessibilityRole="button" className="items-center py-2">
-                  <Text className="text-sm font-semibold text-primary">Scan a different poster</Text>
+                  <Text className="text-sm font-semibold text-primary">{tl('Scan a different poster')}</Text>
                 </Pressable>
               </View>
             )
@@ -103,28 +103,28 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                     <Text className="text-center text-sm text-slate-200">
                       {cameraBlocked
                         ? Platform.OS === 'web'
-                          ? 'Camera access is blocked. Allow it for this site in your browser settings, or paste the poster link below.'
-                          : 'Camera access is turned off for iPasada. Turn it on in settings, or paste the poster link below.'
-                        : 'Point your camera at the QR code on a TODA destination poster.'}
+                          ? tl('Camera access is blocked. Allow it for this site in your browser settings, or paste the poster link below.')
+                          : tl('Camera access is turned off for iPasada. Turn it on in settings, or paste the poster link below.')
+                        : tl('Point your camera at the QR code on a TODA destination poster.')}
                     </Text>
                     {!cameraBlocked ? (
-                      <PrimaryButton tone="emerald" label="Allow camera" onPress={requestPermission} />
+                      <PrimaryButton tone="emerald" label={tl('Allow camera')} onPress={requestPermission} />
                     ) : (
-                      Platform.OS !== 'web' && <PrimaryButton tone="emerald" label="Open settings" onPress={() => Linking.openSettings()} />
+                      Platform.OS !== 'web' && <PrimaryButton tone="emerald" label={tl('Open settings')} onPress={() => Linking.openSettings()} />
                     )}
                   </View>
                 )}
                 {resolve.isPending && (
                   <View className="absolute inset-0 items-center justify-center bg-black/50">
-                    <ActivityIndicator color={colors.primary} size="large" accessibilityLabel="Looking up the poster" />
+                    <ActivityIndicator color={colors.primary} size="large" accessibilityLabel={tl('Looking up the poster')} />
                   </View>
                 )}
               </View>
 
-              <ErrorBox message={notOurs ? 'That is not an iPasada poster code.' : resolve.error ? authErrorMessage(resolve.error) : null} />
+              <ErrorBox message={notOurs ? tl('That is not an iPasada poster code.') : resolve.error ? authErrorMessage(resolve.error) : null} />
 
               <View className="gap-2">
-                <Text className="text-sm font-medium text-ink">No camera? Paste the poster link</Text>
+                <Text className="text-sm font-medium text-ink">{tl('No camera? Paste the poster link')}</Text>
                 <View className="flex-row gap-2">
                   <TextInput
                     value={pasted}
@@ -133,7 +133,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                     placeholderTextColor="#94A3B8"
                     autoCapitalize="none"
                     autoCorrect={false}
-                    accessibilityLabel="Poster link"
+                    accessibilityLabel={tl('Poster link')}
                     onSubmitEditing={() => lookUp(pasted)}
                     className="flex-1 rounded-xl border border-line-strong bg-surface px-4 py-3 text-base text-ink"
                   />
@@ -143,7 +143,7 @@ export function DestinationQRScannerModal({ visible, from, onClose, onPick }: { 
                     accessibilityRole="button"
                     className={`justify-center rounded-xl px-4 ${pasted.trim() ? 'bg-primary' : 'bg-line-strong'}`}
                   >
-                    <Text className={`text-base font-semibold ${pasted.trim() ? 'text-on-primary' : 'text-faint'}`}>Look up</Text>
+                    <Text className={`text-base font-semibold ${pasted.trim() ? 'text-on-primary' : 'text-faint'}`}>{tl('Look up')}</Text>
                   </Pressable>
                 </View>
               </View>

@@ -5,14 +5,15 @@ import { useState } from 'react';
 import { Linking } from 'react-native';
 
 import { AccountPage, ConfirmSheet, type IconName, Row, Section, SoonNote } from '../../components/account/AccountUI';
+import { msg, useTl } from '../../i18n';
 
 type Method = Preferences['default_payment_method'];
 type Wallet = WalletLink['method'];
 
 const METHODS: { id: Method; title: string; subtitle: string; icon: IconName }[] = [
-  { id: 'CASH', title: 'Cash', subtitle: 'Pay your driver when you arrive', icon: 'cash-outline' },
-  { id: 'GCASH', title: 'GCash', subtitle: 'Pay in the app once a driver accepts', icon: 'phone-portrait-outline' },
-  { id: 'MAYA', title: 'Maya', subtitle: 'Pay in the app once a driver accepts', icon: 'card-outline' },
+  { id: 'CASH', title: msg('Cash'), subtitle: msg('Pay your driver when you arrive'), icon: 'cash-outline' },
+  { id: 'GCASH', title: 'GCash', subtitle: msg('Pay in the app once a driver accepts'), icon: 'phone-portrait-outline' },
+  { id: 'MAYA', title: 'Maya', subtitle: msg('Pay in the app once a driver accepts'), icon: 'card-outline' },
 ];
 const WALLET_NAME: Record<Wallet, string> = { GCASH: 'GCash', MAYA: 'Maya' };
 
@@ -22,6 +23,7 @@ const WALLET_NAME: Record<Wallet, string> = { GCASH: 'GCash', MAYA: 'Maya' };
  * when a driver accepts, without opening the wallet app.
  */
 export function PaymentMethodsScreen() {
+  const tl = useTl();
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   const current = me.data?.preferences?.default_payment_method ?? 'CASH';
@@ -63,13 +65,13 @@ export function PaymentMethodsScreen() {
 
   return (
     <AccountPage>
-      <Section title="Default for new rides" footer="You can still choose another way to pay on the fare screen for each ride.">
+      <Section title={tl('Default for new rides')} footer={tl('You can still choose another way to pay on the fare screen for each ride.')}>
         {METHODS.map((m, i) => (
           <Row
             key={m.id}
             icon={m.icon}
-            title={m.title}
-            subtitle={m.subtitle}
+            title={tl(m.title)}
+            subtitle={tl(m.subtitle)}
             onPress={m.id === shown ? undefined : () => save.mutate(m.id)}
             right={m.id === shown ? <Ionicons name="checkmark-circle" size={22} className="text-primary" /> : null}
             last={i === METHODS.length - 1}
@@ -77,10 +79,10 @@ export function PaymentMethodsScreen() {
         ))}
       </Section>
 
-      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">Couldn’t save. Check your connection and try again.</Text>}
+      {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{tl('Couldn’t save. Check your connection and try again.')}</Text>}
 
       {links.data?.available ? (
-        <Section title="Linked accounts" footer="A linked account pays your GCash or Maya rides by itself when a driver accepts. Unlink it any time.">
+        <Section title={tl('Linked accounts')} footer={tl('A linked account pays your GCash or Maya rides by itself when a driver accepts. Unlink it any time.')}>
           {links.data.methods.map((m, i) => {
             const l = linkFor(m);
             const active = l?.status === 'ACTIVE';
@@ -90,8 +92,8 @@ export function PaymentMethodsScreen() {
                 key={m}
                 icon={m === 'GCASH' ? 'phone-portrait-outline' : 'card-outline'}
                 title={WALLET_NAME[m]}
-                subtitle={active ? `Linked${l?.account_hint ? ` · ${l.account_hint}` : ''}` : pending ? 'Waiting for you to approve it in the app' : 'Not linked'}
-                value={active ? 'Unlink' : pending ? 'Open again' : 'Link'}
+                subtitle={active ? tl('Linked{account_hint}', { account_hint: l?.account_hint ? ` · ${l.account_hint}` : '' }) : pending ? tl('Waiting for you to approve it in the app') : tl('Not linked')}
+                value={active ? tl('Unlink') : pending ? tl('Open again') : tl('Link')}
                 onPress={active ? () => setUnlinking(l!) : () => link.mutate(m)}
                 disabled={link.isPending}
                 last={i === links.data.methods.length - 1}
@@ -100,7 +102,7 @@ export function PaymentMethodsScreen() {
           })}
         </Section>
       ) : (
-        links.data && <SoonNote>Linking a GCash or Maya account is not available yet. You can still pay with them on each ride.</SoonNote>
+        links.data && <SoonNote>{tl('Linking a GCash or Maya account is not available yet. You can still pay with them on each ride.')}</SoonNote>
       )}
       {(link.isError || unlink.isError) && (
         <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(link.error ?? unlink.error)}</Text>
@@ -108,9 +110,9 @@ export function PaymentMethodsScreen() {
 
       <ConfirmSheet
         visible={!!unlinking}
-        title={`Unlink ${unlinking ? WALLET_NAME[unlinking.method] : ''}?`}
-        body="Your rides won’t be paid from it anymore. You can still pay with it on each ride, or link it again."
-        confirmLabel="Unlink"
+        title={tl('Unlink {method}?', { method: unlinking ? WALLET_NAME[unlinking.method] : '' })}
+        body={tl('Your rides won’t be paid from it anymore. You can still pay with it on each ride, or link it again.')}
+        confirmLabel={tl('Unlink')}
         destructive
         busy={unlink.isPending}
         onConfirm={() => unlinking && unlink.mutate(unlinking)}

@@ -8,10 +8,10 @@ import { Pressable, View } from 'react-native';
 import { AdCard } from '../ads/AdCard';
 import { AccountPage, Avatar, Badge, ConfirmSheet, Row, Section } from '../components/account/AccountUI';
 import { appVersionLabel, DISCOUNT_LABEL, isVerified } from '../components/account/labels';
-import { useT } from '../i18n';
+import { msg, useT, useTl } from '../i18n';
 
 const MAX_CONTACTS = 3;
-const PAYMENT_LABEL = { CASH: 'Cash', GCASH: 'GCash', MAYA: 'Maya' } as const;
+const PAYMENT_LABEL = { CASH: msg('Cash'), GCASH: 'GCash', MAYA: 'Maya' } as const;
 
 /**
  * The Account tab, laid out like Grab / Angkas / JoyRide: a profile header with the
@@ -21,6 +21,7 @@ const PAYMENT_LABEL = { CASH: 'Cash', GCASH: 'GCash', MAYA: 'Maya' } as const;
 export function AccountScreen() {
   const router = useRouter();
   const t = useT();
+  const tl = useTl();
   const user = useAuthStore((s) => s.user)!;
   const signOut = useAuthStore((s) => s.signOut);
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
@@ -69,7 +70,7 @@ export function AccountScreen() {
               />
             )}
             {profile && profile.discount_type !== 'NONE' && (
-              <Badge label={t('account.fare', { discount: DISCOUNT_LABEL[profile.discount_type] ?? profile.discount_type })} tone="sky" icon="pricetag-outline" />
+              <Badge label={t('account.fare', { discount: DISCOUNT_LABEL[profile.discount_type] ? tl(DISCOUNT_LABEL[profile.discount_type]) : profile.discount_type })} tone="sky" icon="pricetag-outline" />
             )}
           </View>
         </View>
@@ -112,10 +113,10 @@ export function AccountScreen() {
         <Row
           icon="pricetag-outline"
           title={t('account.discount')}
-          subtitle={profile && profile.discount_id_verified && profile.discount_type !== 'NONE' ? t('account.fare', { discount: DISCOUNT_LABEL[profile.discount_type] ?? profile.discount_type }) : t('account.discount.sub')}
+          subtitle={profile && profile.discount_id_verified && profile.discount_type !== 'NONE' ? t('account.fare', { discount: DISCOUNT_LABEL[profile.discount_type] ? tl(DISCOUNT_LABEL[profile.discount_type]) : profile.discount_type }) : t('account.discount.sub')}
           onPress={go('/me/discount')}
         />
-        <Row icon="wallet-outline" title={t('account.payments')} subtitle={PAYMENT_LABEL[me.data?.preferences?.default_payment_method ?? 'CASH']} onPress={go('/me/payments')} last />
+        <Row icon="wallet-outline" title={t('account.payments')} subtitle={tl(PAYMENT_LABEL[me.data?.preferences?.default_payment_method ?? 'CASH'])} onPress={go('/me/payments')} last />
       </Section>
 
       <Section title={t('account.section.activity')}>

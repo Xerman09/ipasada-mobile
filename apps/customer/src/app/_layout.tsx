@@ -11,7 +11,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { LocaleSync } from '../i18n';
+import { LocaleSync, useTl } from '../i18n';
 
 /** Ride screens: an emerald header in light mode, the dark surface in dark mode. */
 function useHeaders() {
@@ -54,6 +54,7 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
 
 /** Signed-out users only reach (auth), starting with the intro on first launch; signed-in passengers reach (tabs) and the ride screens. */
 export default function RootLayout() {
+  const tl = useTl();
   const hydrate = useAuthStore((s) => s.hydrate);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const user = useAuthStore((s) => s.user);
@@ -83,7 +84,7 @@ export default function RootLayout() {
   if (!isHydrated || !fontsReady || introSeen === null || !themeReady) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color={colors.primary} size="large" accessibilityLabel="Loading" />
+        <ActivityIndicator color={colors.primary} size="large" accessibilityLabel={tl('Loading')} />
       </View>
     );
   }
@@ -96,8 +97,8 @@ export default function RootLayout() {
           {/* A first launch shows the intro slides (welcome) before sign-in. */}
           <Stack.Protected guard={!!user} redirectTo={introSeen ? '/sign-in' : '/welcome'}>
             <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="booking/[id]" options={{ ...header, title: 'Your ride' }} />
-            <Stack.Screen name="verify-identity" options={{ ...header, title: 'Verify your identity' }} />
+            <Stack.Screen name="booking/[id]" options={{ ...header, title: tl('Your ride') }} />
+            <Stack.Screen name="verify-identity" options={{ ...header, title: tl('Verify your identity') }} />
             {ACCOUNT_SCREENS.map(([name, title]) => (
               <Stack.Screen key={name} name={name} options={{ ...accountHeader, title }} />
             ))}

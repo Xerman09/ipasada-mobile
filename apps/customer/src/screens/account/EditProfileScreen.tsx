@@ -6,6 +6,7 @@ import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { AccountPage, PillButton, Section, SoonNote, Spinner } from '../../components/account/AccountUI';
 import { isVerified } from '../../components/account/labels';
+import { useTl } from '../../i18n';
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
@@ -23,6 +24,7 @@ export function EditProfileScreen() {
 }
 
 function EditForm({ me }: { me: Me }) {
+  const tl = useTl();
   const router = useRouter();
   const queryClient = useQueryClient();
   const profile = me.passenger_profile;
@@ -74,58 +76,58 @@ function EditForm({ me }: { me: Me }) {
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <AccountPage>
-        {locked && <SoonNote>Your name and birthday match your verified ID, so they can’t be changed here. Contact iPasada support if they are wrong.</SoonNote>}
+        {locked && <SoonNote>{tl('Your name and birthday match your verified ID, so they can’t be changed here. Contact iPasada support if they are wrong.')}</SoonNote>}
 
-        <Section title="Name">
+        <Section title={tl('Name')}>
           <View className="gap-4 p-4">
-            <Field label="First name" value={first} onChangeText={setFirst} editable={!locked} autoComplete="given-name" />
-            <Field label="Middle name (optional)" value={middle} onChangeText={setMiddle} editable={!locked} autoComplete="additional-name" />
-            <Field label="Last name" value={last} onChangeText={setLast} editable={!locked} autoComplete="family-name" />
+            <Field label={tl('First name')} value={first} onChangeText={setFirst} editable={!locked} autoComplete="given-name" />
+            <Field label={tl('Middle name (optional)')} value={middle} onChangeText={setMiddle} editable={!locked} autoComplete="additional-name" />
+            <Field label={tl('Last name')} value={last} onChangeText={setLast} editable={!locked} autoComplete="family-name" />
           </View>
         </Section>
 
-        <Section title="About you">
+        <Section title={tl('About you')}>
           <View className="gap-4 p-4">
             <Field
-              label="Birthday"
+              label={tl('Birthday')}
               value={birthday}
               onChangeText={setBirthday}
               editable={!locked}
               placeholder="YYYY-MM-DD"
               keyboardType="numbers-and-punctuation"
-              hint={birthday.trim() !== '' && !isBirthday(birthday.trim()) ? 'Use YYYY-MM-DD, for example 1995-08-21.' : undefined}
+              hint={birthday.trim() !== '' && !isBirthday(birthday.trim()) ? tl('Use YYYY-MM-DD, for example 1995-08-21.') : undefined}
             />
             <Choice
-              label="Sex"
+              label={tl('Sex')}
               value={sex}
               onChange={setSex}
               options={[
-                { value: 'FEMALE', label: 'Female' },
-                { value: 'MALE', label: 'Male' },
+                { value: 'FEMALE', label: tl('Female') },
+                { value: 'MALE', label: tl('Male') },
               ]}
             />
             <Field
-              label="Email (optional)"
+              label={tl('Email (optional)')}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
-              hint={email.trim() !== '' && !isEmail(email) ? 'Check the email address.' : 'For ride receipts and account recovery.'}
+              hint={email.trim() !== '' && !isEmail(email) ? tl('Check the email address.') : tl('For ride receipts and account recovery.')}
             />
           </View>
         </Section>
 
-        <Section title="Home address">
+        <Section title={tl('Home address')}>
           <View className="gap-4 p-4">
-            <Field label="Street (optional)" value={street} onChangeText={setStreet} placeholder="12 Mabini St" autoComplete="street-address" />
-            <Field label="Barangay" value={barangay} onChangeText={setBarangay} placeholder="Poblacion" />
-            <Field label="City or town" value={city} onChangeText={setCity} placeholder="Tanauan" />
+            <Field label={tl('Street (optional)')} value={street} onChangeText={setStreet} placeholder={tl('12 Mabini St')} autoComplete="street-address" />
+            <Field label={tl('Barangay')} value={barangay} onChangeText={setBarangay} placeholder={tl('Poblacion')} />
+            <Field label={tl('City or town')} value={city} onChangeText={setCity} placeholder={tl('Tanauan')} />
           </View>
         </Section>
 
         <ErrorBox message={error} />
-        <PillButton label={save.isPending ? 'Saving…' : 'Save changes'} onPress={() => save.mutate()} disabled={!valid || save.isPending} />
+        <PillButton label={save.isPending ? tl('Saving…') : tl('Save changes')} onPress={() => save.mutate()} disabled={!valid || save.isPending} />
       </AccountPage>
     </KeyboardAvoidingView>
   );

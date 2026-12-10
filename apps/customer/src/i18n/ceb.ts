@@ -48,7 +48,7 @@ export const ceb: Partial<Record<StringKey, string>> = {
   'settings.safety': 'Kaluwasan',
   'settings.autoShare': 'I-share ang matag sakay',
   'settings.language': 'Pinulongan',
-  'settings.language.note': 'Nahubad na ang mga menu, pag-book, ang sakay ug kaluwasan; English pa ang ubang screen. Bag-o pa ang Bisaya: ingna mi kung naay sayop.',
+  'settings.language.note': 'Naa sa Filipino ang tibuok app. Sa Bisaya, nahubad na ang mga menu, pag-book, ang sakay ug kaluwasan; English pa ang ubang screen. Ingna mi kung naay sayop.',
   'settings.privacy': 'Privacy',
   'settings.about': 'Mahitungod sa app',
   'settings.version': 'Bersyon sa app',

@@ -48,7 +48,7 @@ export const ilo: Partial<Record<StringKey, string>> = {
   'settings.safety': 'Kinatalged',
   'settings.autoShare': 'I-share ti tunggal lugan',
   'settings.language': 'Pagsasao',
-  'settings.language.note': 'Naipatarus ti menu, panag-book, ti lugan ken kinatalged; English pay dagiti dadduma a screen. Baro pay ti Ilokano: ibagam no adda biddut.',
+  'settings.language.note': 'Adda iti Filipino ti intero nga app. Iti Ilokano, naipatarus ti menu, panag-book, ti lugan ken kinatalged; English pay dagiti dadduma a screen. Ibagam no adda biddut.',
   'settings.privacy': 'Privacy',
   'settings.about': 'Maipapan iti app',
   'settings.version': 'Bersion ti app',

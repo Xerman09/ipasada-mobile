@@ -7,14 +7,15 @@ import { Text, useTheme } from '@itrike/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Badge, EmptyState, PillButton } from '../../components/account/AccountUI';
+import { msg, useTl } from '../../i18n';
 
 const STATUS: Record<RideHistoryItem['status'], { label: string; tone: 'neutral' | 'amber' | 'emerald' | 'crimson' | 'sky' }> = {
-  PENDING: { label: 'Finding a driver', tone: 'amber' },
-  ACCEPTED: { label: 'Driver on the way', tone: 'sky' },
-  BOARDED: { label: 'On the ride', tone: 'sky' },
-  COMPLETED: { label: 'Completed', tone: 'emerald' },
-  CANCELLED: { label: 'Cancelled', tone: 'neutral' },
-  NO_SHOW: { label: 'Missed pickup', tone: 'crimson' },
+  PENDING: { label: msg('Finding a driver'), tone: 'amber' },
+  ACCEPTED: { label: msg('Driver on the way'), tone: 'sky' },
+  BOARDED: { label: msg('On the ride'), tone: 'sky' },
+  COMPLETED: { label: msg('Completed'), tone: 'emerald' },
+  CANCELLED: { label: msg('Cancelled'), tone: 'neutral' },
+  NO_SHOW: { label: msg('Missed pickup'), tone: 'crimson' },
 };
 
 const peso = (n: number) => `₱${n.toFixed(2).replace(/\.00$/, '')}`;
@@ -25,6 +26,7 @@ function when(iso: string): string {
 }
 
 function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void }) {
+  const tl = useTl();
   const status = STATUS[ride.status];
   return (
     <Pressable onPress={onPress} accessibilityRole="button" className="gap-3 rounded-2xl border border-line-soft bg-surface p-4 active:bg-surface-2">
@@ -36,20 +38,20 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
         <View className="flex-row items-center gap-2.5">
           <View className="rounded-full bg-primary-dot" style={{ width: 8, height: 8 }} />
           <Text className="flex-1 font-jakarta text-[14px] text-ink-3" numberOfLines={1}>
-            {ride.pickup.address ?? 'Pickup point'}
+            {ride.pickup.address ?? tl('Pickup point')}
           </Text>
         </View>
         <View className="flex-row items-center gap-2.5">
           <View className="rounded-full bg-gold" style={{ width: 8, height: 8 }} />
           <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink" numberOfLines={1}>
-            {ride.dropoff.address ?? 'Pinned drop-off'}
+            {ride.dropoff.address ?? tl('Pinned drop-off')}
           </Text>
         </View>
       </View>
       <View className="flex-row flex-wrap items-center gap-2">
         <Badge label={status.label} tone={status.tone} />
         <Badge label={ride.trip_type === 'IRIDE' ? 'iRide' : 'weRide'} />
-        {ride.refund && <Badge label={`Refunded ${peso(ride.refund.amount)}`} tone="emerald" icon="cash-outline" />}
+        {ride.refund && <Badge label={tl('Refunded {amount}', { amount: peso(ride.refund.amount) })} tone="emerald" icon="cash-outline" />}
         {ride.driver?.first_name && (
           <Text className="font-jakarta text-[13px] text-muted">
             {ride.driver.first_name}
@@ -69,6 +71,7 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
 
 /** GET /passenger/bookings, 20 at a time; tapping a ride opens it (live view, rating). */
 export function RideHistoryScreen() {
+  const tl = useTl();
   const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -89,7 +92,7 @@ export function RideHistoryScreen() {
   if (rides.isError) {
     return (
       <View className="flex-1 bg-canvas">
-        <EmptyState icon="cloud-offline-outline" title="Couldn’t load your rides" body={authErrorMessage(rides.error)} action={{ label: 'Try again', onPress: () => rides.refetch() }} />
+        <EmptyState icon="cloud-offline-outline" title={tl('Couldn’t load your rides')} body={authErrorMessage(rides.error)} action={{ label: tl('Try again'), onPress: () => rides.refetch() }} />
       </View>
     );
   }
@@ -110,16 +113,16 @@ export function RideHistoryScreen() {
       ListEmptyComponent={
         <EmptyState
           icon="time-outline"
-          title="No rides yet"
-          body="Your trips will show here, with fares, routes and your ratings."
-          action={{ label: 'Book a ride', onPress: () => router.navigate('/') }}
+          title={tl('No rides yet')}
+          body={tl('Your trips will show here, with fares, routes and your ratings.')}
+          action={{ label: tl('Book a ride'), onPress: () => router.navigate('/') }}
         />
       }
       ListFooterComponent={
         rides.isFetchingNextPage ? (
           <ActivityIndicator className="py-4" color={colors.primary} />
         ) : rides.hasNextPage ? (
-          <PillButton label="Show more" variant="secondary" onPress={() => rides.fetchNextPage()} />
+          <PillButton label={tl('Show more')} variant="secondary" onPress={() => rides.fetchNextPage()} />
         ) : undefined
       }
     />

@@ -6,6 +6,7 @@ import { ceb } from './ceb';
 import { en, type StringKey } from './en';
 import { fil } from './fil';
 import { ilo } from './ilo';
+import { filText } from './text.fil';
 
 /**
  * App language (Account → Settings → Language), saved on the server (PATCH /me/preferences).
@@ -34,6 +35,35 @@ export function translate(locale: Locale, key: StringKey, vars?: Record<string, 
   for (const [k, v] of Object.entries(vars ?? {})) text = text.replace(`{${k}}`, String(v));
   return text;
 }
+
+/**
+ * Phase 34: screen text keyed by the English itself (gettext style), for the account, help,
+ * rewards, errand and booking screens. tl('Save changes') shows the Filipino from text.fil.ts,
+ * or the English when there is none. Wrap English kept in tables with msg('...') and show it with
+ * tl(value), so `npm run i18n:check` can still find every string that needs a translation.
+ */
+/** Values for {placeholders}; a missing one shows as nothing. */
+export type TextVars = Record<string, string | number | null | undefined>;
+
+const TEXT: Record<Locale, Record<string, string>> = { en: {}, fil: filText, ceb: {}, ilo: {} };
+
+export function translateText(locale: Locale, english: string, vars?: TextVars): string {
+  let text = TEXT[locale][english] ?? english;
+  for (const [k, v] of Object.entries(vars ?? {})) text = text.split(`{${k}}`).join(v == null ? '' : String(v));
+  return text;
+}
+
+/** tl('Save changes'), in the chosen language. */
+export function useTl() {
+  const locale = useLocaleStore((s) => s.locale);
+  return (english: string, vars?: TextVars) => translateText(locale, english, vars);
+}
+
+/** The same outside a component (helpers, alerts); it reads the language when called. */
+export const tlNow = (english: string, vars?: TextVars) => translateText(useLocaleStore.getState().locale, english, vars);
+
+/** Marks English kept in a table for translation; returns it unchanged. Show it with tl(value). */
+export const msg = <T extends string>(english: T): T => english;
 
 /** t('account.logout'), in the language the passenger chose. */
 export function useT() {

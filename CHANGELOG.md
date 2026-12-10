@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **Passenger screens in Filipino (Phase 34.2).** Everything a passenger sees after sign-in now
+  follows their language: the welcome slides, booking map, scheduling, ratings, ride history,
+  booked rides, payment methods, saved places, rewards, fare discounts, help, support, privacy,
+  profile and account deletion. The Filipino lives in `apps/customer/src/i18n/text.fil.ts`,
+  keyed by the English sentence, so screens use `tl('English text')` and stay readable. Bisaya
+  and Ilokano show English on these screens until the native review (34.6).
+
 - **Sign-in and the shared screens in Filipino (Phase 34.2).** Sign-in, sign-up (code, consent,
   details, password rules), the identity check, the update popup, trip chat and its quick
   replies, the SOS slider, "Is everything OK?", the new-terms screen and announcements now follow

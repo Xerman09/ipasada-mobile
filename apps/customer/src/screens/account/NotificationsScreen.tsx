@@ -8,6 +8,7 @@ import { Text } from '@itrike/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState, Spinner } from '../../components/account/AccountUI';
+import { useTl } from '../../i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -41,6 +42,7 @@ function target(n: InboxNotification): Href | null {
 
 /** The last 30 days of updates (refunds, lost items, discount checks, support replies) in one place. */
 export function NotificationsScreen() {
+  const tl = useTl();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
@@ -68,7 +70,7 @@ export function NotificationsScreen() {
   if (inbox.isError) {
     return (
       <View className="flex-1 bg-canvas">
-        <EmptyState icon="cloud-offline-outline" title="Couldn’t load your notifications" body={authErrorMessage(inbox.error)} action={{ label: 'Try again', onPress: () => inbox.refetch() }} />
+        <EmptyState icon="cloud-offline-outline" title={tl('Couldn’t load your notifications')} body={authErrorMessage(inbox.error)} action={{ label: tl('Try again'), onPress: () => inbox.refetch() }} />
       </View>
     );
   }
@@ -97,7 +99,7 @@ export function NotificationsScreen() {
             <View className="flex-1 gap-0.5">
               <View className="flex-row items-center gap-2">
                 <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{item.title}</Text>
-                {!item.read && <View className="size-2 rounded-full bg-gold" accessibilityLabel="New" />}
+                {!item.read && <View className="size-2 rounded-full bg-gold" accessibilityLabel={tl('New')} />}
               </View>
               <Text className="font-jakarta text-[14px] leading-5 text-ink-3">{item.body}</Text>
               <Text className="mt-1 font-jakarta text-[12px] text-muted">{when(item.created_at)}</Text>
@@ -105,8 +107,8 @@ export function NotificationsScreen() {
           </Pressable>
         );
       }}
-      ListEmptyComponent={<EmptyState icon="notifications-outline" title="No notifications" body="Refunds, lost item updates, discount checks and support replies from the last 30 days show here." />}
-      ListFooterComponent={(inbox.data?.data.length ?? 0) > 0 ? <Text className="py-3 text-center font-jakarta text-[12px] text-muted">Showing the last 30 days</Text> : undefined}
+      ListEmptyComponent={<EmptyState icon="notifications-outline" title={tl('No notifications')} body={tl('Refunds, lost item updates, discount checks and support replies from the last 30 days show here.')} />}
+      ListFooterComponent={(inbox.data?.data.length ?? 0) > 0 ? <Text className="py-3 text-center font-jakarta text-[12px] text-muted">{tl('Showing the last 30 days')}</Text> : undefined}
     />
   );
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, type ActivityIndicatorProps, Modal, Pressable, ScrollView, View } from 'react-native';
 import { Text, useTheme } from '@itrike/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTl, tlNow } from '../../i18n';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -62,7 +63,7 @@ export function Badge({ label, tone = 'neutral', icon }: { label: string; tone?:
   );
 }
 
-export const ComingSoon = () => <Badge label="Soon" tone="neutral" />;
+export const ComingSoon = () => <Badge label={tlNow('Soon')} tone="neutral" />;
 
 /**
  * One list row: icon, title, optional subtitle, then a value, badge or chevron on the right.
@@ -215,17 +216,18 @@ export function ConfirmSheet({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const tl = useTl();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View className="flex-1 justify-end">
         {/* The dimmed backdrop closes the sheet. It sits beside the sheet, not around it, so the
             sheet's buttons are not buttons inside a button (the web build warned about that). */}
-        <Pressable className="absolute inset-0 bg-black/40" onPress={onCancel} accessibilityRole="button" accessibilityLabel="Close" />
+        <Pressable className="absolute inset-0 bg-black/40" onPress={onCancel} accessibilityRole="button" accessibilityLabel={tl('Close')} />
         <View className="gap-3 rounded-t-3xl bg-surface px-5 pt-6" style={{ paddingBottom: insets.bottom + 20 }}>
           <Text className="font-jakarta-extrabold text-[20px] tracking-[-0.3px] text-ink">{title}</Text>
           {body && <Text className="font-jakarta text-[15px] leading-[22px] text-muted">{body}</Text>}
-          <PillButton label={busy ? 'Please wait…' : confirmLabel} onPress={onConfirm} disabled={busy} variant={destructive ? 'danger' : 'primary'} className="mt-3" />
+          <PillButton label={busy ? tl('Please wait…') : confirmLabel} onPress={onConfirm} disabled={busy} variant={destructive ? 'danger' : 'primary'} className="mt-3" />
           <PillButton label={cancelLabel} onPress={onCancel} variant="secondary" />
         </View>
       </View>

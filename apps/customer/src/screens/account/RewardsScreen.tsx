@@ -5,12 +5,14 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Share, TextInput, View } from 'react-native';
 
 import { AccountPage, Badge, EmptyState, PillButton, Section, Spinner } from '../../components/account/AccountUI';
+import { useTl } from '../../i18n';
 
 const input = 'h-12 flex-1 rounded-xl bg-surface-3 px-4 font-jakarta-semibold text-[16px] uppercase tracking-[1px] text-ink';
 const date = (iso: string) => new Date(iso).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 
 /** A code box with a button: promo codes and a friend's invite code. */
 function CodeEntry({ label, placeholder, maxLength, submit }: { label: string; placeholder: string; maxLength: number; submit: (code: string) => Promise<{ message: string }> }) {
+  const tl = useTl();
   const queryClient = useQueryClient();
   const [code, setCode] = useState('');
   const add = useMutation({
@@ -43,7 +45,7 @@ function CodeEntry({ label, placeholder, maxLength, submit }: { label: string; p
           accessibilityRole="button"
           className={`h-12 items-center justify-center rounded-xl px-5 ${code.trim().length < 4 ? 'bg-surface-3' : 'bg-primary'}`}
         >
-          {add.isPending ? <ActivityIndicator color="#FFFFFF" /> : <Text className={`font-jakarta-bold text-[15px] ${code.trim().length < 4 ? 'text-faint' : 'text-on-primary'}`}>Add</Text>}
+          {add.isPending ? <ActivityIndicator color="#FFFFFF" /> : <Text className={`font-jakarta-bold text-[15px] ${code.trim().length < 4 ? 'text-faint' : 'text-on-primary'}`}>{tl('Add')}</Text>}
         </Pressable>
       </View>
       {add.error ? <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(add.error)}</Text> : null}
@@ -57,6 +59,7 @@ function CodeEntry({ label, placeholder, maxLength, submit }: { label: string; p
  * passenger's own invite code. Rewards are used on the fare sheet when booking, one per ride.
  */
 export function RewardsScreen() {
+  const tl = useTl();
   const rewards = useQuery({ queryKey: ['rewards'], queryFn: rewardsApi.get });
   const data = rewards.data;
 
@@ -70,7 +73,7 @@ export function RewardsScreen() {
   if (rewards.isError || !data) {
     return (
       <AccountPage>
-        <EmptyState icon="cloud-offline-outline" title="Couldn’t load your rewards" body={authErrorMessage(rewards.error)} action={{ label: 'Try again', onPress: () => void rewards.refetch() }} />
+        <EmptyState icon="cloud-offline-outline" title={tl('Couldn’t load your rewards')} body={authErrorMessage(rewards.error)} action={{ label: tl('Try again'), onPress: () => void rewards.refetch() }} />
       </AccountPage>
     );
   }
@@ -80,18 +83,18 @@ export function RewardsScreen() {
   return (
     <AccountPage>
       <View className="gap-1 rounded-2xl bg-primary dark:bg-surface-3 p-5">
-        <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-white/80 dark:text-slate-300">Your points</Text>
+        <Text className="font-jakarta-semibold text-[12px] uppercase tracking-[0.8px] text-white/80 dark:text-slate-300">{tl('Your points')}</Text>
         <Text className="font-jakarta-extrabold text-[36px] text-white">{points.balance.toLocaleString('en-PH')}</Text>
         <Text className="font-jakarta text-[14px] leading-5 text-white/80 dark:text-slate-300">
-          {points.worth > 0 ? `Worth ₱${points.worth} off your next fares. ` : ''}
-          {points.per_ride > 0 ? `You get ${points.per_ride} points for every ride. ` : ''}
-          {toNext > 0 && points.per_block > 0 ? `${toNext} more for ₱${points.block_pesos} off.` : ''}
+          {points.worth > 0 ? tl('Worth ₱{worth} off your next fares. ', { worth: points.worth }) : ''}
+          {points.per_ride > 0 ? tl('You get {per_ride} points for every ride. ', { per_ride: points.per_ride }) : ''}
+          {toNext > 0 && points.per_block > 0 ? tl('{toNext} more for ₱{block_pesos} off.', { toNext, block_pesos: points.block_pesos }) : ''}
         </Text>
       </View>
 
-      <Section title="Vouchers" footer="Choose a voucher or your points on the fare sheet when you book. One per ride; a cancelled ride gives it back.">
+      <Section title={tl('Vouchers')} footer={tl('Choose a voucher or your points on the fare sheet when you book. One per ride; a cancelled ride gives it back.')}>
         {vouchers.length === 0 ? (
-          <Text className="px-4 py-4 font-jakarta text-[14px] text-muted">No vouchers yet. Add a promo code below, or invite a friend.</Text>
+          <Text className="px-4 py-4 font-jakarta text-[14px] text-muted">{tl('No vouchers yet. Add a promo code below, or invite a friend.')}</Text>
         ) : (
           vouchers.map((v, i) => (
             <View key={v.id} className={`flex-row items-center gap-3 px-4 py-3.5 ${i === vouchers.length - 1 ? '' : 'border-b border-line-soft'}`}>
@@ -101,43 +104,43 @@ export function RewardsScreen() {
               <View className="flex-1">
                 <Text className="font-jakarta-bold text-[15px] text-ink">{v.label}</Text>
                 <Text className="font-jakarta text-[13px] text-ink-3">{v.description}</Text>
-                <Text className="font-jakarta text-[12px] text-muted">Use by {date(v.expires_at)}{v.toda_id ? ' · one TODA only' : ''}</Text>
+                <Text className="font-jakarta text-[12px] text-muted">{v.toda_id ? tl('Use by {date} · one TODA only', { date: date(v.expires_at) }) : tl('Use by {date}', { date: date(v.expires_at) })}</Text>
               </View>
             </View>
           ))
         )}
       </Section>
 
-      <Section title="Add a promo code">
-        <CodeEntry label="Promo code" placeholder="e.g. FIESTA20" maxLength={20} submit={rewardsApi.addPromo} />
+      <Section title={tl('Add a promo code')}>
+        <CodeEntry label={tl('Promo code')} placeholder={tl('e.g. FIESTA20')} maxLength={20} submit={rewardsApi.addPromo} />
       </Section>
 
       <Section
-        title="Invite friends"
-        footer={`When a friend signs up with your code and finishes their first ride, you both get ₱${referral.reward_pesos} off a ride.`}
+        title={tl('Invite friends')}
+        footer={tl('When a friend signs up with your code and finishes their first ride, you both get ₱{reward_pesos} off a ride.', { reward_pesos: referral.reward_pesos })}
       >
         <View className="gap-3 p-4">
           <View className="flex-row items-center justify-between">
             <View>
-              <Text className="font-jakarta text-[13px] text-muted">Your code</Text>
+              <Text className="font-jakarta text-[13px] text-muted">{tl('Your code')}</Text>
               <Text selectable className="font-jakarta-extrabold text-[24px] tracking-[2px] text-ink">
                 {referral.code}
               </Text>
             </View>
-            {referral.invited > 0 && <Badge label={`${referral.rewarded} of ${referral.invited} rode`} tone="emerald" icon="people-outline" />}
+            {referral.invited > 0 && <Badge label={tl('{rewarded} of {invited} rode', { rewarded: referral.rewarded, invited: referral.invited })} tone="emerald" icon="people-outline" />}
           </View>
-          <PillButton label="Share my code" onPress={() => void Share.share({ message: referral.share_message })} />
+          <PillButton label={tl('Share my code')} onPress={() => void Share.share({ message: referral.share_message })} />
         </View>
       </Section>
 
       {referral.can_enter_code && (
-        <Section title="Got a code from a friend?" footer="Add it before your first ride, within two weeks of signing up.">
-          <CodeEntry label="Friend’s invite code" placeholder="e.g. ANAS7K2P" maxLength={10} submit={rewardsApi.enterReferral} />
+        <Section title={tl('Got a code from a friend?')} footer={tl('Add it before your first ride, within two weeks of signing up.')}>
+          <CodeEntry label={tl('Friend’s invite code')} placeholder={tl('e.g. ANAS7K2P')} maxLength={10} submit={rewardsApi.enterReferral} />
         </Section>
       )}
 
       {points.history.length > 0 && (
-        <Section title="Points history">
+        <Section title={tl('Points history')}>
           {points.history.map((h, i) => (
             <View key={`${h.created_at}-${i}`} className={`flex-row items-center px-4 py-3 ${i === points.history.length - 1 ? '' : 'border-b border-line-soft'}`}>
               <View className="flex-1">

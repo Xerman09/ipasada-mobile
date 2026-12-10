@@ -7,11 +7,12 @@ import { Image, Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
 import { AccountPage, Badge, PillButton, Section, Spinner } from '../../components/account/AccountUI';
+import { msg, useTl } from '../../i18n';
 
 const TYPES: { id: DiscountType; title: string; hint: string }[] = [
-  { id: 'SENIOR', title: 'Senior citizen', hint: '60 or older, with an OSCA senior citizen ID' },
-  { id: 'PWD', title: 'Person with disability', hint: 'With a PWD ID from your city or municipality' },
-  { id: 'STUDENT', title: 'Student', hint: 'With a school ID valid for this school year' },
+  { id: 'SENIOR', title: msg('Senior citizen'), hint: msg('60 or older, with an OSCA senior citizen ID') },
+  { id: 'PWD', title: msg('Person with disability'), hint: msg('With a PWD ID from your city or municipality') },
+  { id: 'STUDENT', title: msg('Student'), hint: msg('With a school ID valid for this school year') },
 ];
 const TITLE = Object.fromEntries(TYPES.map((t) => [t.id, t.title])) as Record<DiscountType, string>;
 
@@ -25,6 +26,7 @@ const longDate = (ymd: string) => {
  * An admin checks it in the portal; once approved the fare is 20% off.
  */
 export function FareDiscountScreen() {
+  const tl = useTl();
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: ['discount'], queryFn: discountApi.status });
   const [type, setType] = useState<DiscountType | null>(null);
@@ -83,39 +85,39 @@ export function FareDiscountScreen() {
         <View className="flex-row items-start gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-400/10 p-4">
           <Ionicons name="checkmark-circle" size={22} className="text-emerald-700 dark:text-emerald-300" />
           <View className="flex-1">
-            <Text className="font-jakarta-bold text-[15px] text-ink">20% off every ride</Text>
+            <Text className="font-jakarta-bold text-[15px] text-ink">{tl('20% off every ride')}</Text>
             <Text className="mt-0.5 font-jakarta text-[13px] leading-5 text-ink-3">
-              {TITLE[active.discount_type]} discount{active.expires_on ? `, until ${longDate(active.expires_on)}` : ''}. It’s already taken off the fares you see.
+              {active.expires_on
+                ? tl('{type} discount, until {date}. It’s already taken off the fares you see.', { type: tl(TITLE[active.discount_type]), date: longDate(active.expires_on) })
+                : tl('{type} discount. It’s already taken off the fares you see.', { type: tl(TITLE[active.discount_type]) })}
             </Text>
           </View>
         </View>
       )}
 
       {pending && latest && (
-        <Section title="Your request">
+        <Section title={tl('Your request')}>
           <View className="gap-2 p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="font-jakarta-bold text-[15px] text-ink">{TITLE[latest.discount_type]}</Text>
-              <Badge label="Being checked" tone="amber" />
+              <Text className="font-jakarta-bold text-[15px] text-ink">{tl(TITLE[latest.discount_type])}</Text>
+              <Badge label={tl('Being checked')} tone="amber" />
             </View>
-            <Text className="font-jakarta text-[13px] leading-5 text-muted">
-              ID ending in {latest.id_number_last4}. We usually check within a day and will notify you.
-            </Text>
+            <Text className="font-jakarta text-[13px] leading-5 text-muted">{tl('ID ending in {id_number_last4}. We usually check within a day and will notify you.', { id_number_last4: latest.id_number_last4 })}</Text>
           </View>
         </Section>
       )}
 
       {rejected && latest && !formOpen && (
         <View className="gap-1 rounded-2xl bg-red-50 dark:bg-red-400/10 p-4">
-          <Text className="font-jakarta-bold text-[15px] text-brand-crimson dark:text-red-400">We couldn’t approve your {TITLE[latest.discount_type].toLowerCase()} discount</Text>
+          <Text className="font-jakarta-bold text-[15px] text-brand-crimson dark:text-red-400">{tl('We couldn’t approve your {discount_type} discount', { discount_type: tl(TITLE[latest.discount_type]).toLowerCase() })}</Text>
           {latest.rejection_reason && <Text className="font-jakarta text-[13px] leading-5 text-red-700 dark:text-red-300">{latest.rejection_reason}</Text>}
-          <Text className="font-jakarta text-[13px] leading-5 text-red-700 dark:text-red-300">Fix it below and send it again.</Text>
+          <Text className="font-jakarta text-[13px] leading-5 text-red-700 dark:text-red-300">{tl('Fix it below and send it again.')}</Text>
         </View>
       )}
 
       {showForm ? (
         <>
-          <Section title="Which discount?">
+          <Section title={tl('Which discount?')}>
             {TYPES.map((t, i) => {
               const on = t.id === type;
               return (
@@ -127,8 +129,8 @@ export function FareDiscountScreen() {
                   className={`flex-row items-center gap-3 px-4 py-3.5 active:bg-surface-2 ${i === TYPES.length - 1 ? '' : 'border-b border-line-soft'}`}
                 >
                   <View className="flex-1">
-                    <Text className="font-jakarta-semibold text-[15px] text-ink">{t.title}</Text>
-                    <Text className="font-jakarta text-[13px] text-muted">{t.hint}</Text>
+                    <Text className="font-jakarta-semibold text-[15px] text-ink">{tl(t.title)}</Text>
+                    <Text className="font-jakarta text-[13px] text-muted">{tl(t.hint)}</Text>
                   </View>
                   <View
                     className="rounded-full border-2"
@@ -139,39 +141,39 @@ export function FareDiscountScreen() {
             })}
           </Section>
 
-          <Section title="Your ID" footer="We keep only the last 4 characters of the number. The photo is stored encrypted and only iPasada staff who check discounts can open it.">
+          <Section title={tl('Your ID')} footer={tl('We keep only the last 4 characters of the number. The photo is stored encrypted and only iPasada staff who check discounts can open it.')}>
             <View className="gap-4 p-4">
-              <Field label="ID number" value={idNumber} onChangeText={setIdNumber} autoCapitalize="characters" placeholder="As printed on the card" />
+              <Field label={tl('ID number')} value={idNumber} onChangeText={setIdNumber} autoCapitalize="characters" placeholder={tl('As printed on the card')} />
               <Field
-                label={needsExpiry ? 'Valid until' : 'Valid until (if the ID has a date)'}
+                label={needsExpiry ? tl('Valid until') : tl('Valid until (if the ID has a date)')}
                 value={validUntil}
                 onChangeText={setValidUntil}
                 placeholder="YYYY-MM-DD"
                 keyboardType="numbers-and-punctuation"
-                hint={validUntil.trim() !== '' && !isFutureDate(validUntil.trim()) ? 'Use a future date as YYYY-MM-DD, for example 2027-06-30.' : undefined}
+                hint={validUntil.trim() !== '' && !isFutureDate(validUntil.trim()) ? tl('Use a future date as YYYY-MM-DD, for example 2027-06-30.') : undefined}
               />
               {photo ? (
                 <View className="gap-2">
-                  <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.6, borderRadius: 12 }} resizeMode="cover" accessibilityLabel="Your ID photo" />
+                  <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.6, borderRadius: 12 }} resizeMode="cover" accessibilityLabel={tl('Your ID photo')} />
                   <Pressable onPress={() => setPhoto(null)} accessibilityRole="button" className="self-start">
-                    <Text className="font-jakarta-semibold text-[14px] text-primary">Take it again</Text>
+                    <Text className="font-jakarta-semibold text-[14px] text-primary">{tl('Take it again')}</Text>
                   </Pressable>
                 </View>
               ) : (
                 <View className="flex-row gap-2">
-                  <PillButton label="Take a photo" variant="secondary" onPress={() => pick('camera')} className="flex-1" />
-                  <PillButton label="From gallery" variant="secondary" onPress={() => pick('library')} className="flex-1" />
+                  <PillButton label={tl('Take a photo')} variant="secondary" onPress={() => pick('camera')} className="flex-1" />
+                  <PillButton label={tl('From gallery')} variant="secondary" onPress={() => pick('library')} className="flex-1" />
                 </View>
               )}
             </View>
           </Section>
 
           <ErrorBox message={error} />
-          <PillButton label={send.isPending ? 'Sending…' : 'Send for checking'} onPress={() => send.mutate()} disabled={!valid || send.isPending} />
-          <Text className="px-1 font-jakarta text-[13px] leading-5 text-muted">Carry the same ID when you ride. Using someone else’s ID can get your account suspended.</Text>
+          <PillButton label={send.isPending ? tl('Sending…') : tl('Send for checking')} onPress={() => send.mutate()} disabled={!valid || send.isPending} />
+          <Text className="px-1 font-jakarta text-[13px] leading-5 text-muted">{tl('Carry the same ID when you ride. Using someone else’s ID can get your account suspended.')}</Text>
         </>
       ) : (
-        <PillButton label={active ? 'Change or renew my discount' : 'Send a different ID'} variant="secondary" onPress={() => setFormOpen(true)} />
+        <PillButton label={active ? tl('Change or renew my discount') : tl('Send a different ID')} variant="secondary" onPress={() => setFormOpen(true)} />
       )}
     </AccountPage>
   );

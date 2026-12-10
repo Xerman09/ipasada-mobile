@@ -7,6 +7,7 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
 import { AccountPage, ConfirmSheet, EmptyState, type IconName, Row, Section, Spinner } from '../../components/account/AccountUI';
+import { useTl } from '../../i18n';
 
 const coords = (p: SavedPlace) => `${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`;
 
@@ -15,6 +16,7 @@ const coords = (p: SavedPlace) => `${p.latitude.toFixed(5)}, ${p.longitude.toFix
  * Places are added on the Ride tab (drop a pin, then "Save place"), so "Add" goes there.
  */
 export function SavedPlacesScreen() {
+  const tl = useTl();
   const router = useRouter();
   const queryClient = useQueryClient();
   const places = useQuery({ queryKey: ['places'], queryFn: placesApi.list });
@@ -50,13 +52,13 @@ export function SavedPlacesScreen() {
   if (places.isError) {
     return (
       <AccountPage>
-        <EmptyState icon="cloud-offline-outline" title="Couldn’t load your places" body={authErrorMessage(places.error)} action={{ label: 'Try again', onPress: () => places.refetch() }} />
+        <EmptyState icon="cloud-offline-outline" title={tl('Couldn’t load your places')} body={authErrorMessage(places.error)} action={{ label: tl('Try again'), onPress: () => places.refetch() }} />
       </AccountPage>
     );
   }
 
   const removeButton = (p: SavedPlace) => (
-    <Pressable onPress={() => setRemoving(p)} accessibilityRole="button" accessibilityLabel={`Remove ${p.name}`} hitSlop={10} className="p-1 active:opacity-60">
+    <Pressable onPress={() => setRemoving(p)} accessibilityRole="button" accessibilityLabel={tl('Remove {name}', { name: p.name })} hitSlop={10} className="p-1 active:opacity-60">
       <Ionicons name="trash-outline" size={18} className="text-faint" />
     </Pressable>
   );
@@ -65,7 +67,7 @@ export function SavedPlacesScreen() {
     place ? (
       <Row icon={icon} title={label} subtitle={place.name !== label ? place.name : coords(place)} right={removeButton(place)} last={last} />
     ) : (
-      <Row icon={icon} title={`Add ${label.toLowerCase()}`} subtitle="Drop a pin on the map, then tap “Save place”" onPress={toMap} last={last} />
+      <Row icon={icon} title={tl('Add {label}', { label: label.toLowerCase() })} subtitle={tl('Drop a pin on the map, then tap “Save place”')} onPress={toMap} last={last} />
     );
 
   return (
@@ -75,9 +77,9 @@ export function SavedPlacesScreen() {
         {slot('Work', 'briefcase-outline', work, true)}
       </Section>
 
-      <Section title="Other places" footer={`Up to 8. To add one, drop a pin on the map and tap “Save place”.`}>
+      <Section title={tl('Other places')} footer={tl('Up to 8. To add one, drop a pin on the map and tap “Save place”.')}>
         {others.length === 0 ? (
-          <Row icon="add" title="Add a place" subtitle="School, market, a friend’s house" onPress={toMap} last />
+          <Row icon="add" title={tl('Add a place')} subtitle={tl('School, market, a friend’s house')} onPress={toMap} last />
         ) : (
           others.map((p, i) => <Row key={p.id} icon="bookmark-outline" title={p.name} subtitle={coords(p)} right={removeButton(p)} last={i === others.length - 1} />)
         )}
@@ -87,9 +89,9 @@ export function SavedPlacesScreen() {
 
       <ConfirmSheet
         visible={!!removing}
-        title={`Remove ${removing?.name ?? 'this place'}?`}
-        body="It won’t show as a shortcut under “Where to?” any more."
-        confirmLabel="Remove"
+        title={removing?.name ? tl('Remove {name}?', { name: removing.name }) : tl('Remove this place?')}
+        body={tl('It won’t show as a shortcut under “Where to?” any more.')}
+        confirmLabel={tl('Remove')}
         destructive
         busy={remove.isPending}
         onConfirm={() => removing && remove.mutate(removing.id)}

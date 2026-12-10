@@ -73,7 +73,7 @@ export const fil: Partial<Record<StringKey, string>> = {
   'settings.autoShare.footer': 'Magdagdag ng emergency contact sa Safety. Isang beses ishe-share ang bawat sakay, pagsakay mo.',
   'settings.promos.sub': 'Promo sa pamasahe, bagong feature at sponsored na alok. Kapag naka-off, isang maliit na ad lang sa Ride tab.',
   'settings.language': 'Wika',
-  'settings.language.note': 'Nakasalin na ang mga menu, pag-book, ang sakay at kaligtasan; Ingles pa ang ibang screen. Bago ang Bisaya at Ilokano: sabihin sa amin kung may maling basa.',
+  'settings.language.note': 'Nasa Filipino ang buong app. Sa Bisaya at Ilokano, isinalin ang mga menu, pag-book, ang sakay at kaligtasan; nasa English pa ang ibang screen. Sabihin sa amin kung may maling basa.',
   'settings.privacy': 'Privacy',
   'settings.privacy.sub': 'Ang pahintulot mo, at mga hiling tungkol sa data mo',
   'settings.about': 'Tungkol sa app',

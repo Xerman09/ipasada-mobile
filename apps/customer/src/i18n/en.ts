@@ -71,7 +71,7 @@ export const en = {
   'settings.autoShare.footer': 'Add emergency contacts under Safety. Each ride is shared once, when you board.',
   'settings.promos.sub': 'Fare promos, new features and sponsored offers. When off, you see one small ad on the Ride tab only.',
   'settings.language': 'Language',
-  'settings.language.note': 'Menus, booking, the ride and safety are translated; other screens are still in English. Bisaya and Ilokano are new: tell us if something reads wrong.',
+  'settings.language.note': 'The whole app is in Filipino. Bisaya and Ilokano cover the menus, booking, the ride and safety; other screens are in English for now. Tell us if something reads wrong.',
   'settings.privacy': 'Privacy',
   'settings.privacy.sub': 'Your consent, and requests about your data',
   'settings.about': 'About',
