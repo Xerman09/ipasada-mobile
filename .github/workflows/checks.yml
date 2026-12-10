@@ -1,4 +1,4 @@
-# Runs on every push and pull request: TypeScript, ESLint and the Jest unit tests.
+# Runs on every push and pull request: TypeScript, ESLint, the translation check and the Jest unit tests.
 name: Checks
 
 on:
@@ -30,6 +30,9 @@ jobs:
 
       - name: Lint both apps
         run: npm run lint
+
+      - name: Every string has Filipino, no new hard-coded English
+        run: npm run i18n:check
 
   unit-tests:
     name: Unit tests (Jest)

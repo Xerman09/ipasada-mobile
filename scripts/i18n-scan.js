@@ -28,6 +28,7 @@ const TEXT_PROPS = new Set([
 const SAME_EVERYWHERE = new Set(['iPasada', 'iTrike', 'TODA', 'GCash', 'Maya', 'OK', 'PIN', 'SOS', 'OTP', 'QR', 'ID', 'PWD', 'Sponsored', 'STAGING',
   'YYYY-MM-DD', 'weRide', 'iRide', 'iP', 'you@example.com',
   // Example names and places in sign-up placeholders.
+  'Tier 2', 'Aa', // a level name and a text-size sample
   'Juan', 'Santos', 'Dela Cruz', 'Maria Dela Cruz', '12 Rizal St.', 'Poblacion', 'Lipa City']);
 
 function isHumanText(s) {
@@ -105,7 +106,76 @@ function scanAll() {
   return result;
 }
 
+/**
+ * Phase 34.5: every string an app shows in Filipino must have a Filipino version.
+ * Keyed text (t('key')): each key in en.ts must be in fil.ts. Text keyed by the English
+ * (tl('...'), tlNow('...'), msg('...')): each must be in text.fil.ts. Shared screens: en.ts vs fil.ts.
+ */
+function objectKeys(file) {
+  const sf = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const keys = new Set();
+  const visit = (n) => {
+    if (ts.isPropertyAssignment(n) && ts.isObjectLiteralExpression(n.parent) && (ts.isStringLiteral(n.name) || ts.isIdentifier(n.name))) keys.add(n.name.text);
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return keys;
+}
+
+function textCalls(dir) {
+  const found = new Map();
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (!['node_modules', '__tests__', 'i18n'].includes(e.name)) walk(p); continue; }
+      if (!/\.tsx?$/.test(e.name)) continue;
+      const sf = ts.createSourceFile(p, fs.readFileSync(p, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      const visit = (n) => {
+        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ['tl', 'tlNow', 'msg'].includes(n.expression.text)) {
+          const a = n.arguments[0];
+          if (a && (ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a))) {
+            const { line } = sf.getLineAndCharacterOfPosition(a.getStart(sf));
+            if (!found.has(a.text)) found.set(a.text, `${path.relative(ROOT, p).split(path.sep).join('/')}:${line + 1}`);
+          }
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(sf);
+    }
+  };
+  walk(dir);
+  return found;
+}
+
+function missingTranslations() {
+  const problems = [];
+  const pairs = [
+    ['packages/shared/src/i18n/en.ts', 'packages/shared/src/i18n/fil.ts'],
+    ['apps/customer/src/i18n/en.ts', 'apps/customer/src/i18n/fil.ts'],
+    ['apps/rider/src/i18n/en.ts', 'apps/rider/src/i18n/fil.ts'],
+  ];
+  for (const [enFile, filFile] of pairs) {
+    const fil = objectKeys(path.join(ROOT, filFile));
+    for (const k of objectKeys(path.join(ROOT, enFile))) if (!fil.has(k)) problems.push(`${filFile}: no Filipino for '${k}'`);
+  }
+  for (const app of ['customer', 'rider']) {
+    const fil = objectKeys(path.join(ROOT, `apps/${app}/src/i18n/text.fil.ts`));
+    for (const [text, where] of textCalls(path.join(ROOT, `apps/${app}/src`))) if (!fil.has(text)) problems.push(`apps/${app}/src/i18n/text.fil.ts: no Filipino for ${JSON.stringify(text)} (${where})`);
+  }
+  return problems;
+}
+
 const mode = process.argv[2];
+if (mode === '--missing-json') {
+  // For tooling: the tl()/msg() strings without Filipino, per app.
+  const out = {};
+  for (const app of ['customer', 'rider']) {
+    const fil = objectKeys(path.join(ROOT, `apps/${app}/src/i18n/text.fil.ts`));
+    out[app] = [...textCalls(path.join(ROOT, `apps/${app}/src`)).keys()].filter((t) => !fil.has(t));
+  }
+  console.log(JSON.stringify(out, null, 1));
+  process.exit(0);
+}
 const found = scanAll();
 const counts = Object.fromEntries(Object.entries(found).map(([f, h]) => [f, h.length]));
 const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -125,7 +195,12 @@ if (mode === '--baseline') {
     }
     process.exit(1);
   }
-  console.log(`i18n check passed: ${total} known strings left, none new.`);
+  const missing = missingTranslations();
+  if (missing.length) {
+    console.error('Strings with no Filipino version:\n  ' + missing.join('\n  '));
+    process.exit(1);
+  }
+  console.log(`i18n check passed: ${total} known hard-coded strings left, none new; every translated string has Filipino.`);
 } else {
   for (const [f, h] of Object.entries(found).sort(([a], [b]) => a.localeCompare(b))) {
     console.log(`\n${f} (${h.length})`);

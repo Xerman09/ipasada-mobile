@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **CI fails when a translation is missing (Phase 34.5).** `npm run i18n:check` now also checks
+  that every English key in the language files has Filipino, and that every `tl('…')` sentence
+  has a Filipino line in `text.fil.ts`; it runs on every push and pull request. Both apps are
+  down to 0 hard-coded strings, so any new English text written straight into a screen fails the
+  check. `node scripts/i18n-scan.js --missing-json` prints what still needs Filipino.
+
 - **Rider screens in Filipino (Phase 34.3).** The driver application steps, dashboard, queue
   and selfie check, boarding PIN, no-show, errand proof, active trip, earnings, wallet, bonuses,
   papers and renewals, ratings, notices, tricycle care, emergency contacts, help and support now
