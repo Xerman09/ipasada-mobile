@@ -9,7 +9,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { IncomingRideModal } from '../components/IncomingRideModal';
-import { LocaleSync } from '../i18n';
+import { LocaleSync, useTl } from '../i18n';
 // Defines the background location task at load, before anything renders.
 import { startTripTracking, stopTripTracking } from '../services/locationTask';
 import { startOfflineSync } from '../services/offlineQueue';
@@ -51,9 +51,10 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
 const WORKING_STATUSES = ['APPROVED', 'SUSPENDED', 'EXPIRED'];
 
 function Spinner() {
+  const tl = useTl();
   return (
     <View className="flex-1 items-center justify-center bg-canvas">
-      <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading" />
+      <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel={tl('Loading')} />
     </View>
   );
 }
@@ -84,6 +85,7 @@ function TripServices() {
 }
 
 function RootNavigator() {
+  const tl = useTl();
   const user = useAuthStore((s) => s.user);
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me, enabled: !!user });
   const header = useHeader();
@@ -105,14 +107,14 @@ function RootNavigator() {
             name="trip"
             options={{
               ...header,
-              title: 'Current trip',
+              title: tl('Current trip'),
             }}
           />
           <Stack.Screen
             name="queue"
             options={{
               ...header,
-              title: 'Terminal queue',
+              title: tl('Terminal queue'),
             }}
           />
           {ACCOUNT_SCREENS.map(([name, title]) => (

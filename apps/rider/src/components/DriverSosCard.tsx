@@ -4,6 +4,7 @@ import * as Location from 'expo-location';
 import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
+import { useTl } from '../i18n';
 
 /** Best available position: the phone's last GPS fix, a fresh one if quick, else the given fallback. */
 async function whereAmI(fallback: LatLng | null): Promise<LatLng> {
@@ -25,6 +26,7 @@ async function whereAmI(fallback: LatLng | null): Promise<LatLng> {
  * Slide to send, so a pocket can't trigger it.
  */
 export function DriverSosCard({ tripId, fallback }: { tripId: string; fallback: LatLng | null }) {
+  const tl = useTl();
   const [result, setResult] = useState<SosResult | null>(null);
   const sos = useMutation({
     mutationFn: async () => safetyApi.tripSos(tripId, await whereAmI(fallback)),
@@ -33,22 +35,22 @@ export function DriverSosCard({ tripId, fallback }: { tripId: string; fallback: 
 
   return (
     <View className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4">
-      <Text className="text-xs font-semibold uppercase tracking-wide text-muted">Emergency</Text>
+      <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{tl('Emergency')}</Text>
       {result ? (
         <View className="gap-2" accessibilityRole="alert">
-          <Text className="text-base font-semibold text-red-600 dark:text-red-300">SOS sent</Text>
+          <Text className="text-base font-semibold text-red-600 dark:text-red-300">{tl('SOS sent')}</Text>
           <Text className="text-sm text-ink-2">{result.message}</Text>
           <Pressable onPress={() => Linking.openURL('tel:911')} accessibilityRole="button" className="items-center rounded-xl bg-brand-crimson py-3 active:opacity-80">
-            <Text className="text-base font-semibold text-white">Call 911</Text>
+            <Text className="text-base font-semibold text-white">{tl('Call 911')}</Text>
           </Pressable>
           <Pressable onPress={() => sos.mutate()} accessibilityRole="button" className="items-center py-1">
-            <Text className="text-sm font-semibold text-red-600 dark:text-red-300">{sos.isPending ? 'Sending…' : 'Send my location again'}</Text>
+            <Text className="text-sm font-semibold text-red-600 dark:text-red-300">{sos.isPending ? tl('Sending…') : tl('Send my location again')}</Text>
           </Pressable>
         </View>
       ) : (
         <>
-          <SosSlider onTrigger={() => sos.mutate()} busy={sos.isPending} hint="Sends your location to the iPasada command center and texts your emergency contacts." />
-          <Text className="text-center text-xs text-muted">Alerts the iPasada command center with your location and texts your emergency contacts.</Text>
+          <SosSlider onTrigger={() => sos.mutate()} busy={sos.isPending} hint={tl('Sends your location to the iPasada command center and texts your emergency contacts.')} />
+          <Text className="text-center text-xs text-muted">{tl('Alerts the iPasada command center with your location and texts your emergency contacts.')}</Text>
         </>
       )}
       {sos.error && <Text className="text-sm text-red-600 dark:text-red-300">{sos.error instanceof Error && !('isAxiosError' in sos.error) ? sos.error.message : authErrorMessage(sos.error)}</Text>}

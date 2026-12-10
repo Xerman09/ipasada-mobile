@@ -5,23 +5,25 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Badge, daysUntil, Page, Row, Section, shortDate } from '../../components/account/RiderUI';
 import { RENEWABLE_LABEL } from './RenewScreen';
+import { msg, useTl } from '../../i18n';
 
 const DOC_LABEL: Record<DocumentType, string> = {
-  LTO_LICENSE: 'LTO professional license',
-  NBI_CLEARANCE: 'NBI clearance',
-  MTOP_FRANCHISE: 'MTOP franchise',
-  VEHICLE_OR: 'Vehicle OR',
-  VEHICLE_CR: 'Vehicle CR',
-  TODA_ENDORSEMENT: 'TODA endorsement letter',
+  LTO_LICENSE: msg('LTO professional license'),
+  NBI_CLEARANCE: msg('NBI clearance'),
+  MTOP_FRANCHISE: msg('MTOP franchise'),
+  VEHICLE_OR: msg('Vehicle OR'),
+  VEHICLE_CR: msg('Vehicle CR'),
+  TODA_ENDORSEMENT: msg('TODA endorsement letter'),
 };
 
 /** Expiry as a badge: red once expired, amber within 30 days. */
 function Expiry({ date }: { date: string | null | undefined }) {
+  const tl = useTl();
   const days = daysUntil(date);
   if (days === null) return null;
-  if (days < 0) return <Badge label="Expired" tone="crimson" />;
-  if (days <= 30) return <Badge label={`${days} day${days === 1 ? '' : 's'} left`} tone="amber" />;
-  return <Badge label="Valid" tone="emerald" />;
+  if (days < 0) return <Badge label={tl('Expired')} tone="crimson" />;
+  if (days <= 30) return <Badge label={days === 1 ? tl('1 day left') : tl('{days} days left', { days })} tone="amber" />;
+  return <Badge label={tl('Valid')} tone="emerald" />;
 }
 
 /**
@@ -30,6 +32,7 @@ function Expiry({ date }: { date: string | null | undefined }) {
  * renewed license, MTOP or NBI clearance counts once an admin checks it.
  */
 export function DocumentsScreen() {
+  const tl = useTl();
   const router = useRouter();
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   const progress = useQuery({ queryKey: ['onboarding-progress'], queryFn: onboardingApi.progress });
@@ -50,39 +53,39 @@ export function DocumentsScreen() {
 
   return (
     <Page>
-      <Section title="Driver">
-        <Row title="Driver code" value={profile?.driver_code ?? '—'} />
-        <Row title="License number" value={profile?.license_number ?? '—'} />
+      <Section title={tl('Driver')}>
+        <Row title={tl('Driver code')} value={profile?.driver_code ?? '—'} />
+        <Row title={tl('License number')} value={profile?.license_number ?? '—'} />
         <Row
-          title="License valid until"
+          title={tl('License valid until')}
           value={profile?.license_expiration_date ? shortDate(profile.license_expiration_date) : '—'}
           right={<Expiry date={profile?.license_expiration_date} />}
           last
         />
       </Section>
 
-      <Section title="TODA and tricycle">
+      <Section title={tl('TODA and tricycle')}>
         <Row title="TODA" value={toda ? (toda.toda_name ?? toda.toda_code) : '—'} />
-        <Row title="Body number" value={toda?.body_number ?? '—'} />
-        <Row title="Plate number" value={vehicle?.plate_number ?? '—'} />
-        <Row title="MTOP number" value={vehicle?.mtop_number ?? '—'} />
+        <Row title={tl('Body number')} value={toda?.body_number ?? '—'} />
+        <Row title={tl('Plate number')} value={vehicle?.plate_number ?? '—'} />
+        <Row title={tl('MTOP number')} value={vehicle?.mtop_number ?? '—'} />
         <Row
-          title="MTOP valid until"
+          title={tl('MTOP valid until')}
           value={vehicle?.mtop_expiration_date ? shortDate(vehicle.mtop_expiration_date) : '—'}
           right={<Expiry date={vehicle?.mtop_expiration_date} />}
           last
         />
       </Section>
 
-      <Section title="Papers on file" footer="Papers from your application, with their expiry dates. Renew them below.">
+      <Section title={tl('Papers on file')} footer={tl('Papers from your application, with their expiry dates. Renew them below.')}>
         {docs.length === 0 ? (
-          <Row title="No papers on file" last />
+          <Row title={tl('No papers on file')} last />
         ) : (
           docs.map((d, i) => (
             <Row
               key={d.id}
               icon={d.is_verified ? 'checkmark-circle-outline' : 'time-outline'}
-              title={DOC_LABEL[d.document_type] ?? d.document_type}
+              title={DOC_LABEL[d.document_type] ? tl(DOC_LABEL[d.document_type]) : d.document_type}
               subtitle={`${d.is_verified ? 'Checked' : 'Not checked yet'}${d.expiration_date ? ` · valid until ${shortDate(d.expiration_date)}` : ''}`}
               right={<Expiry date={d.expiration_date} />}
               last={i === docs.length - 1}
@@ -91,24 +94,24 @@ export function DocumentsScreen() {
         )}
       </Section>
 
-      <Section title="Renew a paper" footer="Renewed your license, MTOP or NBI clearance? Send a photo here. It counts once an admin checks it, usually within a day.">
+      <Section title={tl('Renew a paper')} footer={tl('Renewed your license, MTOP or NBI clearance? Send a photo here. It counts once an admin checks it, usually within a day.')}>
         {(renewals.data?.papers ?? []).map((p, i, all) => {
           const latest = renewals.data?.renewals.find((r) => r.document_type === p.document_type);
           return (
             <Row
               key={p.document_type}
               icon="cloud-upload-outline"
-              title={RENEWABLE_LABEL[p.document_type]}
+              title={tl(RENEWABLE_LABEL[p.document_type])}
               subtitle={
                 latest?.status === 'PENDING'
-                  ? 'Renewal being checked'
+                  ? tl('Renewal being checked')
                   : latest?.status === 'REJECTED'
-                    ? 'Last renewal not accepted: tap to see why'
+                    ? tl('Last renewal not accepted: tap to see why')
                     : p.expires_on
-                      ? `Valid until ${shortDate(p.expires_on)}`
-                      : 'No expiry date on file'
+                      ? tl('Valid until {expires_on}', { expires_on: shortDate(p.expires_on) })
+                      : tl('No expiry date on file')
               }
-              right={latest?.status === 'PENDING' ? <Badge label="Checking" tone="amber" /> : latest?.status === 'REJECTED' ? <Badge label="Not accepted" tone="crimson" /> : <Expiry date={p.expires_on} />}
+              right={latest?.status === 'PENDING' ? <Badge label={tl('Checking')} tone="amber" /> : latest?.status === 'REJECTED' ? <Badge label={tl('Not accepted')} tone="crimson" /> : <Expiry date={p.expires_on} />}
               onPress={() => router.push({ pathname: '/me/renew', params: { type: p.document_type } })}
               last={i === all.length - 1}
             />

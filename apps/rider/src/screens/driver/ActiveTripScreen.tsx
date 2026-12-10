@@ -14,7 +14,7 @@ import { PinVerificationModal } from '../../components/PinVerificationModal';
 import { mmss, useNow } from '../../hooks/useNow';
 import { useTrackingStatus } from '../../services/locationTask';
 import { dismissFailure, flush, type QueuedStep, submit, useOfflineQueue } from '../../services/offlineQueue';
-import { type StringKey, useT } from '../../i18n';
+import { type StringKey, useT, useTl } from '../../i18n';
 
 type Step = 'to_pickup' | 'waiting' | 'on_board' | 'dropped_off' | 'no_show';
 
@@ -265,15 +265,16 @@ function StopCard({
 }
 
 function TrackingLine() {
+  const tl = useTl();
   const t = useTrackingStatus();
   const now = useNow(t.lastSentAt !== null, 5000);
   if (t.problem) return <Text className="text-sm text-red-700 dark:text-red-200">{t.problem}</Text>;
-  if (t.mode === 'off') return <Text className="text-sm text-red-700 dark:text-red-200">Location is off. Turn it on so your passenger can follow the trip.</Text>;
+  if (t.mode === 'off') return <Text className="text-sm text-red-700 dark:text-red-200">{tl('Location is off. Turn it on so your passenger can follow the trip.')}</Text>;
   const ago = t.lastSentAt ? Math.round((now - t.lastSentAt) / 1000) : null;
   return (
     <Text className="text-xs text-muted">
-      {t.mode === 'background' ? 'Sharing your location, also with the app minimised.' : 'Sharing your location while the app is open.'}
-      {ago !== null ? ` Last sent ${ago < 10 ? 'just now' : `${ago}s ago`}.` : ''}
+      {t.mode === 'background' ? tl('Sharing your location, also with the app minimised.') : tl('Sharing your location while the app is open.')}
+      {ago !== null ? ' ' + (ago < 10 ? tl('Last sent just now.') : tl('Last sent {ago}s ago.', { ago })) : ''}
     </Text>
   );
 }
@@ -284,6 +285,7 @@ function TrackingLine() {
  * (offlineQueue) and the GPS is shared throughout (locationTask, started in the root layout).
  */
 export function ActiveTripScreen() {
+  const tl = useTl();
   const router = useRouter();
   const t = useT();
   const queryClient = useQueryClient();
@@ -316,17 +318,15 @@ export function ActiveTripScreen() {
     return (
       <ScrollView className="flex-1 bg-canvas" contentContainerClassName="gap-4 p-4">
         <View className="gap-3 rounded-2xl border border-brand-emerald/50 bg-brand-emerald/10 p-5">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-brand-emerald" accessibilityRole="header">
-            Trip finished
-          </Text>
+          <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-brand-emerald" accessibilityRole="header">{tl('Trip finished')}</Text>
           {summary === 'queued' ? (
             <Text className="text-base text-ink">{t('trip.finishQueued')}</Text>
           ) : (
             <>
               <Text className="text-3xl font-semibold text-ink">{peso(summary.gross_fare)}</Text>
               <Text className="text-sm text-ink-2">
-                {summary.passengers} passenger{summary.passengers === 1 ? '' : 's'} · commission {peso(summary.commission)}
-                {summary.wallet ? ` · wallet ${peso(summary.wallet.balance)}` : ''}
+                {tl(summary.passengers === 1 ? '1 passenger · commission {commission}' : '{passengers} passengers · commission {commission}', { passengers: summary.passengers, commission: peso(summary.commission) })}
+                {summary.wallet ? tl(' · wallet {balance}', { balance: peso(summary.wallet.balance) }) : ''}
               </Text>
               <Text className={`text-sm ${summary.wallet?.is_locked ? 'text-red-700 dark:text-red-200' : 'text-ink-2'}`}>{summary.message}</Text>
             </>
@@ -341,7 +341,7 @@ export function ActiveTripScreen() {
   if (trip.isLoading || (!data && trip.isFetching)) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel="Loading your trip" />
+        <ActivityIndicator color="#F59E0B" size="large" accessibilityLabel={tl('Loading your trip')} />
       </View>
     );
   }
@@ -384,7 +384,7 @@ export function ActiveTripScreen() {
       <View className="gap-1">
         <Text className="text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-brand-amber">
           {data.bookings[0]?.errand ? ERRAND_LABELS[data.bookings[0].errand.kind] : data.trip_type === 'IRIDE' ? 'iRide' : 'weRide'}
-          {data.terminal ? ` · from ${data.terminal.name}` : ''}
+          {data.terminal ? tl(' · from {name}', { name: data.terminal.name }) : ''}
         </Text>
         <TrackingLine />
       </View>
@@ -392,7 +392,9 @@ export function ActiveTripScreen() {
       {tripPending.length > 0 && (
         <View className="flex-row items-center gap-3 rounded-xl border border-brand-amber/50 bg-brand-amber/10 p-3" accessibilityRole="alert">
           <Text className="flex-1 text-sm text-ink">
-            Offline: {tripPending.length} step{tripPending.length === 1 ? '' : 's'} saved on this phone. They send by themselves when you are back online.
+            {tripPending.length === 1
+              ? tl('Offline: 1 step saved on this phone. It sends by itself when you are back online.')
+              : tl('Offline: {n} steps saved on this phone. They send by themselves when you are back online.', { n: tripPending.length })}
           </Text>
           <Pressable onPress={() => void flush()} accessibilityRole="button" className="rounded-lg bg-brand-amber px-3 py-2">
             <Text className="text-sm font-semibold text-brand-navy">{t('trip.sendNow')}</Text>
@@ -405,11 +407,11 @@ export function ActiveTripScreen() {
           key={f.step.id}
           onPress={() => dismissFailure(f.step.id)}
           accessibilityRole="alert"
-          accessibilityHint="Tap to dismiss"
+          accessibilityHint={tl('Tap to dismiss')}
           className="rounded-xl border border-brand-crimson/50 bg-brand-crimson/10 p-3"
         >
           <Text className="text-sm text-red-700 dark:text-red-100">
-            {f.step.kind === 'pickup' ? 'A boarding PIN saved offline was refused: ' : 'A step saved offline was refused: '}
+            {f.step.kind === 'pickup' ? tl('A boarding PIN saved offline was refused: ') : tl('A step saved offline was refused: ')}
             {f.message}
           </Text>
           <Text className="mt-1 text-xs text-red-700 dark:text-red-200">{t('trip.tapDismiss')}</Text>

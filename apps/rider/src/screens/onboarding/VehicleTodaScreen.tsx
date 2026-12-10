@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useTl } from '../../i18n';
 
 /** Plate formats on yellow tricycle plates: 123-ABC, 1234-AB, legacy AB-1234 (the server checks too). */
 const PLATE = /^(\d{3}[- ]?[A-Z]{3}|\d{4}[- ]?[A-Z]{2}|[A-Z]{2}[- ]?\d{4})$/;
@@ -21,6 +22,7 @@ function validForMoreThan30Days(value: string): boolean {
 
 /** Step 4: the tricycle and its MTOP franchise. The TODA was chosen in step 1. */
 export function VehicleTodaScreen() {
+  const tl = useTl();
   const router = useRouter();
   const queryClient = useQueryClient();
   const progress = useQuery({ queryKey: ['onboarding'], queryFn: onboardingApi.progress });
@@ -72,34 +74,34 @@ export function VehicleTodaScreen() {
         <View className="rounded-2xl border border-ink/10 bg-canvas p-4">
           <Text className="text-xs font-semibold uppercase tracking-wide text-muted">TODA</Text>
           <Text className="mt-1 text-base text-ink">
-            {progress.data?.toda ? `${progress.data.toda.name} · body number ${progress.data.toda.requested_body_number}` : 'Choose your TODA in step 1 first.'}
+            {progress.data?.toda ? tl('{name} · body number {requested_body_number}', { name: progress.data.toda.name, requested_body_number: progress.data.toda.requested_body_number }) : tl('Choose your TODA in step 1 first.')}
           </Text>
-          <TextLink label="Change in step 1" onPress={() => router.push('/profile')} />
+          <TextLink label={tl('Change in step 1')} onPress={() => router.push('/profile')} />
         </View>
 
         <Field
-          label="Plate number"
+          label={tl('Plate number')}
           value={plateValue}
           onChangeText={(t) => setPlate(t.toUpperCase())}
           autoCapitalize="characters"
-          placeholder="123-ABC"
-          hint={plateValue && !PLATE.test(plateValue.trim()) ? 'Use the yellow-plate format, for example 123-ABC or 1234-AB.' : undefined}
+          placeholder={tl('123-ABC')}
+          hint={plateValue && !PLATE.test(plateValue.trim()) ? tl('Use the yellow-plate format, for example 123-ABC or 1234-AB.') : undefined}
         />
-        <Field label="MTOP number" value={mtop ?? v?.mtop_number ?? ''} onChangeText={setMtop} autoCapitalize="characters" placeholder="MTOP-2026-0101" />
+        <Field label={tl('MTOP number')} value={mtop ?? v?.mtop_number ?? ''} onChangeText={setMtop} autoCapitalize="characters" placeholder={tl('MTOP-2026-0101')} />
         <Field
-          label="MTOP expiry date"
+          label={tl('MTOP expiry date')}
           value={expiryValue}
           onChangeText={setMtopExpiry}
           placeholder="YYYY-MM-DD"
           maxLength={10}
-          hint={expiryValue.length === 10 && !validForMoreThan30Days(expiryValue) ? 'Your MTOP must be valid for more than 30 days. Renew it first.' : undefined}
+          hint={expiryValue.length === 10 && !validForMoreThan30Days(expiryValue) ? tl('Your MTOP must be valid for more than 30 days. Renew it first.') : undefined}
         />
-        <Field label="Make and model (optional)" value={makeModel ?? v?.make_model ?? ''} onChangeText={setMakeModel} placeholder="Honda TMX 155" />
-        <Field label="Chassis number" value={chassis} onChangeText={(t) => setChassis(t.toUpperCase())} autoCapitalize="characters" hint="As printed on your CR." />
-        <Field label="Engine number" value={engine} onChangeText={(t) => setEngine(t.toUpperCase())} autoCapitalize="characters" hint="As printed on your CR." />
+        <Field label={tl('Make and model (optional)')} value={makeModel ?? v?.make_model ?? ''} onChangeText={setMakeModel} placeholder={tl('Honda TMX 155')} />
+        <Field label={tl('Chassis number')} value={chassis} onChangeText={(t) => setChassis(t.toUpperCase())} autoCapitalize="characters" hint={tl('As printed on your CR.')} />
+        <Field label={tl('Engine number')} value={engine} onChangeText={(t) => setEngine(t.toUpperCase())} autoCapitalize="characters" hint={tl('As printed on your CR.')} />
 
         <ErrorBox message={save.error ? authErrorMessage(save.error) : null} />
-        <PrimaryButton label="Save tricycle" busyLabel="Saving" onPress={() => save.mutate()} disabled={!valid || !progress.data?.toda} busy={save.isPending} />
+        <PrimaryButton label={tl('Save tricycle')} busyLabel={tl('Saving')} onPress={() => save.mutate()} disabled={!valid || !progress.data?.toda} busy={save.isPending} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

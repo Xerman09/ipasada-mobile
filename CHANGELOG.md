@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **Rider screens in Filipino (Phase 34.3).** The driver application steps, dashboard, queue
+  and selfie check, boarding PIN, no-show, errand proof, active trip, earnings, wallet, bonuses,
+  papers and renewals, ratings, notices, tricycle care, emergency contacts, help and support now
+  follow the rider's language (`apps/rider/src/i18n/text.fil.ts`). The Account screen also shows
+  the right language name for Bisaya and Ilokano; it used to say "English".
+
 - **Passenger screens in Filipino (Phase 34.2).** Everything a passenger sees after sign-in now
   follows their language: the welcome slides, booking map, scheduling, ratings, ride history,
   booked rides, payment methods, saved places, rewards, fare discounts, help, support, privacy,

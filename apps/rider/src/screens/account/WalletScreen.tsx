@@ -5,15 +5,15 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Badge, Empty, Page, peso, Pill, Section, shortDate } from '../../components/account/RiderUI';
 import { TopUpCard } from '../../components/account/TopUpCard';
-import { useT } from '../../i18n';
+import { msg, useT, useTl } from '../../i18n';
 
 const TYPE_LABEL: Record<string, string> = {
-  TOPUP: 'Top-up',
-  COMMISSION: 'Commission',
-  EARNING: 'Earning',
-  PENALTY: 'Penalty',
-  REFUND: 'Refund',
-  INCENTIVE: 'Bonus',
+  TOPUP: msg('Top-up'),
+  COMMISSION: msg('Commission'),
+  EARNING: msg('Earning'),
+  PENALTY: msg('Penalty'),
+  REFUND: msg('Refund'),
+  INCENTIVE: msg('Bonus'),
 };
 
 /**
@@ -21,6 +21,7 @@ const TYPE_LABEL: Record<string, string> = {
  * commission fixed, a goodwill credit) are marked and show the reason they gave.
  */
 export function WalletScreen() {
+  const tl = useTl();
   const t = useT();
   // Refreshes while a GCash / Maya top-up waits for the gateway to confirm it.
   const wallet = useQuery({ queryKey: ['wallet'], queryFn: driverApi.wallet, refetchInterval: (q) => (q.state.data?.pending_top_ups?.length ? 5000 : false) });
@@ -70,7 +71,7 @@ export function WalletScreen() {
                 <View className="flex-row items-center gap-3">
                   <Ionicons name={adjustment ? 'construct-outline' : amount >= 0 ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} size={18} className={adjustment ? 'text-amber-600 dark:text-amber-300' : 'text-muted'} />
                   <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink" numberOfLines={1}>
-                    {adjustment ? t('wallet.adjustment') : (TYPE_LABEL[tx.type] ?? tx.description ?? tx.type)}
+                    {adjustment ? t('wallet.adjustment') : (TYPE_LABEL[tx.type] ? tl(TYPE_LABEL[tx.type]) : (tx.description ?? tx.type))}
                   </Text>
                   <Text className={`font-jakarta-bold text-[15px] ${amount >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-300'}`}>
                     {amount >= 0 ? '+' : '−'}

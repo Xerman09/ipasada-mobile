@@ -4,17 +4,19 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@itrike/shared';
+import { msg, useTl } from '../../i18n';
 
 const DOCUMENTS: { type: DocumentType; label: string; hint: string; expires: boolean; optional?: boolean }[] = [
-  { type: 'LTO_LICENSE', label: 'Driver’s license', hint: 'Front of your LTO professional license', expires: true },
-  { type: 'NBI_CLEARANCE', label: 'NBI clearance', hint: 'Your current NBI clearance', expires: true },
-  { type: 'MTOP_FRANCHISE', label: 'MTOP franchise', hint: 'Motorized Tricycle Operator’s Permit', expires: true },
-  { type: 'VEHICLE_OR', label: 'Official Receipt (OR)', hint: 'LTO registration receipt of your tricycle', expires: false },
-  { type: 'VEHICLE_CR', label: 'Certificate of Registration (CR)', hint: 'LTO CR of your tricycle', expires: false },
-  { type: 'TODA_ENDORSEMENT', label: 'TODA endorsement letter', hint: 'Optional: your president can endorse you in the app instead', expires: false, optional: true },
+  { type: 'LTO_LICENSE', label: msg('Driver’s license'), hint: msg('Front of your LTO professional license'), expires: true },
+  { type: 'NBI_CLEARANCE', label: msg('NBI clearance'), hint: msg('Your current NBI clearance'), expires: true },
+  { type: 'MTOP_FRANCHISE', label: msg('MTOP franchise'), hint: msg('Motorized Tricycle Operator’s Permit'), expires: true },
+  { type: 'VEHICLE_OR', label: msg('Official Receipt (OR)'), hint: msg('LTO registration receipt of your tricycle'), expires: false },
+  { type: 'VEHICLE_CR', label: msg('Certificate of Registration (CR)'), hint: msg('LTO CR of your tricycle'), expires: false },
+  { type: 'TODA_ENDORSEMENT', label: msg('TODA endorsement letter'), hint: msg('Optional: your president can endorse you in the app instead'), expires: false, optional: true },
 ];
 
 function DocumentRow({ doc, uploadedOn, onUploaded }: { doc: (typeof DOCUMENTS)[number]; uploadedOn?: string; onUploaded: () => void }) {
+  const tl = useTl();
   const [open, setOpen] = useState(false);
   const [photo, setPhoto] = useState<PhotoSource | null>(null);
   const [expiry, setExpiry] = useState('');
@@ -54,10 +56,10 @@ function DocumentRow({ doc, uploadedOn, onUploaded }: { doc: (typeof DOCUMENTS)[
         </View>
         <View className="flex-1">
           <Text className="text-base font-medium text-ink">
-            {doc.label}
-            {doc.optional ? ' (optional)' : ''}
+            {tl(doc.label)}
+            {doc.optional ? tl(' (optional)') : ''}
           </Text>
-          <Text className="text-sm text-muted">{uploadedOn ? `Uploaded ${new Date(uploadedOn).toLocaleDateString()} · tap to replace` : doc.hint}</Text>
+          <Text className="text-sm text-muted">{uploadedOn ? tl('Uploaded {toLocaleDateString} · tap to replace', { toLocaleDateString: new Date(uploadedOn).toLocaleDateString() }) : tl(doc.hint)}</Text>
         </View>
         <Text className="text-lg text-faint">{open ? '⌄' : '›'}</Text>
       </Pressable>
@@ -65,29 +67,29 @@ function DocumentRow({ doc, uploadedOn, onUploaded }: { doc: (typeof DOCUMENTS)[
       {open && (
         <View className="gap-3 pl-10">
           {photo ? (
-            <Image source={{ uri: photo.uri }} className="h-40 w-full rounded-xl" resizeMode="contain" accessibilityLabel={`${doc.label} photo`} />
+            <Image source={{ uri: photo.uri }} className="h-40 w-full rounded-xl" resizeMode="contain" accessibilityLabel={tl('{label} photo', { label: tl(doc.label) })} />
           ) : (
             <View className="flex-row gap-3">
               <Pressable onPress={() => pick('camera')} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-ink/20 py-3 active:opacity-70">
-                <Text className="text-sm font-medium text-ink">Take photo</Text>
+                <Text className="text-sm font-medium text-ink">{tl('Take photo')}</Text>
               </Pressable>
               <Pressable onPress={() => pick('library')} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-ink/20 py-3 active:opacity-70">
-                <Text className="text-sm font-medium text-ink">From gallery</Text>
+                <Text className="text-sm font-medium text-ink">{tl('From gallery')}</Text>
               </Pressable>
             </View>
           )}
           {doc.expires && (
             <Field
-              label="Expiry date on the document"
+              label={tl('Expiry date on the document')}
               value={expiry}
               onChangeText={setExpiry}
               placeholder="YYYY-MM-DD"
               maxLength={10}
-              hint={expiry.length === 10 && !isFutureDate(expiry) ? 'This document must still be valid.' : undefined}
+              hint={expiry.length === 10 && !isFutureDate(expiry) ? tl('This document must still be valid.') : undefined}
             />
           )}
           <ErrorBox message={pickError ?? (upload.error ? authErrorMessage(upload.error) : null)} />
-          <PrimaryButton label="Upload" busyLabel="Uploading" onPress={() => upload.mutate()} disabled={!ready} busy={upload.isPending} />
+          <PrimaryButton label={tl('Upload')} busyLabel={tl('Uploading')} onPress={() => upload.mutate()} disabled={!ready} busy={upload.isPending} />
         </View>
       )}
     </View>
@@ -96,6 +98,7 @@ function DocumentRow({ doc, uploadedOn, onUploaded }: { doc: (typeof DOCUMENTS)[
 
 /** Step 3: photos of the compliance documents, stored in the private vault. */
 export function DocumentUploadScreen() {
+  const tl = useTl();
   const queryClient = useQueryClient();
   const progress = useQuery({ queryKey: ['onboarding'], queryFn: onboardingApi.progress });
 
@@ -111,7 +114,7 @@ export function DocumentUploadScreen() {
 
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="gap-4 p-5">
-      <Text className="text-sm text-ink-2">Clear photos of each document. They are stored encrypted. Only iPasada reviewers can open them; your TODA president sees which documents you sent and when they expire.</Text>
+      <Text className="text-sm text-ink-2">{tl('Clear photos of each document. They are stored encrypted. Only iPasada reviewers can open them; your TODA president sees which documents you sent and when they expire.')}</Text>
       <View className="overflow-hidden rounded-2xl border border-ink/10 bg-canvas">
         {DOCUMENTS.map((doc) => (
           <DocumentRow key={doc.type} doc={doc} uploadedOn={uploaded.get(doc.type)} onUploaded={() => queryClient.invalidateQueries({ queryKey: ['onboarding'] })} />

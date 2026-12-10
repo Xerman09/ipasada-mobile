@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { mmss, useNow } from '../hooks/useNow';
+import { useTl } from '../i18n';
 
 const PENALTY = 25;
 
@@ -27,6 +28,7 @@ export function NoShowButton({
   waitEndsAt: string | null;
   onDone: (message: string) => void;
 }) {
+  const tl = useTl();
   const [confirming, setConfirming] = useState(false);
   const queryClient = useQueryClient();
   const endsAt = waitEndsAt ? Date.parse(waitEndsAt) : null;
@@ -62,13 +64,11 @@ export function NoShowButton({
   if (confirming) {
     return (
       <View className="gap-2 rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3" accessibilityRole="alert">
-        <Text className="text-sm text-ink">
-          Mark {passengerName} as a no-show? They pay a ₱{PENALTY} penalty. Only do this if you are at the pickup point and they have not come.
-        </Text>
+        <Text className="text-sm text-ink">{tl('Mark {passengerName} as a no-show? They pay a ₱{PENALTY} penalty. Only do this if you are at the pickup point and they have not come.', { passengerName, PENALTY })}</Text>
         {mark.error && <Text className="text-sm text-red-700 dark:text-red-200">{errorText(mark.error)}</Text>}
         <View className="flex-row gap-2">
           <Pressable onPress={() => mark.mutate()} disabled={mark.isPending} accessibilityRole="button" className="flex-1 items-center rounded-xl bg-brand-crimson py-3">
-            <Text className="text-sm font-semibold text-white">{mark.isPending ? 'Checking…' : 'Mark no-show'}</Text>
+            <Text className="text-sm font-semibold text-white">{mark.isPending ? tl('Checking…') : tl('Mark no-show')}</Text>
           </Pressable>
           <Pressable
             onPress={() => {
@@ -79,7 +79,7 @@ export function NoShowButton({
             accessibilityRole="button"
             className="flex-1 items-center rounded-xl border border-ink/20 py-3"
           >
-            <Text className="text-sm font-semibold text-ink">Keep waiting</Text>
+            <Text className="text-sm font-semibold text-ink">{tl('Keep waiting')}</Text>
           </Pressable>
         </View>
       </View>
@@ -92,11 +92,11 @@ export function NoShowButton({
       disabled={!open}
       accessibilityRole="button"
       accessibilityState={{ disabled: !open }}
-      accessibilityLabel={open ? `${passengerName} did not show up` : 'No-show, available after the 5-minute wait'}
+      accessibilityLabel={open ? tl('{passengerName} did not show up', { passengerName }) : tl('No-show, available after the 5-minute wait')}
       className={`items-center rounded-xl border py-3 ${open ? 'border-brand-crimson/60' : 'border-ink/10'}`}
     >
       <Text className={`text-sm font-semibold ${open ? 'text-red-700 dark:text-red-200' : 'text-faint'}`}>
-        {left === null ? 'No-show opens 5 min after your arrival is sent' : open ? `${passengerName} didn't show up` : `No-show available in ${mmss(left)}`}
+        {left === null ? tl('No-show opens 5 min after your arrival is sent') : open ? tl('{passengerName} didn\'t show up', { passengerName }) : tl('No-show available in {left}', { left: mmss(left) })}
       </Text>
     </Pressable>
   );

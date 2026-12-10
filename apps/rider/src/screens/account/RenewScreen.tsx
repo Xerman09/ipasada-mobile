@@ -8,11 +8,12 @@ import { ActivityIndicator, Image, Pressable, TextInput, View } from 'react-nati
 import { Text } from '@itrike/shared';
 
 import { Badge, daysUntil, Page, Pill, Section, shortDate } from '../../components/account/RiderUI';
+import { msg, useTl } from '../../i18n';
 
 export const RENEWABLE_LABEL: Record<RenewableType, string> = {
-  LTO_LICENSE: 'Driver’s license',
-  MTOP_FRANCHISE: 'MTOP franchise',
-  NBI_CLEARANCE: 'NBI clearance',
+  LTO_LICENSE: msg('Driver’s license'),
+  MTOP_FRANCHISE: msg('MTOP franchise'),
+  NBI_CLEARANCE: msg('NBI clearance'),
 };
 
 /**
@@ -20,6 +21,7 @@ export const RENEWABLE_LABEL: Record<RenewableType, string> = {
  * admin approves it; if the paper had put the account on hold, approval lets the driver work again.
  */
 export function RenewScreen() {
+  const tl = useTl();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { type: raw } = useLocalSearchParams<{ type?: string }>();
@@ -68,61 +70,59 @@ export function RenewScreen() {
   return (
     <Page>
       <View className="gap-1 px-1">
-        <Text className="font-jakarta-extrabold text-[20px] text-ink">{RENEWABLE_LABEL[type]}</Text>
+        <Text className="font-jakarta-extrabold text-[20px] text-ink">{tl(RENEWABLE_LABEL[type])}</Text>
         <Text className={`font-jakarta text-[14px] ${days !== null && days < 0 ? 'text-red-600 dark:text-red-300' : 'text-muted'}`}>
-          {current ? `${days !== null && days < 0 ? 'Expired' : 'Valid until'} ${shortDate(current)}` : 'No expiry date on file'}
+          {current ? (days !== null && days < 0 ? tl('Expired {date}', { date: shortDate(current) }) : tl('Valid until {date}', { date: shortDate(current) })) : tl('No expiry date on file')}
         </Text>
       </View>
 
       {latest?.status === 'PENDING' && (
         <View className="flex-row items-start gap-3 rounded-2xl p-4" style={{ backgroundColor: 'rgba(245,158,11,0.15)' }}>
           <Ionicons name="time-outline" size={20} className="text-amber-600 dark:text-amber-300" />
-          <Text className="flex-1 font-jakarta text-[14px] leading-5 text-ink-2">
-            Your renewal (valid until {latest.expiration_date ? shortDate(latest.expiration_date) : '—'}) is being checked. Sending another one replaces it.
-          </Text>
+          <Text className="flex-1 font-jakarta text-[14px] leading-5 text-ink-2">{tl('Your renewal (valid until {expiration_date}) is being checked. Sending another one replaces it.', { expiration_date: latest.expiration_date ? shortDate(latest.expiration_date) : '—' })}</Text>
         </View>
       )}
       {latest?.status === 'REJECTED' && (
         <View className="gap-1 rounded-2xl p-4" style={{ backgroundColor: 'rgba(220,38,38,0.18)' }}>
-          <Text className="font-jakarta-bold text-[15px] text-red-600 dark:text-red-300">Your last renewal wasn’t accepted</Text>
+          <Text className="font-jakarta-bold text-[15px] text-red-600 dark:text-red-300">{tl('Your last renewal wasn’t accepted')}</Text>
           {latest.rejection_reason && <Text className="font-jakarta text-[14px] leading-5 text-ink-2">{latest.rejection_reason}</Text>}
         </View>
       )}
 
-      <Section title="The renewed paper" footer="Take a clear photo of the whole paper in good light. It is stored encrypted, and only iPasada staff who check papers can open it.">
+      <Section title={tl('The renewed paper')} footer={tl('Take a clear photo of the whole paper in good light. It is stored encrypted, and only iPasada staff who check papers can open it.')}>
         <View className="gap-4 p-4">
           <View className="gap-1.5">
-            <Text className="font-jakarta-semibold text-[14px] text-ink-2">Valid until (as printed)</Text>
+            <Text className="font-jakarta-semibold text-[14px] text-ink-2">{tl('Valid until (as printed)')}</Text>
             <TextInput
               value={validUntil}
               onChangeText={setValidUntil}
               placeholder="YYYY-MM-DD"
               placeholderTextColor="#64748B"
               keyboardType="numbers-and-punctuation"
-              accessibilityLabel="Valid until"
+              accessibilityLabel={tl('Valid until')}
               className="rounded-xl border border-ink/15 px-4 py-3 font-jakarta text-base text-ink"
             />
-            {validUntil.trim() !== '' && !dateOk && <Text className="font-jakarta text-[12px] text-red-600 dark:text-red-300">Use a future date as YYYY-MM-DD, for example 2029-03-15.</Text>}
+            {validUntil.trim() !== '' && !dateOk && <Text className="font-jakarta text-[12px] text-red-600 dark:text-red-300">{tl('Use a future date as YYYY-MM-DD, for example 2029-03-15.')}</Text>}
           </View>
           {photo ? (
             <View className="gap-2">
-              <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.4, borderRadius: 12 }} resizeMode="cover" accessibilityLabel="Your renewed paper" />
+              <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.4, borderRadius: 12 }} resizeMode="cover" accessibilityLabel={tl('Your renewed paper')} />
               <Pressable onPress={() => setPhoto(null)} accessibilityRole="button" className="self-start">
-                <Text className="font-jakarta-semibold text-[14px] text-amber-700 dark:text-amber-300">Take it again</Text>
+                <Text className="font-jakarta-semibold text-[14px] text-amber-700 dark:text-amber-300">{tl('Take it again')}</Text>
               </Pressable>
             </View>
           ) : (
             <View className="gap-2">
-              <Pill label="Take a photo" variant="secondary" onPress={() => pick('camera')} />
-              <Pill label="Choose from gallery" variant="secondary" onPress={() => pick('library')} />
+              <Pill label={tl('Take a photo')} variant="secondary" onPress={() => pick('camera')} />
+              <Pill label={tl('Choose from gallery')} variant="secondary" onPress={() => pick('library')} />
             </View>
           )}
         </View>
       </Section>
 
       {error && <Text className="px-1 font-jakarta text-[14px] text-red-600 dark:text-red-300">{error}</Text>}
-      <Pill label={send.isPending ? 'Sending…' : 'Send for checking'} onPress={() => send.mutate()} disabled={!dateOk || !photo || send.isPending} />
-      {latest?.status === 'APPROVED' && <Badge label={`Last renewal approved ${latest.reviewed_at ? shortDate(latest.reviewed_at) : ''}`} tone="emerald" />}
+      <Pill label={send.isPending ? tl('Sending…') : tl('Send for checking')} onPress={() => send.mutate()} disabled={!dateOk || !photo || send.isPending} />
+      {latest?.status === 'APPROVED' && <Badge label={tl('Last renewal approved {reviewed_at}', { reviewed_at: latest.reviewed_at ? shortDate(latest.reviewed_at) : '' })} tone="emerald" />}
     </Page>
   );
 }

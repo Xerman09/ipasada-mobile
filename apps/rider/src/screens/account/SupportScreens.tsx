@@ -6,26 +6,28 @@ import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
 import { Badge, Empty, Page, Pill, Section, shortDate } from '../../components/account/RiderUI';
+import { msg, useTl } from '../../i18n';
 
 const CATEGORIES: { id: SupportCategory; label: string }[] = [
-  { id: 'RIDE_ISSUE', label: 'Problem with a trip' },
-  { id: 'LOST_ITEM', label: 'Passenger left something' },
-  { id: 'PAYMENT', label: 'Wallet or commission' },
-  { id: 'SAFETY', label: 'Safety concern' },
-  { id: 'ACCOUNT', label: 'Account or papers' },
-  { id: 'OTHER', label: 'Something else' },
+  { id: 'RIDE_ISSUE', label: msg('Problem with a trip') },
+  { id: 'LOST_ITEM', label: msg('Passenger left something') },
+  { id: 'PAYMENT', label: msg('Wallet or commission') },
+  { id: 'SAFETY', label: msg('Safety concern') },
+  { id: 'ACCOUNT', label: msg('Account or papers') },
+  { id: 'OTHER', label: msg('Something else') },
 ];
 const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Record<SupportCategory, string>;
 const TRIP_TOPICS: SupportCategory[] = ['RIDE_ISSUE', 'LOST_ITEM', 'PAYMENT', 'SAFETY'];
 
 const STATUS: Record<SupportTicket['status'], { label: string; tone: 'amber' | 'neutral' | 'emerald' }> = {
-  OPEN: { label: 'Waiting for reply', tone: 'amber' },
-  IN_PROGRESS: { label: 'We’re on it', tone: 'neutral' },
-  RESOLVED: { label: 'Resolved', tone: 'emerald' },
+  OPEN: { label: msg('Waiting for reply'), tone: 'amber' },
+  IN_PROGRESS: { label: msg('We’re on it'), tone: 'neutral' },
+  RESOLVED: { label: msg('Resolved'), tone: 'emerald' },
 };
 
 /** /me/support/new: POST /me/support-tickets, optionally about one passenger on a recent trip. */
 export function NewSupportRequestScreen() {
+  const tl = useTl();
   const router = useRouter();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ category?: SupportCategory }>();
@@ -50,7 +52,7 @@ export function NewSupportRequestScreen() {
 
   return (
     <Page>
-      <Section title="What is it about?">
+      <Section title={tl('What is it about?')}>
         <View className="flex-row flex-wrap gap-2 p-4">
           {CATEGORIES.map((c) => {
             const on = c.id === category;
@@ -63,7 +65,7 @@ export function NewSupportRequestScreen() {
                 className={`rounded-full border px-3.5 py-2 ${on ? 'border-brand-amber bg-brand-amber/15' : 'border-ink/15'}`}
               >
                 <Text className={`font-jakarta-semibold text-[14px] ${on ? 'text-amber-800 dark:text-amber-300' : 'text-ink-2'}`}>
-                  {c.label}
+                  {tl(c.label)}
                 </Text>
               </Pressable>
             );
@@ -72,13 +74,13 @@ export function NewSupportRequestScreen() {
       </Section>
 
       {aboutTrip && (
-        <Section title="Which passenger? (optional)">
+        <Section title={tl('Which passenger? (optional)')}>
           {trips.isLoading ? (
             <View className="items-start p-4">
               <ActivityIndicator color="#F59E0B" />
             </View>
           ) : passengers.length === 0 ? (
-            <Text className="p-4 font-jakarta text-[14px] text-muted">No recent trips.</Text>
+            <Text className="p-4 font-jakarta text-[14px] text-muted">{tl('No recent trips.')}</Text>
           ) : (
             passengers.map((p, i) => {
               const on = p.id === bookingId;
@@ -93,7 +95,7 @@ export function NewSupportRequestScreen() {
                   <View className="flex-1">
                     <Text className="font-jakarta-semibold text-[15px] text-ink">{p.passenger.name}</Text>
                     <Text className="font-jakarta text-[13px] text-muted">
-                      {p.at ? shortDate(p.at) : 'Trip'} · ₱{p.fare}
+                      {p.at ? shortDate(p.at) : tl('Trip')} · ₱{p.fare}
                     </Text>
                   </View>
                   <View className={`rounded-full border-2 ${on ? 'border-brand-amber bg-brand-amber' : 'border-line-strong'}`} style={{ width: 22, height: 22 }} />
@@ -104,16 +106,16 @@ export function NewSupportRequestScreen() {
         </Section>
       )}
 
-      <Section title="Tell us what happened">
+      <Section title={tl('Tell us what happened')}>
         <View className="p-4">
           <TextInput
             value={message}
             onChangeText={setMessage}
             multiline
             maxLength={2000}
-            placeholder="Include times, places and anything that helps us look into it."
+            placeholder={tl('Include times, places and anything that helps us look into it.')}
             placeholderTextColor="#64748B"
-            accessibilityLabel="Message"
+            accessibilityLabel={tl('Message')}
             textAlignVertical="top"
             className="rounded-xl border border-ink/15 px-4 py-3 font-jakarta text-base text-ink"
             style={{ minHeight: 140 }}
@@ -121,15 +123,16 @@ export function NewSupportRequestScreen() {
         </View>
       </Section>
 
-      {category === 'SAFETY' && <Text className="px-1 font-jakarta text-[13px] leading-5 text-red-600 dark:text-red-300">If anyone is in danger now, call 911 first.</Text>}
+      {category === 'SAFETY' && <Text className="px-1 font-jakarta text-[13px] leading-5 text-red-600 dark:text-red-300">{tl('If anyone is in danger now, call 911 first.')}</Text>}
       {error && <Text className="px-1 font-jakarta text-[14px] text-red-600 dark:text-red-300">{error}</Text>}
-      <Pill label={send.isPending ? 'Sending…' : 'Send to support'} onPress={() => send.mutate()} disabled={!category || message.trim().length < 10 || send.isPending} />
+      <Pill label={send.isPending ? tl('Sending…') : tl('Send to support')} onPress={() => send.mutate()} disabled={!category || message.trim().length < 10 || send.isPending} />
     </Page>
   );
 }
 
 /** /me/support: the driver's requests and iPasada's replies. */
 export function SupportRequestsScreen() {
+  const tl = useTl();
   const router = useRouter();
   const tickets = useQuery({ queryKey: ['support-tickets'], queryFn: supportApi.list });
 
@@ -145,30 +148,30 @@ export function SupportRequestsScreen() {
   return (
     <Page>
       {tickets.isError ? (
-        <Empty icon="cloud-offline-outline" title="Couldn’t load your requests" body={authErrorMessage(tickets.error)} />
+        <Empty icon="cloud-offline-outline" title={tl('Couldn’t load your requests')} body={authErrorMessage(tickets.error)} />
       ) : list.length === 0 ? (
-        <Empty icon="chatbubbles-outline" title="No requests yet" body="Questions and problems you send to iPasada support show here, with our replies." />
+        <Empty icon="chatbubbles-outline" title={tl('No requests yet')} body={tl('Questions and problems you send to iPasada support show here, with our replies.')} />
       ) : (
         list.map((t) => (
           <View key={t.id} className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4">
             <View className="flex-row items-center justify-between gap-2">
-              <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{LABEL[t.category] ?? t.category}</Text>
-              <Badge label={STATUS[t.status].label} tone={STATUS[t.status].tone} />
+              <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{LABEL[t.category] ? tl(LABEL[t.category]) : t.category}</Text>
+              <Badge label={tl(STATUS[t.status].label)} tone={STATUS[t.status].tone} />
             </View>
-            <Text className="font-jakarta text-[13px] text-faint">Sent {shortDate(t.created_at)}</Text>
+            <Text className="font-jakarta text-[13px] text-faint">{tl('Sent {created_at}', { created_at: shortDate(t.created_at) })}</Text>
             <Text className="font-jakarta text-[14px] leading-5 text-ink-2" numberOfLines={4}>
               {t.message}
             </Text>
             {t.reply && (
               <View className="mt-1 gap-1 rounded-xl p-3" style={{ backgroundColor: 'rgba(245,158,11,0.12)' }}>
-                <Text className="font-jakarta-bold text-[13px] text-amber-700 dark:text-amber-300">iPasada support{t.replied_at ? ` · ${shortDate(t.replied_at)}` : ''}</Text>
+                <Text className="font-jakarta-bold text-[13px] text-amber-700 dark:text-amber-300">{tl('iPasada support{replied_at}', { replied_at: t.replied_at ? ` · ${shortDate(t.replied_at)}` : '' })}</Text>
                 <Text className="font-jakarta text-[14px] leading-5 text-ink">{t.reply}</Text>
               </View>
             )}
           </View>
         ))
       )}
-      <Pill label="New request" variant="secondary" onPress={() => router.push('/me/support/new')} />
+      <Pill label={tl('New request')} variant="secondary" onPress={() => router.push('/me/support/new')} />
     </Page>
   );
 }

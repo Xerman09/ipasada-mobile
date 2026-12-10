@@ -8,16 +8,16 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Badge, ConfirmSheet, daysUntil, Page, peso, Row, Section } from '../components/account/RiderUI';
-import { useLocale, useT } from '../i18n';
+import { LANGUAGES, msg, useLocale, useT, useTl } from '../i18n';
 
 const STATUS: Record<string, { label: string; tone: 'emerald' | 'amber' | 'crimson' | 'neutral' }> = {
-  APPROVED: { label: 'Approved', tone: 'emerald' },
-  SUSPENDED: { label: 'Suspended', tone: 'crimson' },
-  EXPIRED: { label: 'Documents expired', tone: 'crimson' },
-  DRAFT: { label: 'Application not sent', tone: 'neutral' },
-  SUBMITTED: { label: 'Waiting for your TODA', tone: 'amber' },
-  ENDORSED_BY_TODA: { label: 'Waiting for iPasada', tone: 'amber' },
-  REJECTED: { label: 'Sent back for changes', tone: 'crimson' },
+  APPROVED: { label: msg('Approved'), tone: 'emerald' },
+  SUSPENDED: { label: msg('Suspended'), tone: 'crimson' },
+  EXPIRED: { label: msg('Documents expired'), tone: 'crimson' },
+  DRAFT: { label: msg('Application not sent'), tone: 'neutral' },
+  SUBMITTED: { label: msg('Waiting for your TODA'), tone: 'amber' },
+  ENDORSED_BY_TODA: { label: msg('Waiting for iPasada'), tone: 'amber' },
+  REJECTED: { label: msg('Sent back for changes'), tone: 'crimson' },
 };
 
 /** Warn this many days before the license or MTOP expires. */
@@ -34,6 +34,7 @@ function appVersion() {
  * sign-out. In English or Filipino (Account → Language).
  */
 export function AccountScreen() {
+  const tl = useTl();
   const router = useRouter();
   const t = useT();
   const locale = useLocale();
@@ -96,7 +97,7 @@ export function AccountScreen() {
             {profile?.driver_code ? ` · ${profile.driver_code}` : ''}
           </Text>
           <View className="mt-1 flex-row flex-wrap gap-1.5">
-            {status && <Badge label={status.label} tone={status.tone} icon={status.tone === 'emerald' ? 'shield-checkmark' : undefined} />}
+            {status && <Badge label={tl(status.label)} tone={status.tone} icon={status.tone === 'emerald' ? 'shield-checkmark' : undefined} />}
             {ratings.data?.average != null && <Badge label={`${ratings.data.average.toFixed(2)} ★`} tone="amber" />}
           </View>
         </View>
@@ -175,7 +176,7 @@ export function AccountScreen() {
       </Section>
 
       <Section title={t('account.section.app')}>
-        <Row icon="language-outline" title={t('account.language')} value={locale === 'fil' ? 'Filipino' : 'English'} onPress={go('/me/language')} />
+        <Row icon="language-outline" title={t('account.language')} value={LANGUAGES.find((l) => l.id === locale)?.label} onPress={go('/me/language')} />
         <Row icon="document-outline" title={t('account.terms')} onPress={go({ pathname: '/me/legal', params: { doc: 'terms' } })} />
         <Row icon="finger-print-outline" title={t('account.privacy')} onPress={go({ pathname: '/me/legal', params: { doc: 'privacy' } })} last />
       </Section>
@@ -184,7 +185,7 @@ export function AccountScreen() {
         <Row icon="log-out-outline" title={t('account.signout')} destructive onPress={() => setConfirmOut(true)} last />
       </Section>
 
-      <Text className="text-center font-jakarta text-[12px] text-faint">iPasada Rider {appVersion()}</Text>
+      <Text className="text-center font-jakarta text-[12px] text-faint">{tl('iPasada Rider {appVersion}', { appVersion: appVersion() })}</Text>
 
       <ConfirmSheet
         visible={confirmOut}

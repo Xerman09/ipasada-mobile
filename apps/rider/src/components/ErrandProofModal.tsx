@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTl } from '../i18n';
 
 const peso = (n: number) => `₱${n.toFixed(2)}`;
 
@@ -24,6 +25,7 @@ export function ErrandProofModal({
   onDone: (note: string) => void;
   onClose: () => void;
 }) {
+  const tl = useTl();
   const errand = booking.errand!;
   const pabili = errand.kind === 'PABILI';
   const [photo, setPhoto] = useState<PhotoSource | null>(null);
@@ -86,58 +88,58 @@ export function ErrandProofModal({
           <View className="flex-row items-start justify-between gap-3">
             <View className="flex-1 gap-1">
               <Text className="text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-brand-amber" accessibilityRole="header">
-                {pabili ? 'Pabili' : 'Padala'} · proof
+                {pabili ? tl('Pabili · proof') : tl('Padala · proof')}
               </Text>
               <Text className="text-2xl font-semibold text-ink">{title}</Text>
               <Text className="text-sm text-ink-2">{hint}</Text>
             </View>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} className="rounded-full p-1 active:bg-ink/10">
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={tl('Close')} hitSlop={12} className="rounded-full p-1 active:bg-ink/10">
               <Ionicons name="close" size={26} className="text-ink" />
             </Pressable>
           </View>
 
           {errand.items && (
             <View className="gap-1 rounded-xl bg-ink/10 p-3">
-              <Text className="text-xs font-semibold uppercase tracking-wide text-ink-2">{pabili ? 'To buy' : 'Parcel'}</Text>
+              <Text className="text-xs font-semibold uppercase tracking-wide text-ink-2">{pabili ? tl('To buy') : tl('Parcel')}</Text>
               <Text className="text-base text-ink">{errand.items}</Text>
-              {pabili && errand.budget != null && <Text className="text-sm text-amber-700 dark:text-brand-amber">Budget up to {peso(errand.budget)}</Text>}
+              {pabili && errand.budget != null && <Text className="text-sm text-amber-700 dark:text-brand-amber">{tl('Budget up to {budget}', { budget: peso(errand.budget) })}</Text>}
             </View>
           )}
 
           {photo ? (
             <View className="gap-2">
-              <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.3, borderRadius: 12 }} resizeMode="cover" accessibilityLabel="Your proof photo" />
+              <Image source={{ uri: photo.uri }} style={{ width: '100%', aspectRatio: 1.3, borderRadius: 12 }} resizeMode="cover" accessibilityLabel={tl('Your proof photo')} />
               <Pressable onPress={() => void pick('camera')} accessibilityRole="button" className="items-center rounded-xl border border-ink/20 py-3 active:bg-ink/10">
-                <Text className="text-base font-semibold text-ink">Retake photo</Text>
+                <Text className="text-base font-semibold text-ink">{tl('Retake photo')}</Text>
               </Pressable>
             </View>
           ) : (
             <View className="flex-row gap-2">
               <Pressable onPress={() => void pick('camera')} accessibilityRole="button" className="flex-1 items-center gap-1 rounded-xl bg-brand-amber py-4 active:opacity-80">
                 <Ionicons name="camera" size={22} color="#0F172A" />
-                <Text className="text-base font-semibold text-brand-navy">Take photo</Text>
+                <Text className="text-base font-semibold text-brand-navy">{tl('Take photo')}</Text>
               </Pressable>
               <Pressable onPress={() => void pick('library')} accessibilityRole="button" className="flex-1 items-center gap-1 rounded-xl border border-ink/20 py-4 active:bg-ink/10">
                 <Ionicons name="images-outline" size={22} className="text-ink" />
-                <Text className="text-base font-semibold text-ink">From gallery</Text>
+                <Text className="text-base font-semibold text-ink">{tl('From gallery')}</Text>
               </Pressable>
             </View>
           )}
 
           {needsCost && (
             <View className="gap-1.5">
-              <Text className="text-sm font-medium text-ink">Total on the receipt (₱)</Text>
+              <Text className="text-sm font-medium text-ink">{tl('Total on the receipt (₱)')}</Text>
               <TextInput
                 value={cost}
                 onChangeText={setCost}
                 keyboardType="decimal-pad"
                 placeholder="0.00"
                 placeholderTextColor="#94A3B8"
-                accessibilityLabel="Total on the receipt in pesos"
+                accessibilityLabel={tl('Total on the receipt in pesos')}
                 className="rounded-xl border border-ink/20 bg-ink/5 px-4 py-3 text-lg text-ink"
               />
               {overBudget && (
-                <Text className="text-sm text-red-700 dark:text-red-200">More than the budget of {peso(errand.budget!)}. Message the passenger before buying.</Text>
+                <Text className="text-sm text-red-700 dark:text-red-200">{tl('More than the budget of {budget}. Message the passenger before buying.', { budget: peso(errand.budget!) })}</Text>
               )}
             </View>
           )}
@@ -155,9 +157,9 @@ export function ErrandProofModal({
             accessibilityState={{ disabled: !ready || busy }}
             className={`items-center rounded-xl py-4 ${ready && !busy ? 'bg-brand-amber' : 'bg-brand-amber/40'} active:opacity-80`}
           >
-            {busy ? <ActivityIndicator color="#0F172A" /> : <Text className="text-base font-semibold text-brand-navy">Send proof</Text>}
+            {busy ? <ActivityIndicator color="#0F172A" /> : <Text className="text-base font-semibold text-brand-navy">{tl('Send proof')}</Text>}
           </Pressable>
-          <Text className="text-center text-xs text-muted">Photos need a connection and are kept private for disputes.</Text>
+          <Text className="text-center text-xs text-muted">{tl('Photos need a connection and are kept private for disputes.')}</Text>
         </ScrollView>
       </SafeAreaView>
     </Modal>

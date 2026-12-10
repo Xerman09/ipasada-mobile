@@ -4,9 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Empty, Page, Section, shortDate } from '../../components/account/RiderUI';
+import { useTl } from '../../i18n';
 
 /** GET /driver/ratings: the average, a 5-to-1 star breakdown and passengers' latest comments (anonymous). */
 export function RatingsScreen() {
+  const tl = useTl();
   const ratings = useQuery({ queryKey: ['driver-ratings'], queryFn: driverApi.ratings });
 
   if (ratings.isLoading) {
@@ -19,7 +21,7 @@ export function RatingsScreen() {
   if (ratings.isError || !ratings.data) {
     return (
       <Page>
-        <Empty icon="cloud-offline-outline" title="Couldn’t load your ratings" body={authErrorMessage(ratings.error)} />
+        <Empty icon="cloud-offline-outline" title={tl('Couldn’t load your ratings')} body={authErrorMessage(ratings.error)} />
       </Page>
     );
   }
@@ -28,7 +30,7 @@ export function RatingsScreen() {
   if (total === 0) {
     return (
       <Page>
-        <Empty icon="star-outline" title="No ratings yet" body="Passengers can rate you after you drop them off. Be on time and drive safely." />
+        <Empty icon="star-outline" title={tl('No ratings yet')} body={tl('Passengers can rate you after you drop them off. Be on time and drive safely.')} />
       </Page>
     );
   }
@@ -58,7 +60,7 @@ export function RatingsScreen() {
         </View>
       </View>
 
-      <Section title="What passengers said" footer="Passengers stay anonymous. A low average or a 1-star rating may lead your TODA or iPasada to talk with you.">
+      <Section title={tl('What passengers said')} footer={tl('Passengers stay anonymous. A low average or a 1-star rating may lead your TODA or iPasada to talk with you.')}>
         {recent.map((r, i) => (
           <View key={`${r.created_at}-${i}`} className={`gap-1 px-4 py-3 ${i === recent.length - 1 ? '' : 'border-b border-ink/10'}`}>
             <View className="flex-row items-center justify-between">
@@ -69,7 +71,7 @@ export function RatingsScreen() {
               </View>
               <Text className="font-jakarta text-[12px] text-faint">{shortDate(r.created_at)}</Text>
             </View>
-            <Text className={`font-jakarta text-[14px] leading-5 ${r.comment ? 'text-ink-2' : 'text-faint'}`}>{r.comment ?? 'No comment.'}</Text>
+            <Text className={`font-jakarta text-[14px] leading-5 ${r.comment ? 'text-ink-2' : 'text-faint'}`}>{r.comment ?? tl('No comment.')}</Text>
           </View>
         ))}
       </Section>

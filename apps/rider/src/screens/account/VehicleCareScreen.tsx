@@ -6,14 +6,15 @@ import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
 import { Badge, Empty, Page, peso, Pill, Section, shortDate } from '../../components/account/RiderUI';
+import { msg, useTl } from '../../i18n';
 
 const input = 'rounded-xl border border-ink/15 px-4 py-3 font-jakarta text-base text-ink';
 
 const STATE: Record<VehicleCareItem['state'], { label: string; tone: 'neutral' | 'amber' | 'emerald' | 'crimson' }> = {
-  UNSET: { label: 'Not set', tone: 'neutral' },
+  UNSET: { label: msg('Not set'), tone: 'neutral' },
   OK: { label: 'OK', tone: 'emerald' },
-  SOON: { label: 'Due soon', tone: 'amber' },
-  OVERDUE: { label: 'Overdue', tone: 'crimson' },
+  SOON: { label: msg('Due soon'), tone: 'amber' },
+  OVERDUE: { label: msg('Overdue'), tone: 'crimson' },
 };
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -39,6 +40,7 @@ function everyLine(i: VehicleCareItem): string | null {
 
 /** One reminder; tap to change how often, when it was last done, or mark it done today. */
 function CareRow({ item, last, latestKm }: { item: VehicleCareItem; last: boolean; latestKm: number | null }) {
+  const tl = useTl();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [everyDays, setEveryDays] = useState(item.every_days?.toString() ?? '');
@@ -78,7 +80,7 @@ function CareRow({ item, last, latestKm }: { item: VehicleCareItem; last: boolea
       <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} className="gap-1 px-4 py-3.5">
         <View className="flex-row items-center gap-2">
           <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">{item.label}</Text>
-          <Badge label={s.label} tone={s.tone} />
+          <Badge label={tl(s.label)} tone={s.tone} />
           <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} className="text-muted" />
         </View>
         <Text className="font-jakarta text-[13px] text-ink-2">{dueLine(item)}</Text>
@@ -88,21 +90,21 @@ function CareRow({ item, last, latestKm }: { item: VehicleCareItem; last: boolea
       {open && (
         <View className="gap-3 px-4 pb-4">
           {registration ? (
-            <TextInput value={dueOn} onChangeText={setDueOn} placeholder="Next registration date, e.g. 2027-03-15" placeholderTextColor="#64748B" accessibilityLabel="Next registration date" className={input} />
+            <TextInput value={dueOn} onChangeText={setDueOn} placeholder={tl('Next registration date, e.g. 2027-03-15')} placeholderTextColor="#64748B" accessibilityLabel={tl('Next registration date')} className={input} />
           ) : (
             <>
               <View className="flex-row gap-2">
-                <TextInput value={everyDays} onChangeText={setEveryDays} keyboardType="number-pad" placeholder="Every … days" placeholderTextColor="#64748B" accessibilityLabel="Every how many days" className={`${input} flex-1`} />
-                <TextInput value={everyKm} onChangeText={setEveryKm} keyboardType="number-pad" placeholder="Every … km" placeholderTextColor="#64748B" accessibilityLabel="Every how many kilometres" className={`${input} flex-1`} />
+                <TextInput value={everyDays} onChangeText={setEveryDays} keyboardType="number-pad" placeholder={tl('Every … days')} placeholderTextColor="#64748B" accessibilityLabel={tl('Every how many days')} className={`${input} flex-1`} />
+                <TextInput value={everyKm} onChangeText={setEveryKm} keyboardType="number-pad" placeholder={tl('Every … km')} placeholderTextColor="#64748B" accessibilityLabel={tl('Every how many kilometres')} className={`${input} flex-1`} />
               </View>
-              <TextInput value={lastDone} onChangeText={setLastDone} placeholder="Last done, e.g. 2026-11-15" placeholderTextColor="#64748B" accessibilityLabel="Date last done" className={input} />
-              <TextInput value={odometer} onChangeText={setOdometer} keyboardType="number-pad" placeholder="Odometer now (km, optional)" placeholderTextColor="#64748B" accessibilityLabel="Odometer reading now" className={input} />
+              <TextInput value={lastDone} onChangeText={setLastDone} placeholder={tl('Last done, e.g. 2026-11-15')} placeholderTextColor="#64748B" accessibilityLabel={tl('Date last done')} className={input} />
+              <TextInput value={odometer} onChangeText={setOdometer} keyboardType="number-pad" placeholder={tl('Odometer now (km, optional)')} placeholderTextColor="#64748B" accessibilityLabel={tl('Odometer reading now')} className={input} />
             </>
           )}
           {error ? <Text className="font-jakarta text-[13px] text-red-600 dark:text-red-300">{authErrorMessage(error)}</Text> : null}
-          <Pill label={done.isPending ? 'Saving…' : registration ? 'Renewed today' : 'Done today'} onPress={() => done.mutate()} disabled={done.isPending} />
-          <Pill label={save.isPending ? 'Saving…' : 'Save changes'} onPress={() => save.mutate()} disabled={save.isPending} variant="secondary" />
-          {item.kind === 'OTHER' && <Pill label="Remove reminder" onPress={() => remove.mutate()} disabled={remove.isPending} variant="danger" />}
+          <Pill label={done.isPending ? tl('Saving…') : registration ? tl('Renewed today') : tl('Done today')} onPress={() => done.mutate()} disabled={done.isPending} />
+          <Pill label={save.isPending ? tl('Saving…') : tl('Save changes')} onPress={() => save.mutate()} disabled={save.isPending} variant="secondary" />
+          {item.kind === 'OTHER' && <Pill label={tl('Remove reminder')} onPress={() => remove.mutate()} disabled={remove.isPending} variant="danger" />}
         </View>
       )}
     </View>
@@ -114,6 +116,7 @@ function CareRow({ item, last, latestKm }: { item: VehicleCareItem; last: boolea
  * fuel log. Reminders also come as a push notification three days (or 100 km) before.
  */
 export function VehicleCareScreen() {
+  const tl = useTl();
   const queryClient = useQueryClient();
   const care = useQuery({ queryKey: ['vehicle-care'], queryFn: driverApi.vehicleCare });
   const [day, setDay] = useState<0 | 1>(0);
@@ -157,7 +160,7 @@ export function VehicleCareScreen() {
   if (care.isError || !care.data) {
     return (
       <Page>
-        <Empty icon="cloud-offline-outline" title="Couldn’t load tricycle care" body={authErrorMessage(care.error)} />
+        <Empty icon="cloud-offline-outline" title={tl('Couldn’t load tricycle care')} body={authErrorMessage(care.error)} />
       </Page>
     );
   }
@@ -165,18 +168,18 @@ export function VehicleCareScreen() {
 
   return (
     <Page>
-      <Section title="Reminders" footer="We remind you three days (or 100 km) before each one is due. Distance comes from the odometer readings in your fuel log.">
+      <Section title={tl('Reminders')} footer={tl('We remind you three days (or 100 km) before each one is due. Distance comes from the odometer readings in your fuel log.')}>
         {items.map((item, i) => (
           <CareRow key={`${item.id}:${item.last_done_on}:${item.fixed_due_on}:${item.every_days}:${item.every_km}`} item={item} last={i === items.length - 1} latestKm={fuel.latest_km} />
         ))}
       </Section>
 
-      <Section title="Add your own reminder">
+      <Section title={tl('Add your own reminder')}>
         <View className="gap-3 p-4">
-          <TextInput value={label} onChangeText={setLabel} maxLength={60} placeholder="e.g. Chain and sprocket" placeholderTextColor="#64748B" accessibilityLabel="Reminder name" className={input} />
-          <TextInput value={labelDays} onChangeText={setLabelDays} keyboardType="number-pad" placeholder="Every … days" placeholderTextColor="#64748B" accessibilityLabel="Every how many days" className={input} />
+          <TextInput value={label} onChangeText={setLabel} maxLength={60} placeholder={tl('e.g. Chain and sprocket')} placeholderTextColor="#64748B" accessibilityLabel={tl('Reminder name')} className={input} />
+          <TextInput value={labelDays} onChangeText={setLabelDays} keyboardType="number-pad" placeholder={tl('Every … days')} placeholderTextColor="#64748B" accessibilityLabel={tl('Every how many days')} className={input} />
           {addItem.error ? <Text className="font-jakarta text-[13px] text-red-600 dark:text-red-300">{authErrorMessage(addItem.error)}</Text> : null}
-          <Pill label={addItem.isPending ? 'Adding…' : 'Add reminder'} onPress={() => addItem.mutate()} disabled={addItem.isPending || label.trim() === ''} variant="secondary" />
+          <Pill label={addItem.isPending ? tl('Adding…') : tl('Add reminder')} onPress={() => addItem.mutate()} disabled={addItem.isPending || label.trim() === ''} variant="secondary" />
         </View>
       </Section>
 
@@ -193,7 +196,7 @@ export function VehicleCareScreen() {
         ))}
       </View>
 
-      <Section title="Log a fill-up" footer="Add the odometer reading to see km per litre and distance-based reminders.">
+      <Section title={tl('Log a fill-up')} footer={tl('Add the odometer reading to see km per litre and distance-based reminders.')}>
         <View className="gap-3 p-4">
           <View className="flex-row gap-2" accessibilityRole="tablist">
             {(['Today', 'Yesterday'] as const).map((l, d) => (
@@ -209,17 +212,17 @@ export function VehicleCareScreen() {
             ))}
           </View>
           <View className="flex-row gap-2">
-            <TextInput value={liters} onChangeText={setLiters} keyboardType="decimal-pad" placeholder="Litres" placeholderTextColor="#64748B" accessibilityLabel="Litres" className={`${input} flex-1`} />
-            <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="Paid (₱)" placeholderTextColor="#64748B" accessibilityLabel="Amount paid in pesos" className={`${input} flex-1`} />
+            <TextInput value={liters} onChangeText={setLiters} keyboardType="decimal-pad" placeholder={tl('Litres')} placeholderTextColor="#64748B" accessibilityLabel={tl('Litres')} className={`${input} flex-1`} />
+            <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder={tl('Paid (₱)')} placeholderTextColor="#64748B" accessibilityLabel={tl('Amount paid in pesos')} className={`${input} flex-1`} />
           </View>
-          <TextInput value={odometer} onChangeText={setOdometer} keyboardType="number-pad" placeholder="Odometer (km, optional)" placeholderTextColor="#64748B" accessibilityLabel="Odometer reading" className={input} />
+          <TextInput value={odometer} onChangeText={setOdometer} keyboardType="number-pad" placeholder={tl('Odometer (km, optional)')} placeholderTextColor="#64748B" accessibilityLabel={tl('Odometer reading')} className={input} />
           {addFuel.error ? <Text className="font-jakarta text-[13px] text-red-600 dark:text-red-300">{authErrorMessage(addFuel.error)}</Text> : null}
-          <Pill label={addFuel.isPending ? 'Saving…' : 'Save fill-up'} onPress={() => addFuel.mutate()} disabled={addFuel.isPending || !num(liters) || !num(amount)} />
+          <Pill label={addFuel.isPending ? tl('Saving…') : tl('Save fill-up')} onPress={() => addFuel.mutate()} disabled={addFuel.isPending || !num(liters) || !num(amount)} />
         </View>
       </Section>
 
       {logs.length > 0 && (
-        <Section title="Recent fill-ups">
+        <Section title={tl('Recent fill-ups')}>
           {logs.map((f, i) => (
             <View key={f.id} className={`flex-row items-center gap-3 px-4 py-3 ${i === logs.length - 1 ? '' : 'border-b border-ink/10'}`}>
               <View className="flex-1">
@@ -230,7 +233,7 @@ export function VehicleCareScreen() {
                   {f.liters.toFixed(2)} L{f.odometer_km != null ? ` · ${km(f.odometer_km)}` : ''}
                 </Text>
               </View>
-              <Pressable onPress={() => removeFuel.mutate(f.id)} accessibilityRole="button" accessibilityLabel={`Remove the fill-up on ${shortDate(f.filled_on)}`} hitSlop={12}>
+              <Pressable onPress={() => removeFuel.mutate(f.id)} accessibilityRole="button" accessibilityLabel={tl('Remove the fill-up on {filled_on}', { filled_on: shortDate(f.filled_on) })} hitSlop={12}>
                 <Ionicons name="trash-outline" size={18} className="text-muted" />
               </Pressable>
             </View>

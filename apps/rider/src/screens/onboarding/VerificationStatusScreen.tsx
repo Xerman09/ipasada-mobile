@@ -3,34 +3,36 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { msg, useTl } from '../../i18n';
 
 /** The stage names used by the checklist, from the backend's verification_status. */
 const STAGES: Record<string, { stage: string; title: string; body: string; tone: string }> = {
-  DRAFT: { stage: 'DRAFT', title: 'Finish your application', body: 'Complete the 4 steps below, then send your application to your TODA.', tone: 'bg-slate-500' },
-  REJECTED: { stage: 'NEEDS_CHANGES', title: 'Your application needs changes', body: 'Fix what was asked below, then send it again.', tone: 'bg-brand-crimson' },
-  SUBMITTED: { stage: 'PENDING_VETTING', title: 'Waiting for your TODA president', body: 'Your TODA president is reviewing your application. This page updates on its own.', tone: 'bg-brand-amber' },
-  ENDORSED_BY_TODA: { stage: 'TODA_ENDORSED', title: 'Endorsed by your TODA', body: 'An iPasada administrator gives the final approval. You can drive once approved.', tone: 'bg-brand-sky' },
-  APPROVED: { stage: 'APPROVED_ACTIVE', title: 'You are approved', body: 'Opening your driver dashboard…', tone: 'bg-brand-emerald' },
+  DRAFT: { stage: 'DRAFT', title: msg('Finish your application'), body: msg('Complete the 4 steps below, then send your application to your TODA.'), tone: 'bg-slate-500' },
+  REJECTED: { stage: 'NEEDS_CHANGES', title: msg('Your application needs changes'), body: msg('Fix what was asked below, then send it again.'), tone: 'bg-brand-crimson' },
+  SUBMITTED: { stage: 'PENDING_VETTING', title: msg('Waiting for your TODA president'), body: msg('Your TODA president is reviewing your application. This page updates on its own.'), tone: 'bg-brand-amber' },
+  ENDORSED_BY_TODA: { stage: 'TODA_ENDORSED', title: msg('Endorsed by your TODA'), body: msg('An iPasada administrator gives the final approval. You can drive once approved.'), tone: 'bg-brand-sky' },
+  APPROVED: { stage: 'APPROVED_ACTIVE', title: msg('You are approved'), body: msg('Opening your driver dashboard…'), tone: 'bg-brand-emerald' },
 };
 
 const DOCUMENT_NAMES: Record<string, string> = {
-  LTO_LICENSE: 'license',
-  NBI_CLEARANCE: 'NBI clearance',
+  LTO_LICENSE: msg('license'),
+  NBI_CLEARANCE: msg('NBI clearance'),
   MTOP_FRANCHISE: 'MTOP',
   VEHICLE_OR: 'OR',
   VEHICLE_CR: 'CR',
-  TODA_ENDORSEMENT: 'TODA endorsement',
+  TODA_ENDORSEMENT: msg('TODA endorsement'),
 };
 
 const STEPS: { gate: 'profile' | 'kyc' | 'documents' | 'vehicle'; label: string; detail: string; href: Href }[] = [
-  { gate: 'profile', label: 'Profile', detail: 'Personal details, license and TODA', href: '/profile' },
-  { gate: 'kyc', label: 'Selfie check', detail: 'A live selfie and a photo of your license', href: '/liveness' },
-  { gate: 'documents', label: 'Documents', detail: 'License, NBI clearance, MTOP, OR and CR', href: '/documents' },
-  { gate: 'vehicle', label: 'Tricycle', detail: 'Plate, MTOP and engine details', href: '/vehicle' },
+  { gate: 'profile', label: msg('Profile'), detail: msg('Personal details, license and TODA'), href: '/profile' },
+  { gate: 'kyc', label: msg('Selfie check'), detail: msg('A live selfie and a photo of your license'), href: '/liveness' },
+  { gate: 'documents', label: msg('Documents'), detail: msg('License, NBI clearance, MTOP, OR and CR'), href: '/documents' },
+  { gate: 'vehicle', label: msg('Tricycle'), detail: msg('Plate, MTOP and engine details'), href: '/vehicle' },
 ];
 
 /** Status hub for applying drivers: where the application stands and what is left to do. */
 export function VerificationStatusScreen() {
+  const tl = useTl();
   const router = useRouter();
   const queryClient = useQueryClient();
   const signOut = useAuthStore((s) => s.signOut);
@@ -74,18 +76,16 @@ export function VerificationStatusScreen() {
     >
       <View className="gap-2 rounded-2xl border border-ink/10 bg-canvas p-4">
         <Text className={`self-start rounded-full px-2.5 py-0.5 text-xs font-semibold text-ink ${stage.tone}`}>{stage.stage.replace('_', ' ')}</Text>
-        <Text className="text-xl font-semibold text-ink">{stage.title}</Text>
-        <Text className="text-sm text-ink-2">{stage.body}</Text>
+        <Text className="text-xl font-semibold text-ink">{tl(stage.title)}</Text>
+        <Text className="text-sm text-ink-2">{tl(stage.body)}</Text>
         {status === 'REJECTED' && progress.data?.rejection_reason && (
           <View className="mt-1 rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-200">Reason</Text>
+            <Text className="text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-200">{tl('Reason')}</Text>
             <Text className="mt-1 text-sm text-red-700 dark:text-red-100">{progress.data.rejection_reason}</Text>
           </View>
         )}
         {progress.data?.toda && (
-          <Text className="text-sm text-muted">
-            {progress.data.toda.name} · requested body number {progress.data.toda.requested_body_number}
-          </Text>
+          <Text className="text-sm text-muted">{tl('{name} · requested body number {requested_body_number}', { name: progress.data.toda.name, requested_body_number: progress.data.toda.requested_body_number })}</Text>
         )}
       </View>
 
@@ -98,18 +98,18 @@ export function VerificationStatusScreen() {
               onPress={() => router.push(step.href)}
               disabled={!editable}
               accessibilityRole="button"
-              accessibilityLabel={`Step ${i + 1}, ${step.label}, ${done ? 'done' : 'to do'}`}
+              accessibilityLabel={done ? tl('Step {n}, {label}, done', { n: i + 1, label: tl(step.label) }) : tl('Step {n}, {label}, to do', { n: i + 1, label: tl(step.label) })}
               className={`flex-row items-center gap-3 px-4 py-4 active:bg-ink/5 ${i > 0 ? 'border-t border-ink/10' : ''}`}
             >
               <View className={`h-8 w-8 items-center justify-center rounded-full ${done ? 'bg-brand-emerald' : 'border-2 border-line-strong'}`}>
                 <Text className={`text-sm font-bold ${done ? 'text-white' : 'text-muted'}`}>{done ? '✓' : i + 1}</Text>
               </View>
               <View className="flex-1">
-                <Text className="text-base font-medium text-ink">{step.label}</Text>
+                <Text className="text-base font-medium text-ink">{tl(step.label)}</Text>
                 <Text className="text-sm text-muted">
                   {step.gate === 'documents' && !done && progress.data?.missing_documents.length
-                    ? `Missing: ${progress.data.missing_documents.map((d) => DOCUMENT_NAMES[d] ?? d).join(', ')}`
-                    : step.detail}
+                    ? tl('Missing: {value}', { value: progress.data.missing_documents.map((d) => (DOCUMENT_NAMES[d] ? tl(DOCUMENT_NAMES[d]) : d)).join(', ') })
+                    : tl(step.detail)}
                 </Text>
               </View>
               {editable && <Text className="text-lg text-faint">›</Text>}
@@ -122,17 +122,17 @@ export function VerificationStatusScreen() {
         <>
           <ErrorBox message={submit.error ? authErrorMessage(submit.error) : null} />
           <PrimaryButton
-            label={status === 'REJECTED' ? 'Send application again' : 'Send application to my TODA'}
-            busyLabel="Sending"
+            label={status === 'REJECTED' ? tl('Send application again') : tl('Send application to my TODA')}
+            busyLabel={tl('Sending')}
             onPress={() => submit.mutate()}
             disabled={!allDone}
             busy={submit.isPending}
           />
-          {!allDone && <Text className="text-center text-sm text-muted">Finish all 4 steps to send your application.</Text>}
+          {!allDone && <Text className="text-center text-sm text-muted">{tl('Finish all 4 steps to send your application.')}</Text>}
         </>
       )}
 
-      <TextLink label="Sign out" onPress={signOut} />
+      <TextLink label={tl('Sign out')} onPress={signOut} />
     </ScrollView>
   );
 }

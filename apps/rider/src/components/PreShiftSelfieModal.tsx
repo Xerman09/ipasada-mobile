@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Modal, Platform, Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTl } from '../i18n';
 
 /**
  * Gate 6 (Task 9.5): a live front-camera selfie taken at the terminal before joining the queue.
@@ -24,6 +25,7 @@ export function PreShiftSelfieModal({
   onClose: () => void;
   onConfirm: (selfie: PhotoSource) => void;
 }) {
+  const tl = useTl();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
@@ -46,23 +48,19 @@ export function PreShiftSelfieModal({
     <Modal visible={visible} animationType="slide" onRequestClose={close} presentationStyle="fullScreen">
       <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
         <View className="flex-row items-center justify-between px-5 py-3">
-          <Text className="text-lg font-semibold text-ink" accessibilityRole="header">
-            Pre-shift selfie
-          </Text>
+          <Text className="text-lg font-semibold text-ink" accessibilityRole="header">{tl('Pre-shift selfie')}</Text>
           <Pressable onPress={close} accessibilityRole="button" hitSlop={10}>
-            <Text className="text-base font-semibold text-amber-700 dark:text-brand-amber">Cancel</Text>
+            <Text className="text-base font-semibold text-amber-700 dark:text-brand-amber">{tl('Cancel')}</Text>
           </Pressable>
         </View>
 
         <View className="flex-1 gap-4 px-5 pb-5">
-          <Text className="text-sm text-ink-2">
-            Take a selfie at {terminalName} to start your shift. It is matched with your license photo, so face the camera in good light without a cap or sunglasses.
-          </Text>
+          <Text className="text-sm text-ink-2">{tl('Take a selfie at {terminalName} to start your shift. It is matched with your license photo, so face the camera in good light without a cap or sunglasses.', { terminalName })}</Text>
 
           {/* Fixed height: a flexible box grows to the video's own size on web and pushes the buttons off screen. */}
           <View className="h-96 items-center justify-center overflow-hidden rounded-3xl bg-black">
             {selfie ? (
-              <Image source={{ uri: selfie.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Your selfie" />
+              <Image source={{ uri: selfie.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel={tl('Your selfie')} />
             ) : !permission ? (
               <ActivityIndicator color="#F59E0B" />
             ) : permission.granted ? (
@@ -71,15 +69,15 @@ export function PreShiftSelfieModal({
               <View className="items-center gap-3 p-6">
                 <Text className="text-center text-sm text-ink-2">
                   {!blocked
-                    ? 'iPasada Rider needs the camera for your pre-shift selfie.'
+                    ? tl('iPasada Rider needs the camera for your pre-shift selfie.')
                     : Platform.OS === 'web'
-                      ? 'Camera access is blocked. Allow the camera for this site in your browser settings, then reload the page.'
-                      : 'Camera access is turned off for iPasada Rider. Turn it on in settings, then come back.'}
+                      ? tl('Camera access is blocked. Allow the camera for this site in your browser settings, then reload the page.')
+                      : tl('Camera access is turned off for iPasada Rider. Turn it on in settings, then come back.')}
                 </Text>
                 {!blocked ? (
-                  <PrimaryButton label="Allow camera" onPress={requestPermission} />
+                  <PrimaryButton label={tl('Allow camera')} onPress={requestPermission} />
                 ) : (
-                  Platform.OS !== 'web' && <PrimaryButton label="Open settings" onPress={() => Linking.openSettings()} />
+                  Platform.OS !== 'web' && <PrimaryButton label={tl('Open settings')} onPress={() => Linking.openSettings()} />
                 )}
               </View>
             )}
@@ -89,14 +87,14 @@ export function PreShiftSelfieModal({
 
           {selfie ? (
             <View className="mt-auto gap-2">
-              <PrimaryButton label="Join the queue" busyLabel="Checking your selfie" onPress={() => onConfirm(selfie)} busy={busy} />
+              <PrimaryButton label={tl('Join the queue')} busyLabel={tl('Checking your selfie')} onPress={() => onConfirm(selfie)} busy={busy} />
               <Pressable onPress={() => setSelfie(null)} disabled={busy} accessibilityRole="button" className="items-center py-2">
-                <Text className="text-sm font-semibold text-amber-700 dark:text-brand-amber">Retake selfie</Text>
+                <Text className="text-sm font-semibold text-amber-700 dark:text-brand-amber">{tl('Retake selfie')}</Text>
               </Pressable>
             </View>
           ) : (
             <View className="mt-auto">
-              <PrimaryButton label="Take selfie" onPress={take} disabled={!permission?.granted || !ready} />
+              <PrimaryButton label={tl('Take selfie')} onPress={take} disabled={!permission?.granted || !ready} />
             </View>
           )}
         </View>

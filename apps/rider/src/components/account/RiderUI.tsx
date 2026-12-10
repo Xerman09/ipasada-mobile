@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTl } from '../../i18n';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -152,16 +153,17 @@ export function ConfirmSheet({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const tl = useTl();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <Pressable className="flex-1 justify-end bg-black/50" onPress={onCancel} accessibilityRole="button" accessibilityLabel="Close">
+      <Pressable className="flex-1 justify-end bg-black/50" onPress={onCancel} accessibilityRole="button" accessibilityLabel={tl('Close')}>
         <Pressable className="gap-3 rounded-t-3xl bg-surface px-5 pt-6" style={{ paddingBottom: insets.bottom + 20 }} onPress={(e) => e.stopPropagation()}>
           <Text className="font-jakarta-extrabold text-[20px] text-ink">{title}</Text>
           {body && <Text className="font-jakarta text-[15px] leading-[22px] text-ink-2">{body}</Text>}
           <View className="mt-3 gap-3">
-            <Pill label={busy ? 'Please wait…' : confirmLabel} onPress={onConfirm} disabled={busy} variant="danger" />
-            <Pill label="Cancel" onPress={onCancel} variant="secondary" />
+            <Pill label={busy ? tl('Please wait…') : confirmLabel} onPress={onConfirm} disabled={busy} variant="danger" />
+            <Pill label={tl('Cancel')} onPress={onCancel} variant="secondary" />
           </View>
         </Pressable>
       </Pressable>

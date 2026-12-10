@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@itrike/shared';
+import { useTl } from '../../i18n';
 
 /** Name parts saved at sign-up; older accounts only have a full name, split at the last space. */
 function nameParts(user: AuthUser): { first: string; middle: string; last: string } {
@@ -49,6 +50,7 @@ interface ProfileFormProps {
 }
 
 function ProfileForm({ todas, initial }: ProfileFormProps) {
+  const tl = useTl();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -91,11 +93,11 @@ function ProfileForm({ todas, initial }: ProfileFormProps) {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
-        <Field label="First name" value={first} onChangeText={setFirst} autoComplete="given-name" textContentType="givenName" />
-        <Field label="Middle name (optional)" value={middle} onChangeText={setMiddle} autoComplete="additional-name" textContentType="middleName" />
-        <Field label="Last name" value={last} onChangeText={setLast} autoComplete="family-name" textContentType="familyName" />
+        <Field label={tl('First name')} value={first} onChangeText={setFirst} autoComplete="given-name" textContentType="givenName" />
+        <Field label={tl('Middle name (optional)')} value={middle} onChangeText={setMiddle} autoComplete="additional-name" textContentType="middleName" />
+        <Field label={tl('Last name')} value={last} onChangeText={setLast} autoComplete="family-name" textContentType="familyName" />
         <Field
-          label="Email (optional)"
+          label={tl('Email (optional)')}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -103,23 +105,23 @@ function ProfileForm({ todas, initial }: ProfileFormProps) {
           placeholder="you@example.com"
         />
         <Field
-          label="Driver’s license number"
+          label={tl('Driver’s license number')}
           value={license}
           onChangeText={(v) => setLicense(v.toUpperCase())}
           autoCapitalize="characters"
           placeholder="N01-23-456789"
         />
         <Field
-          label="License expiry date"
+          label={tl('License expiry date')}
           value={expiry}
           onChangeText={setExpiry}
           placeholder="YYYY-MM-DD"
           maxLength={10}
-          hint={expiry.length === 10 && !isFutureDate(expiry) ? 'Your license must still be valid. Use YYYY-MM-DD.' : undefined}
+          hint={expiry.length === 10 && !isFutureDate(expiry) ? tl('Your license must still be valid. Use YYYY-MM-DD.') : undefined}
         />
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-ink-2">Your TODA</Text>
+          <Text className="text-sm font-medium text-ink-2">{tl('Your TODA')}</Text>
           {todas.map((t) => (
             <Pressable
               key={t.id}
@@ -137,16 +139,16 @@ function ProfileForm({ todas, initial }: ProfileFormProps) {
         </View>
 
         <Field
-          label="Body number"
+          label={tl('Body number')}
           value={body}
           onChangeText={(v) => setBody(v.toUpperCase())}
           autoCapitalize="characters"
           placeholder="T-021"
-          hint="The number painted on your tricycle. Your TODA president confirms it."
+          hint={tl('The number painted on your tricycle. Your TODA president confirms it.')}
         />
 
         <ErrorBox message={save.error ? authErrorMessage(save.error) : null} />
-        <PrimaryButton label="Save and continue" busyLabel="Saving" onPress={() => save.mutate()} disabled={!valid} busy={save.isPending} />
+        <PrimaryButton label={tl('Save and continue')} busyLabel={tl('Saving')} onPress={() => save.mutate()} disabled={!valid} busy={save.isPending} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

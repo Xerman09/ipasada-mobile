@@ -2,6 +2,7 @@ import { driverApi, type DriverTripSummary } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 import { Text } from '@itrike/shared';
+import { useTl } from '../i18n';
 
 const STATUS_STYLE: Record<string, string> = {
   COMPLETED: 'bg-brand-emerald',
@@ -10,6 +11,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 function TripRow({ trip }: { trip: DriverTripSummary }) {
+  const tl = useTl();
   const fare = trip.bookings.filter((b) => b.status === 'COMPLETED').reduce((sum, b) => sum + b.fare, 0);
   const when = trip.completed_at ?? trip.started_at;
 
@@ -22,11 +24,11 @@ function TripRow({ trip }: { trip: DriverTripSummary }) {
         </Text>
       </View>
       <Text className="mt-1 text-sm text-ink-2">
-        {trip.bookings.map((b) => b.passenger.name).join(', ') || 'No passengers'} · {when ? new Date(when).toLocaleString() : 'Not started'}
+        {trip.bookings.map((b) => b.passenger.name).join(', ') || tl('No passengers')} · {when ? new Date(when).toLocaleString() : tl('Not started')}
       </Text>
       <View className="mt-2 flex-row justify-between">
-        <Text className="text-sm text-muted">Fares ₱{fare.toFixed(2)}</Text>
-        {trip.commission !== null && <Text className="text-sm text-muted">Commission ₱{trip.commission.toFixed(2)}</Text>}
+        <Text className="text-sm text-muted">{tl('Fares ₱{fare}', { fare: fare.toFixed(2) })}</Text>
+        {trip.commission !== null && <Text className="text-sm text-muted">{tl('Commission ₱{commission}', { commission: trip.commission.toFixed(2) })}</Text>}
       </View>
     </View>
   );
@@ -34,6 +36,7 @@ function TripRow({ trip }: { trip: DriverTripSummary }) {
 
 /** The driver's recent trips. Passenger details are hidden 24 hours after a ride. */
 export function TripsScreen() {
+  const tl = useTl();
   const trips = useQuery({ queryKey: ['driver-trips'], queryFn: () => driverApi.trips() });
 
   if (trips.isLoading) {
@@ -62,7 +65,7 @@ export function TripsScreen() {
       }
       ListEmptyComponent={
         <Text className="mt-8 text-center text-base text-ink-2">
-          {trips.isError ? 'Could not load your trips. Pull down to retry.' : 'Your trips will show here.'}
+          {trips.isError ? tl('Could not load your trips. Pull down to retry.') : tl('Your trips will show here.')}
         </Text>
       }
     />

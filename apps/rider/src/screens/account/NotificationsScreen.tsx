@@ -7,7 +7,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
 import { Empty, Page, Pill } from '../../components/account/RiderUI';
-import { useT } from '../../i18n';
+import { useT, useTl } from '../../i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -46,6 +46,7 @@ function target(n: InboxNotification): Href | null {
 
 /** The last 30 days of updates for the driver (GET /me/notifications). Opening it marks all read. */
 export function NotificationsScreen() {
+  const tl = useTl();
   const t = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -101,7 +102,7 @@ export function NotificationsScreen() {
                 <View className="flex-1 gap-0.5">
                   <View className="flex-row items-center gap-2">
                     <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{n.title}</Text>
-                    {!n.read && <View className="rounded-full bg-brand-amber" style={{ width: 8, height: 8 }} accessibilityLabel="New" />}
+                    {!n.read && <View className="rounded-full bg-brand-amber" style={{ width: 8, height: 8 }} accessibilityLabel={tl('New')} />}
                   </View>
                   <Text className="font-jakarta text-[14px] leading-5 text-ink-2">{n.body}</Text>
                   <Text className="mt-1 font-jakarta text-[12px] text-faint">{when(n.created_at)}</Text>
