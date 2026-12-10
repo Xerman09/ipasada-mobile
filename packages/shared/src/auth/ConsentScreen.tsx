@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { Text } from '../ui/Text';
+import { sharedT, useSharedT } from '../i18n';
 
 import { getConfig } from '../config';
 import { type LegalDocId, termsSummaryPoints } from '../legal/documents';
@@ -36,15 +37,11 @@ function Checkbox({ checked, onToggle, children }: { checked: boolean; onToggle:
 /** The privacy notice the user agrees to at sign-up (also shown again under Account). */
 export function privacyNoticePoints(driver: boolean): string[] {
   return [
-    driver
-      ? 'Your name and mobile number, to create and secure your account.'
-      : 'Your name, mobile number, birthday, sex and email (if you give one), to create and secure your account.',
-    ...(driver ? [] : ['Your home address and one emergency contact. If you press SOS, that contact gets a text with a live link to your ride.']),
-    'Your location during trips, so your ride can be matched, tracked and kept safe. Detailed GPS tracks are deleted after 90 days unless an SOS was raised.',
-    driver
-      ? 'Your selfie, driver’s license and tricycle papers, so your TODA and iPasada can verify you. They are stored encrypted and only reviewers can open them.'
-      : 'A selfie and ID only if you choose to verify your identity for some rides.',
-    'You can ask to see, correct or delete your data at any time. Contact iPasada support.',
+    sharedT(driver ? 'privacy.p1driver' : 'privacy.p1'),
+    ...(driver ? [] : [sharedT('privacy.p2')]),
+    sharedT('privacy.p3'),
+    sharedT(driver ? 'privacy.p4driver' : 'privacy.p4'),
+    sharedT('privacy.p5'),
   ];
 }
 
@@ -52,6 +49,7 @@ export function privacyNoticePoints(driver: boolean): string[] {
 function SummaryCard({ doc, icon, title, tag, points }: { doc: LegalDocId; icon: keyof typeof Ionicons.glyphMap; title: string; tag: string; points: string[] }) {
   const router = useRouter();
   const t = useAuthTone();
+  const tr = useSharedT();
 
   return (
     <View className={`overflow-hidden rounded-2xl border border-line bg-surface`}>
@@ -75,10 +73,10 @@ function SummaryCard({ doc, icon, title, tag, points }: { doc: LegalDocId; icon:
       <Pressable
         onPress={() => router.push({ pathname: '/legal', params: { doc } })}
         accessibilityRole="link"
-        accessibilityLabel={`Read the full ${title}`}
+        accessibilityLabel={tr('consent.readFull', { title })}
         className={`flex-row items-center justify-between border-t px-4 py-3.5 active:opacity-70 border-line-soft`}
       >
-        <Text className={`font-jakarta-semibold text-sm ${t.link}`}>Read the full {title}</Text>
+        <Text className={`font-jakarta-semibold text-sm ${t.link}`}>{tr('consent.readFull', { title })}</Text>
         <Ionicons name="chevron-forward" size={16} className={t.a.link} />
       </Pressable>
     </View>
@@ -98,31 +96,32 @@ export function ConsentScreen() {
   const ready = privacyAccepted && termsAccepted;
   const terms = useLegalDocument('terms');
   const privacy = useLegalDocument('privacy');
+  const tr = useSharedT();
 
   return (
-    <AuthScaffold title="Review and accept" subtitle="Before you ride, please read how iPasada works and how we protect your personal data.">
-      <SummaryCard doc="terms" icon="document-text-outline" title="Terms of Service" tag={`Version ${terms.version}`} points={termsSummaryPoints(driver)} />
+    <AuthScaffold title={tr('consent.title')} subtitle={tr('consent.sub')}>
+      <SummaryCard doc="terms" icon="document-text-outline" title={tr('consent.terms')} tag={tr('consent.version', { v: terms.version })} points={termsSummaryPoints(driver)} />
       <SummaryCard
         doc="privacy"
         icon="shield-checkmark-outline"
-        title="Privacy Policy"
-        tag={`Version ${privacy.version} · RA 10173, Data Privacy Act of 2012`}
+        title={tr('consent.privacy')}
+        tag={tr('consent.privacyTag', { v: privacy.version })}
         points={privacyNoticePoints(driver)}
       />
 
       <View className="gap-3">
         <Checkbox checked={termsAccepted} onToggle={() => set({ termsAccepted: !termsAccepted })}>
-          I have read and agree to the iPasada Terms of Service.
+          {tr('consent.agreeTerms')}
         </Checkbox>
         <Checkbox checked={privacyAccepted} onToggle={() => set({ privacyAccepted: !privacyAccepted })}>
-          I have read the Privacy Policy and consent to iPasada collecting and processing my personal data as described, under RA 10173.
+          {tr('consent.agreePrivacy')}
         </Checkbox>
       </View>
 
       <View className="gap-2">
-        <PrimaryButton label="Agree and continue" onPress={() => router.push('/details')} disabled={!ready} />
+        <PrimaryButton label={tr('consent.agreeContinue')} onPress={() => router.push('/details')} disabled={!ready} />
         <Text className={`text-center font-jakarta text-xs leading-4 ${t.body}`}>
-          {ready ? 'You can read both documents again anytime under Account.' : 'Tick both boxes to continue.'}
+          {ready ? tr('consent.readAgain') : tr('consent.tickBoth')}
         </Text>
       </View>
     </AuthScaffold>

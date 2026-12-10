@@ -3,6 +3,7 @@
  * and from Account. Versions must match the backend (AuthController::*_VERSION), which records
  * which version each user accepted in user_consents.
  */
+import { sharedT } from '../i18n';
 
 export type LegalDocId = 'terms' | 'privacy';
 
@@ -192,16 +193,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = { terms: TERMS
 /** The short version of the Terms shown on the consent step. */
 export function termsSummaryPoints(driver: boolean): string[] {
   return driver
-    ? [
-        'iPasada connects you with passengers. You and your TODA are responsible for the ride and must follow local franchise and traffic rules.',
-        'Charge only the fare shown in the app, and give the discounts the law requires.',
-        'Keep your account to yourself. One driver, one account.',
-        'Accounts that break the rules can be paused or closed.',
-      ]
-    : [
-        'iPasada books rides with drivers from registered TODAs. It does not own tricycles or employ drivers.',
-        'You see the fare before you book. Pay only that amount, in cash, GCash or Maya.',
-        'Cancel for free before a driver accepts. Repeated no-shows can pause your account.',
-        'SOS helps, but call 911 first in an emergency. Under 18? A parent or guardian must agree for you.',
-      ];
+    ? [sharedT('terms.d1'), sharedT('terms.d2'), sharedT('terms.d3'), sharedT('terms.d4')]
+    : [sharedT('terms.p1'), sharedT('terms.p2'), sharedT('terms.p3'), sharedT('terms.p4')];
 }

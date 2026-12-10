@@ -1,6 +1,6 @@
-import { type AppLocale, driverApi, useAuthStore, useTextSizeStore } from '@itrike/shared';
+import { type AppLocale, driverApi, queryClient, useAuthStore, useSharedLocaleStore, useTextSizeStore } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 
 import { ceb } from './ceb';
 import { en, type StringKey } from './en';
@@ -11,7 +11,8 @@ import { ilo } from './ilo';
  * Rider app language (Account → Language), saved on the server (PATCH /driver/preferences), as in
  * the passenger app. Filipino covers the menus and the driving screens (queue, offers, the trip).
  * Cebuano and Ilocano (Phase 27) cover the same strings as drafts. Anything without a
- * translation is in English.
+ * translation is in English. Phase 34: the language lives in the shared store, so the shared
+ * screens follow it and the phone remembers it for the signed-out screens.
  */
 export type Locale = AppLocale;
 export type { StringKey };
@@ -26,21 +27,12 @@ export const LANGUAGES: { id: Locale; label: string; sub: string }[] = [
 
 const DICTIONARIES: Record<Locale, Partial<Record<StringKey, string>>> = { en, fil, ceb, ilo };
 
-// A tiny store (no extra dependency): the current language, and who to tell when it changes.
-let current: Locale = 'en';
-const listeners = new Set<() => void>();
 export function setLocale(locale: Locale) {
-  if (locale === current) return;
-  current = locale;
-  listeners.forEach((l) => l());
+  useSharedLocaleStore.getState().setLocale(locale);
 }
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
 
 export function useLocale(): Locale {
-  return useSyncExternalStore(subscribe, () => current, () => current);
+  return useSharedLocaleStore((s) => s.locale);
 }
 
 export function translate(locale: Locale, key: StringKey, vars?: Record<string, string | number>): string {
@@ -55,14 +47,26 @@ export function useT() {
   return (key: StringKey, vars?: Record<string, string | number>) => translate(locale, key, vars);
 }
 
-/** Mount once in the root layout: picks up the saved language once signed in, English when signed out. */
+/**
+ * Mount once in the root layout: picks up the saved language once signed in. Signed out, the
+ * language the phone remembers stays. A language picked on the sign-in screen is saved first.
+ */
 export function LocaleSync() {
   const signedIn = useAuthStore((s) => !!s.user);
   const prefs = useQuery({ queryKey: ['driver-preferences'], queryFn: driverApi.preferences, enabled: signedIn, staleTime: 5 * 60_000 });
   const saved = prefs.data?.locale;
   const textSize = prefs.data?.text_size;
   useEffect(() => {
-    setLocale(signedIn && saved && saved in DICTIONARIES ? saved : 'en');
+    if (!signedIn || !saved) return;
+    const store = useSharedLocaleStore.getState();
+    if (store.pickedSignedOut) {
+      store.clearPicked();
+      if (store.locale !== saved) {
+        driverApi.setLocale(store.locale).then((p) => queryClient.setQueryData(['driver-preferences'], p), () => undefined);
+        return;
+      }
+    }
+    if (saved in DICTIONARIES) setLocale(saved);
   }, [signedIn, saved]);
   // Phase 27: the text size follows the account too.
   useEffect(() => {

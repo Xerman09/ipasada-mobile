@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { Text } from '../ui/Text';
+import { useSharedT } from '../i18n';
 
 import type { LegalDocument } from './documents';
 import { useAccent } from '../theme/accent';
@@ -10,6 +11,7 @@ import { useAccent } from '../theme/accent';
  */
 export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
   const accent = useAccent();
+  const tr = useSharedT();
   const heading = 'text-ink';
   const body = 'text-ink-2';
   const card = 'border-line-soft bg-surface';
@@ -21,7 +23,7 @@ export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
           {doc.title}
         </Text>
         <Text className="font-jakarta-medium text-[13px] text-muted">
-          Version {doc.version} · Effective {doc.effective}
+          {tr('legal.versionLine', { v: doc.version, d: doc.effective })}
         </Text>
       </View>
       <Text className={`font-jakarta text-[15px] leading-[22px] ${body}`}>{doc.intro}</Text>

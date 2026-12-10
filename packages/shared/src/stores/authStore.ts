@@ -8,15 +8,12 @@ import { disconnectEcho } from '../services/echo';
 import { queryClient } from '../services/queryClient';
 import { tokenStorage } from '../services/tokenStorage';
 import type { AuthUser } from '../types';
+import { sharedT } from '../i18n';
 
 export class WrongAppError extends Error {
   constructor(public readonly role: AuthUser['role']) {
     super(
-      role === 'DRIVER'
-        ? 'This is a driver account. Sign in with the iPasada Rider app.'
-        : role === 'PASSENGER'
-          ? 'This is a passenger account. Sign in with the iPasada app.'
-          : 'Admin and TODA accounts sign in on the iPasada web portal.',
+      sharedT(role === 'DRIVER' ? 'err.driverAccount' : role === 'PASSENGER' ? 'err.passengerAccount' : 'err.portalAccount'),
     );
   }
 }
@@ -27,10 +24,10 @@ export function authErrorMessage(error: unknown): string {
   if (isAxiosError(error)) {
     // The request may still have gone through; the next attempt then says so (e.g. "already has an account").
     if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-      return 'The iPasada server took too long to answer. Check your connection, then try again.';
+      return sharedT('err.timeout');
     }
     if (!error.response) {
-      return `Cannot reach the iPasada server at ${getConfig().apiUrl}. Check that your phone and PC are on the same Wi-Fi.`;
+      return sharedT('err.unreachable', { url: getConfig().apiUrl });
     }
     const errors = (error.response.data as { errors?: Record<string, string[]> })?.errors;
     const first = errors && Object.values(errors)[0]?.[0];
@@ -38,13 +35,13 @@ export function authErrorMessage(error: unknown): string {
     if (error.response.status === 429) {
       // The OTP limiter says how long to wait ("Try again in 42 minutes."); the generic throttle does not.
       const message = (error.response.data as { message?: string })?.message;
-      return message && /try again/i.test(message) ? message : 'Too many attempts. Wait a few minutes and try again.';
+      return message && /try again/i.test(message) ? message : sharedT('err.tooMany');
     }
     // Other 4xx responses carry a sentence written for the user (e.g. "No tricycles are available near you").
     const message = (error.response.data as { message?: string })?.message;
     if (error.response.status < 500 && message) return message;
   }
-  return 'Something went wrong. Try again.';
+  return sharedT('err.generic');
 }
 
 interface AuthState {

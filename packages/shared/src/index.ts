@@ -18,7 +18,10 @@ export { useAccent } from './theme/accent';
 export { type RoleColors, type RoleName, roles } from './theme/roles';
 // Side effect: icons accept className colors (text-ink, dark:text-amber-300, ...).
 import './theme/icons';
+// Side effect: the chosen language is remembered on the phone (i18n/persist).
+import './i18n/persist';
 export * from './auth';
+export { sharedT, SHARED_LOCALES, type SharedKey, sharedEn, sharedFil, translateShared, useSharedLocaleStore, useSharedT } from './i18n';
 export * from './legal';
 
 export { ID_TYPE_LABELS, IdentityCheckScreen } from './kyc/IdentityCheckScreen';

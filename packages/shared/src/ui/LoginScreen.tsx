@@ -8,6 +8,7 @@ import { authErrorMessage, useAuthStore } from '../stores/authStore';
 import { useAccent } from '../theme/accent';
 import { useTheme } from '../theme/themeStore';
 import { normalizePhone } from './phone';
+import { useSharedT } from '../i18n';
 
 type TextInputHandle = ComponentRef<typeof TextInput>;
 
@@ -36,6 +37,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
 
   const night = useTheme().isDark;
   const accent = useAccent();
+  const tr = useSharedT();
   const phoneValid = /^\+639\d{9}$/.test(normalizePhone(phone));
   const codeValid = /^\d{6}$/.test(code);
   const canSubmit = phoneValid && password.length > 0 && (!codeStep || codeValid) && !busy;
@@ -96,7 +98,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
             <View className="mt-10 gap-4">
               <Field
                 id="phone"
-                label="Mobile number"
+                label={tr('login.mobile')}
                 prefix="+63"
                 value={phone}
                 onChangeText={editPhone}
@@ -107,15 +109,15 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
                 returnKeyType="next"
                 maxLength={16}
                 onSubmitEditing={() => passwordRef.current?.focus()}
-                trailing={phoneValid ? <Ionicons name="checkmark-circle" size={20} color="#10B981" accessibilityLabel="Number looks right" /> : undefined}
+                trailing={phoneValid ? <Ionicons name="checkmark-circle" size={20} color="#10B981" accessibilityLabel={tr('login.numberOk')} /> : undefined}
               />
               <Field
                 id="password"
                 ref={passwordRef}
-                label="Password"
+                label={tr('login.password')}
                 value={password}
                 onChangeText={editPassword}
-                placeholder="Password"
+                placeholder={tr('login.password')}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -127,7 +129,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
                   <Pressable
                     onPress={() => setShowPassword((v) => !v)}
                     accessibilityRole="button"
-                    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                    accessibilityLabel={showPassword ? tr('login.hide') : tr('login.show')}
                     hitSlop={10}
                   >
                     <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={muted} />
@@ -143,10 +145,10 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
                   </View>
                   <Field
                         id="device-code"
-                    label="6-digit code"
+                    label={tr('login.code')}
                     value={code}
                     onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
-                    placeholder="6-digit code"
+                    placeholder={tr('login.code')}
                     keyboardType="number-pad"
                     autoComplete="one-time-code"
                     textContentType="oneTimeCode"
@@ -157,11 +159,11 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
                   />
                   {codeStep.mockCode && (
                     <Text className={`font-jakarta text-[13px] ${accent.noteText}`}>
-                      Local test server: the code is {codeStep.mockCode}. Real phones get it by SMS.
+                      {tr('login.testCode', { code: codeStep.mockCode })}
                     </Text>
                   )}
                   <Pressable onPress={() => void run()} disabled={busy} accessibilityRole="button" hitSlop={8} className="self-start">
-                    <Text className={`font-jakarta-semibold text-[14px] text-ink`}>Send a new code</Text>
+                    <Text className={`font-jakarta-semibold text-[14px] text-ink`}>{tr('login.newCode')}</Text>
                   </Pressable>
                 </View>
               )}
@@ -180,7 +182,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
               disabled={!canSubmit}
               testID="sign-in-button"
               accessibilityRole="button"
-              accessibilityLabel="Sign in"
+              accessibilityLabel={tr('login.signIn')}
               accessibilityState={{ disabled: !canSubmit, busy }}
               className={`h-14 flex-row items-center justify-center gap-2 rounded-full active:opacity-80 ${
                 canSubmit || busy ? accent.button : 'bg-surface-3'
@@ -190,7 +192,7 @@ export function LoginScreen({ badge, title, subtitle, footer }: Props) {
               <Text
                 className={`font-jakarta-bold text-[16px] tracking-[0.1px] ${canSubmit || busy ? accent.buttonText : 'text-faint'}`}
               >
-                {busy ? 'Signing in' : codeStep ? 'Verify and sign in' : 'Sign in'}
+                {busy ? tr('login.signingIn') : codeStep ? tr('login.verify') : tr('login.signIn')}
               </Text>
             </Pressable>
 

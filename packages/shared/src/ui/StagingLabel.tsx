@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { isStaging } from '../config';
+import { sharedT } from '../i18n';
 import { Text } from './Text';
 
 /**
@@ -11,7 +12,7 @@ export function StagingLabel() {
   if (!isStaging()) return null;
 
   return (
-    <View pointerEvents="none" style={styles.corner} accessibilityLabel="Staging build" accessible>
+    <View pointerEvents="none" style={styles.corner} accessibilityLabel={sharedT('staging.label')} accessible>
       <View style={styles.ribbon}>
         <Text style={styles.text}>STAGING</Text>
       </View>

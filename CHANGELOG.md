@@ -5,6 +5,15 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **Sign-in and the shared screens in Filipino (Phase 34.2).** Sign-in, sign-up (code, consent,
+  details, password rules), the identity check, the update popup, trip chat and its quick
+  replies, the SOS slider, "Is everything OK?", the new-terms screen and announcements now follow
+  the person's language, as do the error messages ("Cannot reach the server", "Too many
+  attempts"). The sign-in screen has language chips (English, Filipino, Bisaya, Ilokano), so a
+  new user can pick before they can read the rest; the choice is saved to the account once they
+  sign in. The phone remembers the last language, so signing out no longer flips the screens back
+  to English. Bisaya and Ilokano still show English on these screens until the native review.
+
 - **List every English string left in the apps (Phase 34.1).** `npm run i18n:scan` reads both
   apps and the shared package and lists text written straight into a screen instead of the
   language files, by file and line (804 strings in 71 files today). `npm run i18n:check` fails

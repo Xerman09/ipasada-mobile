@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Animated, PanResponder, View } from 'react-native';
 import { Text } from '../ui/Text';
+import { useSharedT } from '../i18n';
 
 const KNOB = 56;
 const PAD = 4;
@@ -20,13 +21,14 @@ function buzz(kind: 'grab' | 'fire') {
 export function SosSlider({
   onTrigger,
   busy,
-  hint = 'Sends your location to the iPasada command center and texts your emergency contacts.',
+  hint,
 }: {
   onTrigger: () => void;
   busy: boolean;
   /** What sending does, read out by screen readers. */
   hint?: string;
 }) {
+  const tr = useSharedT();
   const [x] = useState(() => new Animated.Value(0));
   const [width, setWidth] = useState(0);
   const travel = Math.max(0, width - KNOB - PAD * 2);
@@ -63,13 +65,13 @@ export function SosSlider({
       className="h-16 justify-center overflow-hidden rounded-full bg-brand-crimson"
       accessible
       accessibilityRole="button"
-      accessibilityLabel="Emergency SOS"
-      accessibilityHint={hint}
-      accessibilityActions={[{ name: 'activate', label: 'Send SOS' }]}
+      accessibilityLabel={tr('sos.label')}
+      accessibilityHint={hint ?? tr('sos.hint')}
+      accessibilityActions={[{ name: 'activate', label: tr('sos.send') }]}
       onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && send()}
     >
       <Text className="text-center text-base font-semibold text-white" style={{ paddingLeft: KNOB }}>
-        {busy ? 'Sending SOS…' : 'Slide to send SOS  ›››'}
+        {busy ? tr('sos.sending') : tr('sos.slide')}
       </Text>
       <Animated.View
         {...pan.panHandlers}

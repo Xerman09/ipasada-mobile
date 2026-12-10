@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/Text';
+import { useSharedT } from '../i18n';
 
 import { authErrorMessage, sendOtp, useAuthStore } from '../stores/authStore';
 import { normalizePhone } from '../ui/phone';
@@ -17,6 +18,7 @@ const RESEND_SECONDS = 60;
 export function OtpScreen() {
   const router = useRouter();
   const t = useAuthTone();
+  const tr = useSharedT();
   const { mode, phone, codeError, set } = useSignupStore();
   const signInWithCode = useAuthStore((s) => s.signInWithCode);
 
@@ -76,11 +78,11 @@ export function OtpScreen() {
   if (step === 'phone') {
     return (
       <AuthScaffold
-        title={mode === 'signup' ? 'Create your account' : 'Sign in with a code'}
-        subtitle="We will text a 6-digit code to your mobile number."
+        title={mode === 'signup' ? tr('otp.create') : tr('otp.withCode')}
+        subtitle={tr('otp.willText')}
       >
         <Field
-          label="Mobile number"
+          label={tr('login.mobile')}
           value={number}
           onChangeText={setNumber}
           placeholder="0917 123 4567"
@@ -89,18 +91,18 @@ export function OtpScreen() {
           textContentType="telephoneNumber"
           returnKeyType="next"
           onSubmitEditing={() => phoneValid && send()}
-          hint={number && !phoneValid ? 'Use a Philippine mobile number, for example 0917 123 4567.' : undefined}
+          hint={number && !phoneValid ? tr('otp.phHint') : undefined}
         />
         <ErrorBox message={error} />
-        <PrimaryButton label="Send code" busyLabel="Sending" onPress={send} disabled={!phoneValid} busy={busy} />
+        <PrimaryButton label={tr('otp.send')} busyLabel={tr('otp.sending')} onPress={send} disabled={!phoneValid} busy={busy} />
       </AuthScaffold>
     );
   }
 
   return (
-    <AuthScaffold title="Enter the code" subtitle={`We sent a 6-digit code to ${phone || e164}. It works for 5 minutes.`}>
+    <AuthScaffold title={tr('otp.enter')} subtitle={tr('otp.sent', { phone: phone || e164 })}>
       <Field
-        label="6-digit code"
+        label={tr('login.code')}
         value={code}
         onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
         placeholder="123456"
@@ -113,18 +115,18 @@ export function OtpScreen() {
       />
       {testCode && (
         <View className={`rounded-xl border p-3 ${t.a.note}`}>
-          <Text className={`text-sm ${t.body}`}>Local test server: the code is {testCode}. Real phones get it by SMS.</Text>
+          <Text className={`text-sm ${t.body}`}>{tr('login.testCode', { code: testCode })}</Text>
         </View>
       )}
       <ErrorBox message={error} />
-      <PrimaryButton label={mode === 'signup' ? 'Continue' : 'Sign in'} busyLabel="Signing in" onPress={verify} disabled={code.length !== 6} busy={busy} />
+      <PrimaryButton label={mode === 'signup' ? tr('otp.continue') : tr('login.signIn')} busyLabel={tr('login.signingIn')} onPress={verify} disabled={code.length !== 6} busy={busy} />
       <TextLink
-        label={secondsLeft > 0 ? `Resend code in ${secondsLeft}s` : 'Resend code'}
+        label={secondsLeft > 0 ? tr('otp.resendIn', { s: secondsLeft }) : tr('otp.resend')}
         onPress={send}
         disabled={secondsLeft > 0 || busy}
       />
       <TextLink
-        label="Use a different number"
+        label={tr('otp.otherNumber')}
         onPress={() => {
           set({ phone: '', codeError: null });
           setStep('phone');

@@ -26,7 +26,9 @@ const TEXT_PROPS = new Set([
 ]);
 // Words that read the same in every language the apps offer.
 const SAME_EVERYWHERE = new Set(['iPasada', 'iTrike', 'TODA', 'GCash', 'Maya', 'OK', 'PIN', 'SOS', 'OTP', 'QR', 'ID', 'PWD', 'Sponsored', 'STAGING',
-  'YYYY-MM-DD', 'weRide', 'iRide', 'iP', 'you@example.com']);
+  'YYYY-MM-DD', 'weRide', 'iRide', 'iP', 'you@example.com',
+  // Example names and places in sign-up placeholders.
+  'Juan', 'Santos', 'Dela Cruz', 'Maria Dela Cruz', '12 Rizal St.', 'Poblacion', 'Lipa City']);
 
 function isHumanText(s) {
   const t = s.replace(/\s+/g, ' ').trim();

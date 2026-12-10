@@ -4,6 +4,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useAccent } from '../theme/accent';
 import { useTheme } from '../theme/themeStore';
 import { Text } from '../ui/Text';
+import { type SharedKey, useSharedT } from '../i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 
@@ -165,12 +166,12 @@ export function Choice<T extends string>({
 }
 
 /** The same rules the server enforces for a new password. */
-export const PASSWORD_RULES: { label: string; test: (p: string) => boolean }[] = [
-  { label: 'At least 8 characters', test: (p) => p.length >= 8 },
-  { label: 'An uppercase letter (A–Z)', test: (p) => /[A-Z]/.test(p) },
-  { label: 'A lowercase letter (a–z)', test: (p) => /[a-z]/.test(p) },
-  { label: 'A number (0–9)', test: (p) => /\d/.test(p) },
-  { label: 'A symbol, like ! # $ or @', test: (p) => /[^A-Za-z0-9\s]/.test(p) },
+export const PASSWORD_RULES: { key: SharedKey; test: (p: string) => boolean }[] = [
+  { key: 'pw.len', test: (p) => p.length >= 8 },
+  { key: 'pw.upper', test: (p) => /[A-Z]/.test(p) },
+  { key: 'pw.lower', test: (p) => /[a-z]/.test(p) },
+  { key: 'pw.number', test: (p) => /\d/.test(p) },
+  { key: 'pw.symbol', test: (p) => /[^A-Za-z0-9\s]/.test(p) },
 ];
 
 export const isStrongPassword = (p: string) => PASSWORD_RULES.every((r) => r.test(p));
@@ -178,14 +179,15 @@ export const isStrongPassword = (p: string) => PASSWORD_RULES.every((r) => r.tes
 /** A four-step strength bar and the checklist, updating as the person types. */
 export function PasswordStrength({ password }: { password: string }) {
   const t = useAuthTone();
+  const tr = useSharedT();
   const met = PASSWORD_RULES.filter((r) => r.test(password)).length;
   const level = password === '' ? 0 : met <= 2 ? 1 : met <= 3 ? 2 : met === 4 ? 3 : 4;
   const [name, color] = [
     ['', 'bg-line-strong'],
-    ['Weak', 'bg-brand-crimson'],
-    ['Fair', 'bg-amber-500'],
-    ['Good', 'bg-sky-500'],
-    ['Strong', 'bg-brand-emerald'],
+    [tr('pw.weak'), 'bg-brand-crimson'],
+    [tr('pw.fair'), 'bg-amber-500'],
+    [tr('pw.good'), 'bg-sky-500'],
+    [tr('pw.strong'), 'bg-brand-emerald'],
   ][level];
 
   return (
@@ -196,7 +198,7 @@ export function PasswordStrength({ password }: { password: string }) {
             <View key={i} className={`h-1.5 flex-1 rounded-full ${i <= level ? color : 'bg-line'}`} />
           ))}
         </View>
-        <Text className={`w-14 text-right font-jakarta-semibold text-xs ${t.body}`} accessibilityLabel={name ? `Password strength: ${name}` : undefined}>
+        <Text className={`w-14 text-right font-jakarta-semibold text-xs ${t.body}`} accessibilityLabel={name ? tr('pw.strength', { name }) : undefined}>
           {name}
         </Text>
       </View>
@@ -204,9 +206,9 @@ export function PasswordStrength({ password }: { password: string }) {
         {PASSWORD_RULES.map((r) => {
           const ok = r.test(password);
           return (
-            <View key={r.label} className="flex-row items-center gap-2">
+            <View key={r.key} className="flex-row items-center gap-2">
               <Ionicons name={ok ? 'checkmark-circle' : 'ellipse-outline'} size={16} className={ok ? 'text-brand-emerald' : 'text-faint'} />
-              <Text className={`font-jakarta text-[13px] ${ok ? 'text-ink-2' : t.body}`}>{r.label}</Text>
+              <Text className={`font-jakarta text-[13px] ${ok ? 'text-ink-2' : t.body}`}>{tr(r.key)}</Text>
             </View>
           );
         })}

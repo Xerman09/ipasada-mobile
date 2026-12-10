@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Text } from '../ui/Text';
+import { useSharedT } from '../i18n';
 
 import { type RideCheck, safetyApi } from '../api';
 import { useTheme } from '../theme/themeStore';
@@ -15,6 +16,7 @@ import { authErrorMessage } from '../stores/authStore';
  */
 export function RideCheckBanner({ check, refreshKey }: { check: RideCheck; refreshKey: readonly unknown[] }) {
   const night = useTheme().isDark;
+  const tr = useSharedT();
   const queryClient = useQueryClient();
   const [done, setDone] = useState<string | null>(null);
   const answer = useMutation({
@@ -44,7 +46,7 @@ export function RideCheckBanner({ check, refreshKey }: { check: RideCheck; refre
       <View className="flex-row items-start gap-3">
         <Ionicons name="shield-checkmark" size={22} color={night ? '#FCD34D' : '#B45309'} />
         <View className="flex-1">
-          <Text className={`font-jakarta-bold text-[16px] text-ink`}>Is everything OK?</Text>
+          <Text className={`font-jakarta-bold text-[16px] text-ink`}>{tr('check.title')}</Text>
           <Text className={`mt-0.5 font-jakarta text-[14px] leading-5 text-ink-2`}>{check.message}</Text>
         </View>
       </View>
@@ -55,16 +57,16 @@ export function RideCheckBanner({ check, refreshKey }: { check: RideCheck; refre
           accessibilityRole="button"
           className="h-12 flex-1 items-center justify-center rounded-full bg-brand-emerald active:opacity-80"
         >
-          {answer.isPending && answer.variables === 'OK' ? <ActivityIndicator color="#FFFFFF" /> : <Text className="font-jakarta-bold text-[15px] text-white">I’m OK</Text>}
+          {answer.isPending && answer.variables === 'OK' ? <ActivityIndicator color="#FFFFFF" /> : <Text className="font-jakarta-bold text-[15px] text-white">{tr('check.ok')}</Text>}
         </Pressable>
         <Pressable
           onPress={() => answer.mutate('HELP')}
           disabled={answer.isPending}
           accessibilityRole="button"
-          accessibilityHint="Alerts the SOS team and your emergency contacts"
+          accessibilityHint={tr('check.helpHint')}
           className="h-12 flex-1 items-center justify-center rounded-full bg-brand-crimson active:opacity-80"
         >
-          {answer.isPending && answer.variables === 'HELP' ? <ActivityIndicator color="#FFFFFF" /> : <Text className="font-jakarta-bold text-[15px] text-white">I need help</Text>}
+          {answer.isPending && answer.variables === 'HELP' ? <ActivityIndicator color="#FFFFFF" /> : <Text className="font-jakarta-bold text-[15px] text-white">{tr('check.help')}</Text>}
         </Pressable>
       </View>
       {answer.isError && <Text className="font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{authErrorMessage(answer.error)}</Text>}

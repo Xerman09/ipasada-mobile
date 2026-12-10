@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../ui/Text';
+import { type SharedKey, useSharedT } from '../i18n';
 
 import { type IdType, onboardingApi, type PhotoSource } from '../api';
 import { ErrorBox, PrimaryButton, TextLink, useAuthTone } from '../auth/AuthScaffold';
@@ -22,6 +23,14 @@ export const ID_TYPE_LABELS: Record<IdType, string> = {
   POSTAL_ID: 'Postal ID',
 };
 
+/** The same names, in the person's language (UMID reads the same everywhere). */
+const ID_TYPE_KEYS: Partial<Record<IdType, SharedKey>> = {
+  LTO_DRIVERS_LICENSE: 'kyc.license',
+  PHILSYS_NATIONAL_ID: 'kyc.philsys',
+  PASSPORT: 'kyc.passport',
+  POSTAL_ID: 'kyc.postal',
+};
+
 /**
  * eKYC (Task 2.4): a live selfie with the front camera plus a photo of a government ID,
  * checked for liveness (95% or more) and a face match. Drivers use their LTO license (rider
@@ -29,6 +38,8 @@ export const ID_TYPE_LABELS: Record<IdType, string> = {
  */
 export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: IdType[]; onDone: () => void; doneLabel: string }) {
   const t = useAuthTone();
+  const tr = useSharedT();
+  const idName = (type: IdType) => (ID_TYPE_KEYS[type] ? tr(ID_TYPE_KEYS[type]) : ID_TYPE_LABELS[type]);
   const queryClient = useQueryClient();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
@@ -53,7 +64,7 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
   });
 
   const rejection = isAxiosError(verify.error) ? (verify.error.response?.data as { reasons?: string[] } | undefined)?.reasons : undefined;
-  const idLabel = ID_TYPE_LABELS[idType];
+  const idLabel = idName(idType);
   const card = 'border-line bg-surface';
   const outline = 'border-line-strong';
   const optionText = 'text-ink';
@@ -70,7 +81,7 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
       const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
       if (!result.canceled) setIdPhoto(fromPicker(result.assets[0]));
     } catch {
-      setPickError('Could not open the camera. Choose a photo from your gallery instead.');
+      setPickError(tr('kyc.cameraFailed'));
     }
   };
 
@@ -86,8 +97,8 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
     return (
       <View className={`flex-1 gap-4 p-5 ${t.screen}`}>
         <View className="rounded-2xl border border-brand-emerald/40 bg-brand-emerald/10 p-4">
-          <Text className={`text-lg font-semibold ${t.title}`}>Identity verified</Text>
-          <Text className={`mt-1 text-sm ${t.body}`}>Your selfie check passed ({status.data.liveness_score?.toFixed(1)}% liveness).</Text>
+          <Text className={`text-lg font-semibold ${t.title}`}>{tr('kyc.verified')}</Text>
+          <Text className={`mt-1 text-sm ${t.body}`}>{tr('kyc.passed', { score: status.data.liveness_score?.toFixed(1) ?? '' })}</Text>
         </View>
         <PrimaryButton label={doneLabel} onPress={onDone} />
       </View>
@@ -100,26 +111,26 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
   return (
     <ScrollView className={`flex-1 ${t.screen}`} contentContainerClassName="gap-5 p-5">
       <View className="gap-2">
-        <Text className={`text-base font-semibold ${t.title}`}>1. Take a live selfie</Text>
-        <Text className={`text-sm ${t.body}`}>Face the camera in good light, without a cap or sunglasses.</Text>
+        <Text className={`text-base font-semibold ${t.title}`}>{tr('kyc.step1')}</Text>
+        <Text className={`text-sm ${t.body}`}>{tr('kyc.step1Hint')}</Text>
         {selfie ? (
           <View className="items-center gap-2">
-            <Image source={{ uri: selfie.uri }} className="h-64 w-48 rounded-2xl" accessibilityLabel="Your selfie" />
-            <TextLink label="Retake selfie" onPress={() => setSelfie(null)} />
+            <Image source={{ uri: selfie.uri }} className="h-64 w-48 rounded-2xl" accessibilityLabel={tr('kyc.yourSelfie')} />
+            <TextLink label={tr('kyc.retake')} onPress={() => setSelfie(null)} />
           </View>
         ) : !permission ? (
           <ActivityIndicator color={t.a.spinner} />
         ) : !permission.granted ? (
           <View className={`gap-3 rounded-2xl border p-4 ${card}`}>
-            <Text className={`text-sm ${t.body}`}>iPasada needs the camera for a live selfie. Photos from your gallery are not accepted for this step.</Text>
+            <Text className={`text-sm ${t.body}`}>{tr('kyc.needCamera')}</Text>
             {!cameraBlocked ? (
-              <PrimaryButton label="Allow camera" onPress={requestPermission} />
+              <PrimaryButton label={tr('kyc.allowCamera')} onPress={requestPermission} />
             ) : Platform.OS === 'web' ? (
-              <ErrorBox message="Camera access is blocked. Allow the camera for this site in your browser settings, then reload the page." />
+              <ErrorBox message={tr('kyc.blockedWeb')} />
             ) : (
               <>
-                <ErrorBox message="Camera access is turned off for iPasada. Turn it on in your phone settings, then come back." />
-                <PrimaryButton label="Open settings" onPress={() => Linking.openSettings()} />
+                <ErrorBox message={tr('kyc.blockedPhone')} />
+                <PrimaryButton label={tr('kyc.openSettings')} onPress={() => Linking.openSettings()} />
               </>
             )}
           </View>
@@ -128,15 +139,15 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
             <View className="h-80 overflow-hidden rounded-2xl bg-black">
               <CameraView ref={camera} style={{ flex: 1 }} facing="front" mirror onCameraReady={() => setReady(true)} />
             </View>
-            <PrimaryButton label="Take selfie" onPress={takeSelfie} disabled={!ready} />
+            <PrimaryButton label={tr('kyc.takeSelfie')} onPress={takeSelfie} disabled={!ready} />
           </View>
         )}
       </View>
 
       <View className="gap-2">
-        <Text className={`text-base font-semibold ${t.title}`}>2. Photo of your {idTypes.length > 1 ? 'ID' : idLabel.toLowerCase()}</Text>
+        <Text className={`text-base font-semibold ${t.title}`}>{idTypes.length > 1 ? tr('kyc.step2Any') : tr('kyc.step2', { id: idLabel })}</Text>
         {idTypes.length > 1 && (
-          <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel="ID type">
+          <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel={tr('kyc.idType')}>
             {idTypes.map((type) => (
               <Pressable
                 key={type}
@@ -146,24 +157,24 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
                 aria-checked={idType === type}
                 className={`rounded-full border px-3 py-1.5 ${idType === type ? t.a.picked : outline}`}
               >
-                <Text className={`text-sm ${optionText}`}>{ID_TYPE_LABELS[type]}</Text>
+                <Text className={`text-sm ${optionText}`}>{idName(type)}</Text>
               </Pressable>
             ))}
           </View>
         )}
-        <Text className={`text-sm ${t.body}`}>The front of the card, flat, with all corners showing and no glare.</Text>
+        <Text className={`text-sm ${t.body}`}>{tr('kyc.idHint')}</Text>
         {idPhoto ? (
           <View className="items-center gap-2">
-            <Image source={{ uri: idPhoto.uri }} className="h-40 w-64 rounded-xl" resizeMode="contain" accessibilityLabel={`Your ${idLabel} photo`} />
-            <TextLink label="Choose another photo" onPress={() => setIdPhoto(null)} />
+            <Image source={{ uri: idPhoto.uri }} className="h-40 w-64 rounded-xl" resizeMode="contain" accessibilityLabel={tr('kyc.idPhoto', { id: idLabel })} />
+            <TextLink label={tr('kyc.another')} onPress={() => setIdPhoto(null)} />
           </View>
         ) : (
           <View className="flex-row gap-3">
             <Pressable onPress={() => pickId('camera')} accessibilityRole="button" className={`flex-1 items-center rounded-xl border py-3 active:opacity-70 ${outline}`}>
-              <Text className={`text-base font-medium ${optionText}`}>Take photo</Text>
+              <Text className={`text-base font-medium ${optionText}`}>{tr('kyc.takePhoto')}</Text>
             </Pressable>
             <Pressable onPress={() => pickId('library')} accessibilityRole="button" className={`flex-1 items-center rounded-xl border py-3 active:opacity-70 ${outline}`}>
-              <Text className={`text-base font-medium ${optionText}`}>From gallery</Text>
+              <Text className={`text-base font-medium ${optionText}`}>{tr('kyc.gallery')}</Text>
             </Pressable>
           </View>
         )}
@@ -172,7 +183,7 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
 
       {rejection?.length ? (
         <View className="gap-1 rounded-xl border border-brand-crimson/40 bg-brand-crimson/10 p-3">
-          <Text className={`text-sm font-semibold text-brand-crimson dark:text-red-400`}>We could not verify you yet:</Text>
+          <Text className={`text-sm font-semibold text-brand-crimson dark:text-red-400`}>{tr('kyc.notYet')}</Text>
           {rejection.map((r) => (
             <Text key={r} className={`text-sm text-brand-crimson dark:text-red-400`}>
               • {r}
@@ -183,7 +194,7 @@ export function IdentityCheckScreen({ idTypes, onDone, doneLabel }: { idTypes: I
         <ErrorBox message={verify.error ? authErrorMessage(verify.error) : null} />
       )}
 
-      <PrimaryButton label="Check my identity" busyLabel="Checking" onPress={() => verify.mutate()} disabled={!selfie || !idPhoto} busy={verify.isPending} />
+      <PrimaryButton label={tr('kyc.check')} busyLabel={tr('kyc.checking')} onPress={() => verify.mutate()} disabled={!selfie || !idPhoto} busy={verify.isPending} />
     </ScrollView>
   );
 }

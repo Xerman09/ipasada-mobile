@@ -7,6 +7,7 @@ import { authErrorMessage, useAuthStore } from '../stores/authStore';
 import { normalizePhone } from '../ui/phone';
 import { AuthScaffold, Choice, ErrorBox, Field, isStrongPassword, PasswordStrength, PrimaryButton, Section, TextLink } from './AuthScaffold';
 import { useSignupStore } from './signupStore';
+import { useSharedT } from '../i18n';
 
 /** A real calendar date written YYYY-MM-DD, or null. */
 function parseDate(value: string): Date | null {
@@ -47,6 +48,7 @@ export function DetailsScreen() {
   const register = useAuthStore((s) => s.register);
   const { phone, code, privacyAccepted, termsAccepted, set, reset } = useSignupStore();
   const driver = getConfig().allowedRole === 'DRIVER';
+  const tr = useSharedT();
 
   const [first, setFirst] = useState('');
   const [middle, setMiddle] = useState('');
@@ -132,16 +134,16 @@ export function DetailsScreen() {
     }
   };
 
-  const nameHint = (v: string) => (v !== '' && !isName(v) ? 'Use letters only.' : undefined);
+  const nameHint = (v: string) => (v !== '' && !isName(v) ? tr('details.lettersOnly') : undefined);
 
   return (
     <AuthScaffold
-      title={driver ? 'Driver details' : 'About you'}
-      subtitle={driver ? 'Use your name exactly as printed on your LTO driver’s license.' : 'Your driver sees your first name. The rest stays private.'}
+      title={driver ? tr('details.driverTitle') : tr('details.aboutYou')}
+      subtitle={driver ? tr('details.driverSub') : tr('details.passengerSub')}
     >
-      <Section title="Your name">
+      <Section title={tr('details.yourName')}>
         <Field
-          label="First name"
+          label={tr('details.first')}
           value={first}
           onChangeText={setFirst}
           placeholder="Juan"
@@ -150,7 +152,7 @@ export function DetailsScreen() {
           hint={nameHint(first)}
         />
         <Field
-          label="Middle name (optional)"
+          label={tr('details.middle')}
           value={middle}
           onChangeText={setMiddle}
           placeholder="Santos"
@@ -159,7 +161,7 @@ export function DetailsScreen() {
           hint={nameHint(middle)}
         />
         <Field
-          label="Last name"
+          label={tr('details.last')}
           value={last}
           onChangeText={setLast}
           placeholder="Dela Cruz"
@@ -171,28 +173,28 @@ export function DetailsScreen() {
 
       {!driver && (
         <>
-          <Section title="Personal details">
+          <Section title={tr('details.personal')}>
             <Field
-              label="Birthday"
+              label={tr('details.birthday')}
               value={birthday}
               onChangeText={setBirthday}
               placeholder="YYYY-MM-DD"
               keyboardType="numbers-and-punctuation"
               autoComplete="birthdate-full"
               maxLength={10}
-              hint={birthday.length === 10 && !isBirthday(birthday) ? 'Enter a real date in the past, for example 1995-08-21.' : 'For example 1995-08-21.'}
+              hint={birthday.length === 10 && !isBirthday(birthday) ? tr('details.birthdayBad') : tr('details.birthdayHint')}
             />
             <Choice
-              label="Sex"
+              label={tr('details.sex')}
               value={sex}
               onChange={setSex}
               options={[
-                { value: 'FEMALE', label: 'Female' },
-                { value: 'MALE', label: 'Male' },
+                { value: 'FEMALE', label: tr('details.female') },
+                { value: 'MALE', label: tr('details.male') },
               ]}
             />
             <Field
-              label="Email (optional)"
+              label={tr('details.email')}
               value={email}
               onChangeText={setEmail}
               placeholder="you@example.com"
@@ -201,22 +203,22 @@ export function DetailsScreen() {
               autoCorrect={false}
               autoComplete="email"
               textContentType="emailAddress"
-              hint={email.trim() !== '' && !isEmail(email) ? 'Check the email address.' : 'For ride receipts and account recovery.'}
+              hint={email.trim() !== '' && !isEmail(email) ? tr('details.emailBad') : tr('details.emailHint')}
             />
           </Section>
 
-          <Section title="Home address">
+          <Section title={tr('details.home')}>
             <Field
-              label="House no. and street (optional)"
+              label={tr('details.street')}
               value={street}
               onChangeText={setStreet}
               placeholder="12 Rizal St."
               autoComplete="street-address"
               textContentType="streetAddressLine1"
             />
-            <Field label="Barangay" value={barangay} onChangeText={setBarangay} placeholder="Poblacion" />
+            <Field label={tr('details.barangay')} value={barangay} onChangeText={setBarangay} placeholder="Poblacion" />
             <Field
-              label="City or municipality"
+              label={tr('details.city')}
               value={city}
               onChangeText={setCity}
               placeholder="Lipa City"
@@ -225,11 +227,11 @@ export function DetailsScreen() {
             />
           </Section>
 
-          <Section title="Emergency contact" hint="We text them a live link to your ride if you press SOS.">
-            <Field label="Name" value={contactName} onChangeText={setContactName} placeholder="Maria Dela Cruz" autoComplete="off" />
-            <Field label="Relationship" value={relationship} onChangeText={setRelationship} placeholder="Mother, spouse, friend…" />
+          <Section title={tr('details.emergency')} hint={tr('details.emergencyHint')}>
+            <Field label={tr('details.name')} value={contactName} onChangeText={setContactName} placeholder="Maria Dela Cruz" autoComplete="off" />
+            <Field label={tr('details.relationship')} value={relationship} onChangeText={setRelationship} placeholder={tr('details.relationshipPh')} />
             <Field
-              label="Mobile number"
+              label={tr('login.mobile')}
               value={contactPhone}
               onChangeText={setContactPhone}
               placeholder="0917 123 4567"
@@ -237,9 +239,9 @@ export function DetailsScreen() {
               autoComplete="off"
               hint={
                 contactIsOwn
-                  ? 'Add someone else’s number, not your own.'
+                  ? tr('details.notOwn')
                   : contactPhone !== '' && !isMobile(contactPhone)
-                    ? 'Use a Philippine mobile number, for example 0917 123 4567.'
+                    ? tr('otp.phHint')
                     : undefined
               }
             />
@@ -248,9 +250,9 @@ export function DetailsScreen() {
       )}
 
       {driver && (
-        <Section title="Driver’s license">
+        <Section title={tr('details.license')}>
           <Field
-            label="License number"
+            label={tr('details.licenseNo')}
             value={license}
             onChangeText={(v) => setLicense(v.toUpperCase())}
             placeholder="N01-23-456789"
@@ -258,7 +260,7 @@ export function DetailsScreen() {
             autoCorrect={false}
           />
           <Field
-            label="Expiry date"
+            label={tr('details.expiry')}
             value={expiry}
             onChangeText={setExpiry}
             placeholder="YYYY-MM-DD"
@@ -266,19 +268,19 @@ export function DetailsScreen() {
             maxLength={10}
             hint={
               expiry.length === 10 && !isFutureDate(expiry)
-                ? 'Enter a valid date after today, for example 2028-06-30.'
-                : 'As printed on your license, for example 2028-06-30.'
+                ? tr('details.expiryBad')
+                : tr('details.expiryHint')
             }
           />
         </Section>
       )}
 
-      <Section title="Password" hint="You sign in with your number and this password. On a new phone we also text you a code.">
+      <Section title={tr('login.password')} hint={tr('details.passwordHint')}>
         <Field
-          label="Password"
+          label={tr('login.password')}
           value={password}
           onChangeText={setPassword}
-          placeholder="Create a password"
+          placeholder={tr('details.createPassword')}
           secureTextEntry
           autoCapitalize="none"
           autoCorrect={false}
@@ -287,30 +289,30 @@ export function DetailsScreen() {
         />
         <PasswordStrength password={password} />
         <Field
-          label="Confirm password"
+          label={tr('details.confirm')}
           value={confirm}
           onChangeText={setConfirm}
-          placeholder="Type it again"
+          placeholder={tr('details.typeAgain')}
           secureTextEntry
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="new-password"
           textContentType="newPassword"
-          hint={confirm !== '' && confirm !== password ? 'The two passwords do not match.' : undefined}
+          hint={confirm !== '' && confirm !== password ? tr('details.noMatch') : undefined}
         />
       </Section>
 
       <ErrorBox message={error} />
       {accountExists ? (
         <TextLink
-          label="Go to sign in"
+          label={tr('details.goSignIn')}
           onPress={() => {
             reset();
             router.dismissTo('/sign-in');
           }}
         />
       ) : (
-        <PrimaryButton label="Create account" busyLabel="Creating account" onPress={submit} disabled={!canSubmit} busy={busy} />
+        <PrimaryButton label={tr('details.create')} busyLabel={tr('details.creating')} onPress={submit} disabled={!canSubmit} busy={busy} />
       )}
     </AuthScaffold>
   );
