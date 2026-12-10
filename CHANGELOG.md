@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **"Coming soon to your town" (Phase 35.1).** When the pickup is in a town that is still being
+  set up, or paused, the fare sheet now shows a proper screen with the town's name, what is
+  going on, and the town hotline to call, instead of the server's error text. In English and
+  Filipino.
+
 - **CI fails when a translation is missing (Phase 34.5).** `npm run i18n:check` now also checks
   that every English key in the language files has Filipino, and that every `tl('…')` sentence
   has a Filipino line in `text.fil.ts`; it runs on every push and pull request. Both apps are

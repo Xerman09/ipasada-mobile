@@ -17,6 +17,7 @@ import {
   pointsDiscount,
   PrimaryButton,
   rewardsApi,
+  townNotOpen,
   useTheme,
   voucherDiscount,
 } from '@itrike/shared';
@@ -29,6 +30,7 @@ import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react
 import { Text } from '@itrike/shared';
 
 import { ScheduleRideSheet } from '../../components/ScheduleRideSheet';
+import { TownComingSoon } from '../../components/TownComingSoon';
 import { Tier2KycPromptModal } from '../../components/Tier2KycPromptModal';
 import { type StringKey, useT } from '../../i18n';
 
@@ -434,6 +436,8 @@ export function FareEstimateSheet({
         <View className="items-center py-6">
           <ActivityIndicator color={colors.primary} accessibilityLabel={t('fare.loading')} />
         </View>
+      ) : townNotOpen(estimate.error) ? (
+        <TownComingSoon town={townNotOpen(estimate.error)!} />
       ) : estimate.error ? (
         <>
           <ErrorBox message={authErrorMessage(estimate.error)} />

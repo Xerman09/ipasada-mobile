@@ -389,4 +389,9 @@ export const filText: Record<string, string> = {
   'Use test location (development only)': 'Gamitin ang test location (development lang)',
   'Test location': 'Test location',
   'Use real GPS': 'Gamitin ang totoong GPS',
+  'Paused in {town} for now': 'Naka-pause muna sa {town}',
+  'Coming soon to {town}': 'Malapit na sa {town}',
+  'Rides in {town} are stopped for a while. Please try again later.': 'Pansamantalang tigil ang mga sakay sa {town}. Subukan ulit mamaya.',
+  'We are still getting the TODAs and drivers in {town} ready. You cannot book a ride here yet.': 'Inihahanda pa namin ang mga TODA at driver sa {town}. Hindi ka pa makakapag-book ng sakay dito.',
+  'Questions? Call the {town} hotline': 'May tanong? Tawagan ang hotline ng {town}',
 };
