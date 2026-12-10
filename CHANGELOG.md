@@ -5,6 +5,14 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **Install-from-a-file APKs built on Expo's servers.** Each app now has an `eas.json` with an
+  `apk` profile, and both apps are linked to Expo projects (`@xerman09/itrike-customer`,
+  `@xerman09/itrike-rider`). `npx eas-cli build -p android --profile apk` (run in `apps/customer`
+  or `apps/rider`) builds an APK you can copy to a phone, with no Android Studio on the PC. These
+  test builds talk to the backend on this PC over Wi-Fi (`http://192.168.10.170:8001/api/v1`,
+  Reverb on port 8080); change the IP in `eas.json` if the PC gets a new one. The Reverb key is
+  stored on Expo (preview environment), not in the repo.
+
 - **Your town's hotline in both apps (Phase 35.3).** The Help and Safety screens in the
   passenger app, and the Help and emergency-contacts screens in the rider app, now show "Call the
   {town} hotline" and "Email {town} support" when the town has them. Tapping opens the dialer or

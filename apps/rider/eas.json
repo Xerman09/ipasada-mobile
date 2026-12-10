@@ -1,0 +1,23 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "apk": {
+      "distribution": "internal",
+      "environment": "preview",
+      "android": {
+        "buildType": "apk",
+        "image": "latest"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://192.168.10.170:8001/api/v1",
+        "EXPO_PUBLIC_REVERB_HOST": "192.168.10.170",
+        "EXPO_PUBLIC_REVERB_PORT": "8080",
+        "EXPO_PUBLIC_REVERB_SCHEME": "http",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
+    }
+  }
+}

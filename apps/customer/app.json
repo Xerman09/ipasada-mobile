@@ -63,6 +63,12 @@
         }
       ],
       "@sentry/react-native"
-    ]
+    ],
+    "owner": "xerman09",
+    "extra": {
+      "eas": {
+        "projectId": "d77663de-6495-477c-ba30-a6dbd89afa56"
+      }
+    }
   }
 }
