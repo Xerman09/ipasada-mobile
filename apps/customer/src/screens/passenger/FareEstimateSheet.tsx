@@ -332,7 +332,10 @@ export function FareEstimateSheet({
           : { recipient_name: recipientName.trim(), recipient_phone: recipientPhone.replace(/[\s-]/g, '') }),
       }
     : undefined;
-  const effectivePayment: PaymentMethod = toMe ? 'CASH' : payment;
+  // Phase 33.3: GCash and Maya show only when the server has a payment gateway connected.
+  const online = estimate.data?.online_payment?.available ?? false;
+  const chosen: PaymentMethod = online || !estimate.data ? payment : 'CASH';
+  const effectivePayment: PaymentMethod = toMe ? 'CASH' : chosen;
 
   const book = useMutation({
     mutationFn: () => {
@@ -609,20 +612,23 @@ export function FareEstimateSheet({
             {toMe ? (
               <Text className="text-sm text-ink-3">{t('fare.payment.pabili')}</Text>
             ) : (
+            <>
             <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('fare.payment')}>
-              {PAYMENTS.map((p) => (
+              {PAYMENTS.filter((p) => p.id === 'CASH' || online).map((p) => (
                 <Pressable
                   key={p.id}
                   onPress={() => setPayment(p.id)}
                   accessibilityRole="radio"
-                  accessibilityState={{ checked: payment === p.id }}
-                  aria-checked={payment === p.id}
-                  className={`flex-1 items-center rounded-xl border py-2.5 ${payment === p.id ? 'border-primary bg-primary' : 'border-line-strong'}`}
+                  accessibilityState={{ checked: chosen === p.id }}
+                  aria-checked={chosen === p.id}
+                  className={`flex-1 items-center rounded-xl border py-2.5 ${chosen === p.id ? 'border-primary bg-primary' : 'border-line-strong'}`}
                 >
-                  <Text className={`text-sm font-semibold ${payment === p.id ? 'text-on-primary' : 'text-ink'}`}>{p.label === 'common.cash' ? t('common.cash') : p.label}</Text>
+                  <Text className={`text-sm font-semibold ${chosen === p.id ? 'text-on-primary' : 'text-ink'}`}>{p.label === 'common.cash' ? t('common.cash') : p.label}</Text>
                 </Pressable>
               ))}
             </View>
+            {chosen !== 'CASH' && <Text className="text-xs text-muted">{t('fare.payment.online')}</Text>}
+            </>
             )}
           </View>
 
@@ -678,7 +684,7 @@ export function FareEstimateSheet({
       <Tier2KycPromptModal
         visible={!!upgrade}
         triggers={upgrade?.triggers ?? []}
-        options={upgrade?.options ?? []}
+        options={(upgrade?.options ?? []).filter((o) => online || o.action !== 'SWITCH_TO_DIGITAL_PREPAYMENT')}
         onClose={() => setUpgrade(null)}
         onPayAhead={(m) => {
           setPayment(m);

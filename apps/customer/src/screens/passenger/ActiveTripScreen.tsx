@@ -9,6 +9,7 @@ import {
   type PassengerBooking,
   RideCheckBanner,
   type PassengerTrip,
+  type RidePayment,
   safetyApi,
   type SosResult,
   SosSlider,
@@ -25,6 +26,7 @@ import { Text } from '@itrike/shared';
 
 import { BoardingPinCard } from '../../components/BoardingPinCard';
 import { ErrandStatusCard } from '../../components/ErrandStatusCard';
+import { RidePaymentCard } from '../../components/RidePaymentCard';
 import { MapCanvas } from '../../components/map/MapCanvas';
 import { ShareTripButton } from '../../components/ShareTripButton';
 import { useT } from '../../i18n';
@@ -82,7 +84,17 @@ function StopList({ stops }: { stops: TripStop[] }) {
  * DriverLocationUpdated on private-trip.{id}); shared rides show the stop order; the
  * passenger can share a live link and send an SOS.
  */
-export function ActiveTripScreen({ booking, trip, safety }: { booking: PassengerBooking; trip: PassengerTrip; safety?: BookingSafety }) {
+export function ActiveTripScreen({
+  booking,
+  trip,
+  safety,
+  payment,
+}: {
+  booking: PassengerBooking;
+  trip: PassengerTrip;
+  safety?: BookingSafety;
+  payment?: RidePayment | null;
+}) {
   const queryClient = useQueryClient();
   const t = useT();
   const user = useAuthStore((s) => s.user)!;
@@ -176,6 +188,8 @@ export function ActiveTripScreen({ booking, trip, safety }: { booking: Passenger
             <Ionicons name="chevron-forward" size={18} className="text-faint" />
           </Pressable>
         )}
+
+        {payment && <RidePaymentCard bookingId={booking.id} payment={payment} />}
 
         {booking.errand ? <ErrandStatusCard errand={booking.errand} /> : !boarded && <BoardingPinCard pin={booking.boarding_pin} />}
 

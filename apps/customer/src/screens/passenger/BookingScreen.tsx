@@ -75,7 +75,7 @@ export function BookingScreen() {
 
   const { booking, dispatch, trip } = query.data;
   if (trip && (booking.status === 'ACCEPTED' || booking.status === 'BOARDED')) {
-    return <ActiveTripScreen booking={booking} trip={trip} safety={query.data.safety} />;
+    return <ActiveTripScreen booking={booking} trip={trip} safety={query.data.safety} payment={query.data.payment} />;
   }
 
   const driver = dispatch.driver;

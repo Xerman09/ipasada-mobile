@@ -1001,6 +1001,8 @@ export interface FareEstimate {
   distance_meters: number;
   options: Record<'IRIDE' | 'WERIDE', { trip_type: TripType; available: boolean; quote: FareQuote | null; note: string }>;
   peak: { active: boolean; multiplier: number };
+  /** Phase 33.3: GCash and Maya are offered only when the server has a payment gateway. */
+  online_payment?: { available: boolean; methods: PaymentMethod[] };
   /** Phase 24: the fee added to an iRide for each errand, and the most a pabili can spend. */
   errands?: { fees: Record<ErrandKind, number>; max_budget: number };
   payment: {
@@ -1011,6 +1013,15 @@ export interface FareEstimate {
     triggers: UpgradeTrigger[];
     options: UpgradeOption[];
   };
+}
+
+/** Phase 33.3: how a GCash / Maya ride is paid. Paid when a driver accepts; refunded if not taken. */
+export interface RidePayment {
+  method: PaymentMethod;
+  amount: number;
+  status: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+  checkout_status: string | null;
+  refunded_amount: number;
 }
 
 /** A 422 from booking when Tier 2 KYC or GCash/Maya pre-payment is needed. */
@@ -1168,7 +1179,12 @@ export const passengerApi = {
       })
       .then((r) => r.data),
   booking: (id: string) =>
-    apiClient.get<{ booking: PassengerBooking; dispatch: DispatchSummary; trip: PassengerTrip | null; safety?: BookingSafety }>(`/passenger/bookings/${id}`).then((r) => r.data),
+    apiClient
+      .get<{ booking: PassengerBooking; dispatch: DispatchSummary; trip: PassengerTrip | null; safety?: BookingSafety; payment?: RidePayment | null }>(`/passenger/bookings/${id}`)
+      .then((r) => r.data),
+  /** Phase 33.3: the GCash / Maya checkout link for an accepted ride (null when nothing is due). */
+  payment: (id: string) =>
+    apiClient.get<{ payment: RidePayment | null; checkout_url: string | null }>(`/passenger/bookings/${id}/payment`).then((r) => r.data),
   /** Free while still looking for a driver; 409 BOOKING_ALREADY_TAKEN once a driver accepted. */
   cancel: (id: string) => apiClient.post<{ message: string; booking: PassengerBooking }>(`/passenger/bookings/${id}/cancel`).then((r) => r.data),
   rate: (id: string, rating: number, feedback?: string) =>

@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **Pay a ride by GCash or Maya (Phase 33.3, passenger app).** The fare sheet shows GCash and Maya
+  only when the server has a payment gateway connected, with a line saying you pay once a driver
+  accepts (and can still pay cash at drop-off). On an accepted GCash or Maya ride, the ride screen
+  shows a "Pay â‚±â€¦ with GCash" button that opens the checkout, then "Paid" or, after a no-show or
+  a late payment, "â‚±â€¦ was sent back". The "pay ahead" choice in the verification prompt is hidden
+  when online payment is off. New strings in English, Filipino, Cebuano and Ilocano.
+
 - **The apps report their version (Phase 32.6).** Every API request now sends `X-App-Version`
   (the installed app's version, for example 1.2.0), so the App releases page can count how many
   phones run each version and show when an old one can be forced off. Nothing else about the
