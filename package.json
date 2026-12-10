@@ -13,7 +13,9 @@
     "android:rider": "npm run android -w @itrike/rider",
     "typecheck": "npm run typecheck -w @itrike/customer && npm run typecheck -w @itrike/rider",
     "lint": "npm run lint -w @itrike/customer && npm run lint -w @itrike/rider",
-    "test": "jest"
+    "test": "jest",
+    "i18n:scan": "node scripts/i18n-scan.js",
+    "i18n:check": "node scripts/i18n-scan.js --check"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",

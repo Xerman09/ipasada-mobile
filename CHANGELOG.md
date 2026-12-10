@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **List every English string left in the apps (Phase 34.1).** `npm run i18n:scan` reads both
+  apps and the shared package and lists text written straight into a screen instead of the
+  language files, by file and line (804 strings in 71 files today). `npm run i18n:check` fails
+  when a screen gains new hard-coded text, against `scripts/i18n-baseline.json`, so the list can
+  only shrink as the next steps translate it.
+
 - **Link a GCash or Maya account (Phase 33.7, passenger app).** Account â†’ Payment methods no longer
   says "coming soon". When the server's gateway can link wallets, a "Linked accounts" list lets the
   passenger link GCash or Maya (approved in the wallet app; the screen updates when it is done)
