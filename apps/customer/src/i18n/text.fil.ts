@@ -394,4 +394,7 @@ export const filText: Record<string, string> = {
   'Rides in {town} are stopped for a while. Please try again later.': 'Pansamantalang tigil ang mga sakay sa {town}. Subukan ulit mamaya.',
   'We are still getting the TODAs and drivers in {town} ready. You cannot book a ride here yet.': 'Inihahanda pa namin ang mga TODA at driver sa {town}. Hindi ka pa makakapag-book ng sakay dito.',
   'Questions? Call the {town} hotline': 'May tanong? Tawagan ang hotline ng {town}',
+  'We will text you when it opens': 'Ite-text ka namin kapag bukas na',
+  'Stop waiting': 'Huwag na akong abisuhan',
+  'Tell me when it opens': 'Sabihan ako kapag bukas na',
 };

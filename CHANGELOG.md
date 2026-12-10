@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **"Tell me when it opens" (Phase 35.2).** The coming-soon screen has a button that puts the
+  passenger on the town's waiting list. They get a push and an SMS when the town opens, can stop
+  waiting from the same screen, and the screen remembers that they asked. The part of the app
+  that spots a "town not open" reply moved to its own file, with a test.
+
 - **"Coming soon to your town" (Phase 35.1).** When the pickup is in a town that is still being
   set up, or paused, the fare sheet now shows a proper screen with the town's name, what is
   going on, and the town hotline to call, instead of the server's error text. In English and

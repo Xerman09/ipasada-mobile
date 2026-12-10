@@ -1019,20 +1019,7 @@ export interface UpgradeTrigger {
 }
 
 /** POST /passenger/fare-estimate: prices before booking (Task 9.3). */
-/** Phase 35.1: sent with a 422 TOWN_NOT_OPEN fare check, for the "coming soon" screen. */
-export interface TownNotOpen {
-  name: string;
-  status: 'SETUP' | 'PAUSED';
-  hotline_phone: string | null;
-  /** Phase 35.2: this passenger already asked to be told when it opens. */
-  waiting: boolean;
-}
-
-/** The town from a TOWN_NOT_OPEN error, or null for any other error. */
-export function townNotOpen(error: unknown): TownNotOpen | null {
-  const data = (error as { response?: { data?: { reason?: string; town?: TownNotOpen } } } | null)?.response?.data;
-  return data?.reason === 'TOWN_NOT_OPEN' && data.town ? data.town : null;
-}
+export { type TownNotOpen, townNotOpen } from './townNotOpen';
 
 export interface FareEstimate {
   toda: { id: string; name: string };
@@ -1203,6 +1190,9 @@ export const passengerApi = {
     apiClient
       .get<{ data: RideHistoryItem[]; meta: { current_page: number; last_page: number; total: number } }>('/passenger/bookings', { params: { page } })
       .then((r) => r.data),
+  /** Phase 35.2: tell me when this town opens (push and SMS), or stop waiting. */
+  waitForTown: (town: string) => apiClient.post<{ waiting: true; town: string }>('/passenger/town-waitlist', { town }).then((r) => r.data),
+  stopWaitingForTown: (town: string) => apiClient.delete<{ waiting: false }>('/passenger/town-waitlist', { data: { town } }).then((r) => r.data),
   fareEstimate: (
     body: Omit<BookingRequest, 'trip_type' | 'payment_method' | 'has_baggage' | 'pickup_note' | 'errand'> & { payment_method?: PaymentMethod; errand_kind?: ErrandKind },
   ) =>
