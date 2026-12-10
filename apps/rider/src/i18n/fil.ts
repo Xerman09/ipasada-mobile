@@ -82,6 +82,11 @@ export const fil: Partial<Record<StringKey, string>> = {
   'wallet.reason': 'Dahilan: {reason}',
   'wallet.pending': 'Hinihintay ang kumpirmasyon ng GCash o Maya',
   'wallet.footer': 'Ipinapakita ang huling 20. Kung mali ang isang adjustment, kontakin ang support.',
+  'wallet.topup.title': 'Mag-top up',
+  'wallet.topup.amount': 'Halaga (₱{min} hanggang ₱{max})',
+  'wallet.topup.pay': 'Mag-top up gamit ang {method}',
+  'wallet.topup.cash': 'Puwede ring mag-top up ng cash sa iyong TODA.',
+  'wallet.topup.range': 'Maglagay ng ₱{min} hanggang ₱{max}.',
 
   'inbox.title.empty': 'Walang abiso',
   'inbox.body.empty': 'Dito lalabas ang pagbabago sa wallet, naiwang gamit, pagsusuri ng dokumento at sagot ng support sa huling 30 araw.',

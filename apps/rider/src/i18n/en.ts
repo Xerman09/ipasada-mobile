@@ -80,6 +80,11 @@ export const en = {
   'wallet.reason': 'Reason: {reason}',
   'wallet.pending': 'Waiting for GCash or Maya to confirm',
   'wallet.footer': 'Shows the last 20. If an adjustment looks wrong, contact support.',
+  'wallet.topup.title': 'Top up',
+  'wallet.topup.amount': 'Amount (₱{min} to ₱{max})',
+  'wallet.topup.pay': 'Top up with {method}',
+  'wallet.topup.cash': 'You can also top up in cash at your TODA.',
+  'wallet.topup.range': 'Enter ₱{min} to ₱{max}.',
 
   'inbox.title.empty': 'No notifications',
   'inbox.body.empty': 'Wallet changes, lost items, document checks and support replies from the last 30 days show here.',

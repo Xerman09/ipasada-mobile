@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-10
 
+- **Top up the wallet by GCash or Maya (Phase 33.5, driver app).** The wallet screen has a top-up
+  card when the server has a payment gateway: pick an amount (â‚±100, â‚±200, â‚±500 or your own,
+  within the limits) and GCash or Maya, and the checkout opens. A top-up waiting for confirmation
+  shows under the balance, and the screen refreshes until it lands. Cash top-ups at the TODA
+  still work as before.
+
 - **Pay a ride by GCash or Maya (Phase 33.3, passenger app).** The fare sheet shows GCash and Maya
   only when the server has a payment gateway connected, with a line saying you pay once a driver
   accepts (and can still pay cash at drop-off). On an accepted GCash or Maya ride, the ride screen

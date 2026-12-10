@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Badge, Empty, Page, peso, Pill, Section, shortDate } from '../../components/account/RiderUI';
+import { TopUpCard } from '../../components/account/TopUpCard';
 import { useT } from '../../i18n';
 
 const TYPE_LABEL: Record<string, string> = {
@@ -21,7 +22,8 @@ const TYPE_LABEL: Record<string, string> = {
  */
 export function WalletScreen() {
   const t = useT();
-  const wallet = useQuery({ queryKey: ['wallet'], queryFn: driverApi.wallet });
+  // Refreshes while a GCash / Maya top-up waits for the gateway to confirm it.
+  const wallet = useQuery({ queryKey: ['wallet'], queryFn: driverApi.wallet, refetchInterval: (q) => (q.state.data?.pending_top_ups?.length ? 5000 : false) });
 
   if (wallet.isLoading) {
     return (
@@ -46,7 +48,14 @@ export function WalletScreen() {
         <Text className="font-jakarta-medium text-[13px] text-muted">{t('wallet.balance')}</Text>
         <Text className={`font-jakarta-extrabold text-[32px] ${w.balance < 0 ? 'text-red-600 dark:text-red-300' : 'text-ink'}`}>{peso(w.balance)}</Text>
         {w.is_locked && <Text className="font-jakarta text-[13px] text-red-600 dark:text-red-300">{t('wallet.locked')}</Text>}
+        {(w.pending_top_ups ?? []).map((p) => (
+          <Text key={p.id} className="font-jakarta text-[13px] text-amber-700 dark:text-amber-300">
+            {peso(Number(p.amount))} · {t('wallet.pending')}
+          </Text>
+        ))}
       </View>
+
+      {w.online_top_up?.available && <TopUpCard online={w.online_top_up} />}
 
       <Section title={t('wallet.history')} footer={t('wallet.footer')}>
         {w.transactions.length === 0 ? (

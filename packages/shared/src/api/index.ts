@@ -535,6 +535,9 @@ export interface Wallet {
   message: string | null;
   /** type is EARNING, COMMISSION, TOPUP, ADJUSTMENT and so on; source ADMIN marks a portal adjustment. */
   transactions: { id: string; amount: string; type: string; source?: string | null; description: string | null; created_at: string }[];
+  /** Phase 33.5: GCash / Maya top-ups are offered only when the server has a payment gateway. */
+  online_top_up?: { available: boolean; methods: ('GCASH' | 'MAYA')[]; min: number; max: number };
+  pending_top_ups?: { id: string; provider: 'GCASH' | 'MAYA'; amount: string; created_at: string }[];
 }
 
 /** GET /driver/lost-items: things left in this driver's tricycle. The passenger is never named. */
@@ -781,6 +784,11 @@ export const driverApi = {
     apiClient.post<{ id: string; fuel: FuelSummary }>('/driver/fuel-logs', body).then((r) => r.data),
   removeFuel: (id: string) => apiClient.delete(`/driver/fuel-logs/${id}`).then(() => undefined),
   wallet: () => apiClient.get<Wallet>('/driver/wallet').then((r) => r.data),
+  /** Phase 33.5: starts a GCash / Maya top-up; open checkout_url to pay. Credited when the gateway confirms. */
+  topUp: (amount: number, provider: 'GCASH' | 'MAYA') =>
+    apiClient
+      .post<{ message: string; top_up: { id: string; status: string }; checkout_url: string | null }>('/driver/wallet/topup', { amount, provider })
+      .then((r) => r.data),
   lostItems: () => apiClient.get<DriverLostItem[]>('/driver/lost-items').then((r) => r.data),
   preferences: () => apiClient.get<{ locale: AppLocale; text_size: TextSize }>('/driver/preferences').then((r) => r.data),
   setLocale: (locale: AppLocale) => apiClient.patch<{ locale: AppLocale; text_size: TextSize }>('/driver/preferences', { locale }).then((r) => r.data),
