@@ -18,6 +18,18 @@
         "EXPO_PUBLIC_REVERB_SCHEME": "http",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
+    },
+    "public": {
+      "extends": "apk",
+      "android": {
+        "gradleCommand": ":app:assembleRelease -PreactNativeArchitectures=arm64-v8a"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://app-ipasada.usintellix.com/api/v1",
+        "EXPO_PUBLIC_REVERB_HOST": "app-ipasada.usintellix.com",
+        "EXPO_PUBLIC_REVERB_PORT": "443",
+        "EXPO_PUBLIC_REVERB_SCHEME": "https"
+      }
     }
   }
 }

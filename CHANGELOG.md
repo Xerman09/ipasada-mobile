@@ -3,6 +3,15 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-17
+
+- **APKs for the public server.** Both apps have a new `public` build profile in `eas.json`
+  (`npx eas-cli build -p android --profile public`). Those APKs talk to
+  `https://app-ipasada.usintellix.com`, so they work away from the office Wi-Fi, and hold only the
+  64-bit ARM code that current phones use, which makes the download smaller. Live updates (Reverb)
+  are set to port 443 on the same server and start working once the server passes `/app` on to
+  Reverb; until then the apps poll. The `apk` profile still makes the Wi-Fi test build.
+
 ## 2026-12-10
 
 - **Install-from-a-file APKs built on Expo's servers.** Each app now has an `eas.json` with an
