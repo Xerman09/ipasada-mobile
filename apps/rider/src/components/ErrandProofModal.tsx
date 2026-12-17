@@ -1,25 +1,28 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { authErrorMessage, driverApi, type DriverTripBooking, type PhotoSource } from '@itrike/shared';
+import { type DriverTripBooking, type PhotoSource } from '@itrike/shared';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTl } from '../i18n';
+import { submit } from '../services/offlineQueue';
 
 const peso = (n: number) => `₱${n.toFixed(2)}`;
 
 /**
  * Phase 24: the proof for a pabili or padala. At pickup, a photo of the parcel (or of the items
  * with the receipt) and, for pabili, what the items cost. At delivery, a photo of the handover.
- * Needs a connection: photos are not saved offline.
+ * Phase 40.1: without signal the photo is saved on the phone and sent later (offlineQueue).
  */
 export function ErrandProofModal({
+  tripId,
   booking,
   stage,
   onDone,
   onClose,
 }: {
+  tripId: string;
   booking: DriverTripBooking;
   stage: 'pickup' | 'delivery';
   onDone: (note: string) => void;
@@ -56,19 +59,20 @@ export function ErrandProofModal({
     if (!photo) return;
     setBusy(true);
     setError(null);
-    try {
-      if (stage === 'pickup') {
-        await driverApi.errandPickup(booking.id, photo, needsCost ? itemCost : undefined);
-        onDone(pabili ? `Items bought for ${peso(itemCost)}. Bring them to ${booking.passenger.name}.` : 'Parcel picked up. Head to the drop-off.');
-      } else {
-        const r = await driverApi.dropoff(booking.id, photo);
-        const due = r.amount_due ?? r.fare ?? booking.fare;
-        onDone(pabili ? `Delivered. Collect ${peso(due)} (fare and items).` : `Delivered. Collect ${peso(due)}.`);
-      }
-    } catch (e) {
-      setError(authErrorMessage(e));
-    } finally {
-      setBusy(false);
+    const r =
+      stage === 'pickup'
+        ? await submit({ kind: 'errand-pickup', tripId, bookingId: booking.id, photo, itemCost: needsCost ? itemCost : undefined })
+        : await submit({ kind: 'dropoff', tripId, bookingId: booking.id, photo });
+    setBusy(false);
+    if (r.status === 'rejected') return setError(r.message);
+
+    const saved = r.status === 'queued' ? ` ${tl('No signal: saved on this phone, it sends by itself later.')}` : '';
+    if (stage === 'pickup') {
+      onDone((pabili ? `Items bought for ${peso(itemCost)}. Bring them to ${booking.passenger.name}.` : 'Parcel picked up. Head to the drop-off.') + saved);
+    } else {
+      const res = r.status === 'sent' ? (r.data as { amount_due?: number; fare?: number } | null) : null;
+      const due = res?.amount_due ?? res?.fare ?? errand.amount_due ?? booking.fare;
+      onDone((pabili ? `Delivered. Collect ${peso(due)} (fare and items).` : `Delivered. Collect ${peso(due)}.`) + saved);
     }
   };
 
@@ -159,7 +163,7 @@ export function ErrandProofModal({
           >
             {busy ? <ActivityIndicator color="#0F172A" /> : <Text className="text-base font-semibold text-brand-navy">{tl('Send proof')}</Text>}
           </Pressable>
-          <Text className="text-center text-xs text-muted">{tl('Photos need a connection and are kept private for disputes.')}</Text>
+          <Text className="text-center text-xs text-muted">{tl('Without signal, the photo is saved on this phone and sent later. Photos are kept private for disputes.')}</Text>
         </ScrollView>
       </SafeAreaView>
     </Modal>

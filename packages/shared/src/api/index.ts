@@ -850,28 +850,35 @@ export const driverApi = {
   currentTrip: () => apiClient.get<{ trip: DriverTrip | null }>('/driver/trips/current').then((r) => r.data.trip),
   arrive: (tripId: string, bookingId: string) =>
     apiClient.post<{ message: string; wait_ends_at: string }>(`/driver/trips/${tripId}/arrive`, { booking_id: bookingId }).then((r) => r.data),
-  pickup: (bookingId: string, pin: string) =>
-    apiClient.post<{ message: string }>(`/driver/bookings/${bookingId}/pickup`, { boarding_pin: pin }).then((r) => r.data),
+  /**
+   * happenedAt (Phase 40.1): when the driver tapped it, for a step saved offline and sent later.
+   * The server keeps it if it is believable, so the record shows the real time.
+   */
+  pickup: (bookingId: string, pin: string, happenedAt?: string) =>
+    apiClient.post<{ message: string }>(`/driver/bookings/${bookingId}/pickup`, { boarding_pin: pin, happened_at: happenedAt }).then((r) => r.data),
   /** Phase 24: an errand needs a delivery photo. amount_due adds pabili items to the fare. */
-  dropoff: async (bookingId: string, photo?: PhotoSource) => {
+  dropoff: async (bookingId: string, photo?: PhotoSource, happenedAt?: string) => {
     type Res = { message: string; passengers_remaining: number; fare?: number; amount_due?: number; bonus?: number };
-    if (!photo) return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`).then((r) => r.data);
+    if (!photo) return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, { happened_at: happenedAt }).then((r) => r.data);
     const form = new FormData();
     form.append('photo', (await photoPart(photo, 'delivery')) as any);
+    if (happenedAt) form.append('happened_at', happenedAt);
     return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, form, { ...multipart, timeout: 30000 }).then((r) => r.data);
   },
   /** Phase 24: photo of the parcel, or of the items with the receipt, and for pabili what they cost. */
-  errandPickup: async (bookingId: string, photo: PhotoSource, itemCost?: number) => {
+  errandPickup: async (bookingId: string, photo: PhotoSource, itemCost?: number, happenedAt?: string) => {
     const form = new FormData();
     form.append('photo', (await photoPart(photo, 'pickup')) as any);
     if (itemCost != null) form.append('item_cost', String(itemCost));
+    if (happenedAt) form.append('happened_at', happenedAt);
     return apiClient
       .post<{ message: string; errand: Errand }>(`/driver/bookings/${bookingId}/errand-pickup`, form, { ...multipart, timeout: 30000 })
       .then((r) => r.data);
   },
   noShow: (bookingId: string, at: LatLng & { is_mock_gps: boolean }) =>
     apiClient.post<{ message: string; queue_restored: boolean }>(`/driver/bookings/${bookingId}/no-show`, at).then((r) => r.data),
-  completeTrip: (tripId: string) => apiClient.post<TripCompleted>(`/driver/trips/${tripId}/complete`).then((r) => r.data),
+  completeTrip: (tripId: string, happenedAt?: string) =>
+    apiClient.post<TripCompleted>(`/driver/trips/${tripId}/complete`, { happened_at: happenedAt }).then((r) => r.data),
 };
 
 // --- Driver onboarding (gates 1-4) ------------------------------------------------------

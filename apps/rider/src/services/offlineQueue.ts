@@ -1,8 +1,9 @@
-import { authErrorMessage, driverApi, type DriverTrip, type DriverTripBooking, queryClient } from '@itrike/shared';
+import { authErrorMessage, driverApi, type DriverTrip, type DriverTripBooking, type PhotoSource, queryClient } from '@itrike/shared';
 import NetInfo from '@react-native-community/netinfo';
 import { AppState } from 'react-native';
 import { useSyncExternalStore } from 'react';
 
+import { dropPhoto, keepPhoto, photoExists } from './offlinePhotos';
 import { storage } from './storage';
 
 /**
@@ -12,11 +13,16 @@ import { storage } from './storage';
  * connection it stays saved and is sent, in order, as soon as the phone is back online
  * (network change, app back in front, or a retry every 15 seconds). Telemetry pings are
  * not buffered; only the trip lifecycle, which must never be lost.
+ *
+ * Phase 40.1: each step carries the time it was tapped (happened_at), so a step sent late is
+ * recorded at the real time. Errand proof photos are saved too: the photo is copied into the
+ * app's folder (offlinePhotos) and deleted once the server has it.
  */
 export type TripStep =
   | { kind: 'arrive'; tripId: string; bookingId: string }
   | { kind: 'pickup'; tripId: string; bookingId: string; pin: string }
-  | { kind: 'dropoff'; tripId: string; bookingId: string }
+  | { kind: 'errand-pickup'; tripId: string; bookingId: string; photo: PhotoSource; itemCost?: number }
+  | { kind: 'dropoff'; tripId: string; bookingId: string; photo?: PhotoSource }
   | { kind: 'complete'; tripId: string };
 
 export type QueuedStep = TripStep & { id: string; queuedAt: number };
@@ -27,6 +33,8 @@ export type SubmitResult = { status: 'sent'; data: unknown } | { status: 'queued
 export interface StepFailure {
   step: QueuedStep;
   message: string;
+  /** The step's saved photo was lost: the trip screen asks for a new one. */
+  photoLost?: boolean;
 }
 
 interface State {
@@ -67,16 +75,27 @@ async function load() {
   }
 }
 
+/** A saved photo the phone has since lost: the step can never be sent as it is. */
+class PhotoLost extends Error {}
+
+const photoOf = (step: TripStep): PhotoSource | undefined => ('photo' in step ? step.photo : undefined);
+
 function send(step: QueuedStep): Promise<unknown> {
+  const photo = photoOf(step);
+  if (photo && !photoExists(photo)) return Promise.reject(new PhotoLost());
+  // The arrival time is the server's own: the passenger's wait starts when they can be told.
+  const at = new Date(step.queuedAt).toISOString();
   switch (step.kind) {
     case 'arrive':
       return driverApi.arrive(step.tripId, step.bookingId);
     case 'pickup':
-      return driverApi.pickup(step.bookingId, step.pin);
+      return driverApi.pickup(step.bookingId, step.pin, at);
+    case 'errand-pickup':
+      return driverApi.errandPickup(step.bookingId, step.photo, step.itemCost, at);
     case 'dropoff':
-      return driverApi.dropoff(step.bookingId);
+      return driverApi.dropoff(step.bookingId, step.photo, at);
     case 'complete':
-      return driverApi.completeTrip(step.tripId);
+      return driverApi.completeTrip(step.tripId, at);
   }
 }
 
@@ -86,6 +105,7 @@ function send(step: QueuedStep): Promise<unknown> {
  * answer was lost), so drop it quietly. reject: the server refused it (wrong PIN), tell the driver.
  */
 function classify(error: unknown): 'retry' | 'done' | 'reject' {
+  if (error instanceof PhotoLost) return 'reject';
   const response = (error as { response?: { status: number; data?: { reason?: string } } } | null)?.response;
   if (!response) return 'retry';
   const { status, data } = response;
@@ -104,7 +124,7 @@ function applyToCache(step: QueuedStep, data: unknown) {
   const patch: Partial<DriverTripBooking> =
     step.kind === 'arrive'
       ? { driver_arrived_at: new Date().toISOString(), wait_ends_at: (data as { wait_ends_at?: string } | null)?.wait_ends_at ?? null }
-      : step.kind === 'pickup'
+      : step.kind === 'pickup' || step.kind === 'errand-pickup'
         ? { status: 'BOARDED' }
         : { status: 'COMPLETED' };
   queryClient.setQueryData<DriverTrip | null>(['current-trip'], (trip) =>
@@ -137,9 +157,11 @@ async function runFlush() {
 
     changed = true;
     const rest = state.steps.filter((s) => s.id !== step.id);
+    dropPhoto(photoOf(step)); // sent, refused or no longer needed: the copy has done its job
     if (outcome === 'reject') {
-      const message = authErrorMessage(error);
-      setState({ steps: rest, failures: [...state.failures, { step, message }] });
+      const photoLost = error instanceof PhotoLost;
+      const message = photoLost ? 'The photo saved on this phone is gone. Take it again.' : authErrorMessage(error);
+      setState({ steps: rest, failures: [...state.failures, { step, message, photoLost }] });
       settle(step.id, { status: 'rejected', error, message });
     } else {
       // The step went through after all (a PIN typed again, say): its old refusal no longer applies.
@@ -168,9 +190,14 @@ export function flush(): Promise<void> {
 /** Saves a trip step, then tries to send it. Resolves once it is sent, refused or queued. */
 export async function submit(step: TripStep): Promise<SubmitResult> {
   await load();
+  // A photo is kept in the app's folder until it is sent, so a cleared cache cannot lose it.
+  if ('photo' in step && step.photo) step = { ...step, photo: await keepPhoto(step.photo) };
   // A second tap on the same step while offline replaces the first (a re-typed PIN, say).
   const kept = state.steps.filter((s) => !sameStep(s, step));
-  state.steps.filter((s) => sameStep(s, step)).forEach((s) => settle(s.id, { status: 'queued' }));
+  state.steps.filter((s) => sameStep(s, step)).forEach((s) => {
+    settle(s.id, { status: 'queued' });
+    dropPhoto(photoOf(s));
+  });
   const queued: QueuedStep = { ...step, id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`, queuedAt: Date.now() };
   setState({ steps: [...kept, queued] });
   await persist();

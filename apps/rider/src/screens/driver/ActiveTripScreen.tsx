@@ -36,7 +36,7 @@ function stopsOf(trip: DriverTrip, pending: QueuedStep[]): Stop[] {
     if (b.status === 'COMPLETED') return { booking: b, step: 'dropped_off', unsynced: false };
     if (has('dropoff', b.id)) return { booking: b, step: 'dropped_off', unsynced: true };
     if (b.status === 'BOARDED') return { booking: b, step: 'on_board', unsynced: false };
-    if (has('pickup', b.id)) return { booking: b, step: 'on_board', unsynced: true };
+    if (has('pickup', b.id) || has('errand-pickup', b.id)) return { booking: b, step: 'on_board', unsynced: true };
     if (b.driver_arrived_at) return { booking: b, step: 'waiting', unsynced: false };
     if (has('arrive', b.id)) return { booking: b, step: 'waiting', unsynced: true };
     return { booking: b, step: 'to_pickup', unsynced: false };
@@ -412,7 +412,7 @@ export function ActiveTripScreen() {
         >
           <Text className="text-sm text-red-700 dark:text-red-100">
             {f.step.kind === 'pickup' ? tl('A boarding PIN saved offline was refused: ') : tl('A step saved offline was refused: ')}
-            {f.message}
+            {f.photoLost ? tl('The photo saved on this phone is gone. Take it again.') : f.message}
           </Text>
           <Text className="mt-1 text-xs text-red-700 dark:text-red-200">{t('trip.tapDismiss')}</Text>
         </Pressable>
@@ -453,6 +453,7 @@ export function ActiveTripScreen() {
 
       {proofFor && (
         <ErrandProofModal
+          tripId={data.id}
           booking={proofFor.booking}
           stage={proofFor.stage}
           onClose={() => setProofFor(null)}

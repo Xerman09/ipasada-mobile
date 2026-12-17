@@ -5,6 +5,15 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-17
 
+- **Errand photos and late steps work without signal (Phase 40.1).** The driver app already
+  saved arrived, boarded, dropped off and finish on the phone when there was no signal. Now the
+  pabili and padala proof photos are saved too: the photo is copied into the app's own folder
+  (so a cleared cache cannot lose it) and sent in order with the other steps when the signal
+  returns, then deleted. Each saved step also sends the time it was tapped, so the trip record
+  shows when the passenger really boarded or was dropped off, not when the signal came back. If a
+  saved photo is lost anyway, the trip screen asks for a new one. Adds `expo-file-system` to the
+  rider app (needs a new APK build) and unit tests for the queue.
+
 - **APKs for the public server.** Both apps have a new `public` build profile in `eas.json`
   (`npx eas-cli build -p android --profile public`). Those APKs talk to
   `https://app-ipasada.usintellix.com`, so they work away from the office Wi-Fi, and hold only the
