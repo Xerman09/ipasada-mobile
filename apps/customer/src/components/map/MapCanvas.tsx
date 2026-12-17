@@ -1,8 +1,10 @@
-import { useTheme } from '@itrike/shared';
-import { useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
-import MapView, { Circle, Marker } from 'react-native-maps';
+import { Text, useTheme } from '@itrike/shared';
+import { useNetInfo } from '@react-native-community/netinfo';
+import { useEffect, useMemo, useRef } from 'react';
+import { Platform, View } from 'react-native';
+import MapView, { Circle, Marker, UrlTile } from 'react-native-maps';
 
+import { TILE_ATTRIBUTION, TILE_MAX_AGE_SECONDS, TILE_URL, tileCachePath } from './mapTiles';
 import { fitKey, type MapCanvasProps } from './mapTypes';
 
 /** Google Maps (Android) has no dark mode switch of its own, so dark mode passes a night style. */
@@ -19,7 +21,11 @@ const NIGHT = [
   { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0E2A44' }] },
 ];
 
-/** Phones: the native map (Google Maps on Android, Apple Maps on iOS). */
+/**
+ * Phones: the native map (Google Maps on Android, Apple Maps on iOS). Phase 40.2: with a tile
+ * server set (mapTiles), its tiles replace the base map and are kept on the phone, so the map
+ * still draws without signal from the tiles seen before or the town saved in Settings.
+ */
 export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }: MapCanvasProps) {
   const map = useRef<MapView>(null);
   const { scheme, isDark } = useTheme();
@@ -39,21 +45,42 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }:
   }, [key]);
 
   const first = fit[0] ?? markers[0]?.point ?? { latitude: 14.0697, longitude: 121.3253 };
+  const net = useNetInfo();
+  const cachePath = useMemo(() => tileCachePath(), []);
+  const offline = net.isConnected === false;
 
   return (
-    <MapView
-      ref={map}
-      style={{ flex: 1 }}
-      initialRegion={{ ...first, latitudeDelta: 0.012, longitudeDelta: 0.012 }}
-      onPress={onPress ? (e) => onPress(e.nativeEvent.coordinate) : undefined}
-      accessibilityLabel={accessibilityLabel}
-      userInterfaceStyle={scheme}
-      customMapStyle={Platform.OS === 'android' && isDark ? NIGHT : undefined}
-    >
-      {circle && <Circle center={circle.center} radius={circle.radius} strokeColor="rgba(2,132,199,0.6)" fillColor="rgba(2,132,199,0.15)" />}
-      {markers.map((m) => (
-        <Marker key={m.key} coordinate={m.point} title={m.label} pinColor={m.color} />
-      ))}
-    </MapView>
+    <View style={{ flex: 1 }}>
+      <MapView
+        ref={map}
+        style={{ flex: 1 }}
+        initialRegion={{ ...first, latitudeDelta: 0.012, longitudeDelta: 0.012 }}
+        onPress={onPress ? (e) => onPress(e.nativeEvent.coordinate) : undefined}
+        accessibilityLabel={accessibilityLabel}
+        userInterfaceStyle={scheme}
+        customMapStyle={Platform.OS === 'android' && isDark && !TILE_URL ? NIGHT : undefined}
+        mapType={TILE_URL && Platform.OS === 'android' ? 'none' : 'standard'}
+      >
+        {TILE_URL && (
+          <UrlTile
+            urlTemplate={TILE_URL}
+            tileCachePath={cachePath}
+            tileCacheMaxAge={TILE_MAX_AGE_SECONDS}
+            offlineMode={offline}
+            maximumZ={19}
+            shouldReplaceMapContent
+          />
+        )}
+        {circle && <Circle center={circle.center} radius={circle.radius} strokeColor="rgba(2,132,199,0.6)" fillColor="rgba(2,132,199,0.15)" />}
+        {markers.map((m) => (
+          <Marker key={m.key} coordinate={m.point} title={m.label} pinColor={m.color} />
+        ))}
+      </MapView>
+      {TILE_URL && TILE_ATTRIBUTION && (
+        <View pointerEvents="none" style={{ position: 'absolute', right: 4, bottom: 4, backgroundColor: 'rgba(255,255,255,0.75)', paddingHorizontal: 4, borderRadius: 3 }}>
+          <Text style={{ fontSize: 10, color: '#334155' }}>{TILE_ATTRIBUTION}</Text>
+        </View>
+      )}
+    </View>
   );
 }

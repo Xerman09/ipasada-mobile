@@ -168,6 +168,8 @@ export interface MyTown {
   status: 'ACTIVE' | 'SETUP' | 'PAUSED';
   hotline_phone: string | null;
   support_email: string | null;
+  /** Phase 40.2: the box around the town's terminals, for saving its map. Null with no terminals. */
+  area: { south: number; west: number; north: number; east: number } | null;
 }
 
 export const accountApi = {

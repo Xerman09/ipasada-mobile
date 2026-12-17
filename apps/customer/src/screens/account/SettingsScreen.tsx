@@ -7,6 +7,7 @@ import { Text as PlainText, Switch, View } from 'react-native';
 
 import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 import { appVersionLabel } from '../../components/account/labels';
+import { OfflineMapSection } from '../../components/account/OfflineMapSection';
 import { LANGUAGES, type StringKey, useLocaleStore, useT } from '../../i18n';
 
 const THEMES: { id: ThemeChoice; label: StringKey; sub?: StringKey; icon: 'phone-portrait-outline' | 'sunny-outline' | 'moon-outline' }[] = [
@@ -209,6 +210,8 @@ export function SettingsScreen() {
       </Section>
 
       {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{t('settings.saveError')}</Text>}
+
+      <OfflineMapSection />
 
       <Section title={t('settings.privacy')}>
         <Row icon="lock-closed-outline" title={t('account.privacy')} subtitle={t('settings.privacy.sub')} onPress={() => router.push('/me/privacy')} last />

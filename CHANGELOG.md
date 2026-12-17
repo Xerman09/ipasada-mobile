@@ -3,6 +3,17 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-18
+
+- **The passenger map can work without signal (Phase 40.2).** When the build sets a tile server
+  that allows saving (`EXPO_PUBLIC_MAP_TILES_URL`, plus `EXPO_PUBLIC_MAP_TILES_ATTRIBUTION` for
+  its credit line), the map draws those tiles instead of Google's and keeps every tile it shows
+  on the phone for 30 days. Without signal it draws from what is saved. Settings has a new "Map
+  without signal" section to save the whole town ahead of time (zoom 12 to 17, at most 2,500
+  tiles, about 40 MB), update it, or remove it. With no tile server set nothing changes and the
+  section is hidden: Google's map and the public OpenStreetMap server do not allow apps to save
+  their tiles. Adds `expo-file-system` to the passenger app (needs a new APK build).
+
 ## 2026-12-17
 
 - **Errand photos and late steps work without signal (Phase 40.1).** The driver app already
