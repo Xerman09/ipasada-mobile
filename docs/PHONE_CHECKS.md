@@ -84,6 +84,35 @@ after a release.
 - [ ] Rider app: restart the phone mid-trip, open the app again, and note whether tracking
       resumes on its own.
 
+## 5. Weak signal and cheap phones (Phase 40)
+
+On phone A (the cheap one) with the staging APKs:
+
+- [ ] **Speed and memory.** With the phone on USB (USB debugging on), run
+      `powershell -ExecutionPolicy Bypass -File scripts/phone-speed.ps1 -App rider`, then the
+      same with `-App customer`. It opens each app 5 times and prints the start time and memory.
+      Aim for a cold start under 4 seconds and under 250 MB. Note both in the table below.
+- [ ] **Battery.** The script resets the battery stats when it finishes. Unplug, do a 30-minute
+      session (wait in line, take one ride), plug in and run it again with `-Battery`. Note the
+      percent the battery dropped too.
+- [ ] **A ride that loses signal halfway** (the Phase 40 goal). Accept a ride, tap Arrived and
+      Boarded, then turn on airplane mode. Tap Dropped off: the app says the step is saved on the
+      phone. Turn airplane mode off: the step is sent by itself, and the trip's times in the admin
+      panel are the times you tapped, not the time the signal came back. Try it once with a
+      pabili or padala photo too.
+- [ ] **Offer by SMS.** Needs the inbound SMS number set up. Put the rider app in line, then
+      turn off its mobile data (keep the SIM on) for over a minute. Book from the other phone:
+      the driver gets a text with a code. Reply `OO` and the code: the ride is the driver's.
+- [ ] **Light mode.** In the passenger app, Settings → Data saver → Always light: ads have no
+      pictures, there are no ads on the Account tab or while searching, and errand photos load
+      only when tapped.
+- [ ] **Map without signal** (only if a tile server is set, see `.env.example`): Settings → Map
+      without signal → Save, then airplane mode: the town's map still draws.
+
+| Date | Phone | App | Cold start | Memory | Battery, 30 min | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
 ## Results
 
 Fill in a row per phone per run. Anything that fails gets an issue and a line in the changelog

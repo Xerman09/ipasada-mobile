@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react-native';
+import type * as SentryModule from '@sentry/react-native';
 
 import { getConfig } from '../config';
 import { useAuthStore } from '../stores/authStore';
@@ -11,10 +11,16 @@ let started = false;
  * (EXPO_PUBLIC_SENTRY_DSN). Each report carries the app, its version, the variant and the
  * driver's town; never a name, phone number or location (see errorScrub.ts).
  * Off in development, so a local mistake never lands in the reporter.
+ *
+ * Phase 40.5: Sentry is about a quarter of the app's code, and Metro here runs every imported
+ * module at start-up. It is loaded only once a DSN says it is needed, so a build without one
+ * starts faster and uses less memory on a cheap phone.
  */
 export function initErrorReporting(dsn: string | undefined) {
   if (started || !dsn || __DEV__) return;
   started = true;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Sentry: typeof SentryModule = require('@sentry/react-native');
 
   const { app, variant = 'production' } = getConfig();
   Sentry.init({

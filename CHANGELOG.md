@@ -5,6 +5,17 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Cheap phone fixes and a way to measure them (Phase 40.5).** Three changes:
+  - The public APKs now also build for 32-bit phones (`armeabi-v7a`). Before, they were 64-bit
+    only and would not install on many cheap Android Go phones.
+  - Error reporting (Sentry) is loaded only when the build has a DSN. Sentry is about a quarter
+    of the app's code (measured from the Android bundle: 5.8 MB in all), and all of it ran at
+    every start even when reporting was off.
+  - A new script, `scripts/phone-speed.ps1`, measures start time, memory and battery on a phone
+    plugged in over USB. `docs/PHONE_CHECKS.md` has a new section 5 for the Phase 40 checks,
+    including finishing a ride that lost signal halfway. Nothing was measured on a real phone
+    yet: that needs the phone.
+
 - **Light mode for slow connections (Phase 40.3).** The passenger app has a new Settings â†’
   Data saver choice: Automatic (the default: on by itself over 2G or 3G mobile data), Always
   light, or Off. In light mode ads show with no picture, the ads on the Account tab and while
