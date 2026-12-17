@@ -7,7 +7,11 @@ import { AppState, Dimensions, Image, Linking, Pressable, View } from 'react-nat
 import { Text } from '@itrike/shared';
 
 import { useT } from '../i18n';
+import { useLightMode } from '../services/lightMode';
 import { hideAdToday, isAdHiddenToday, trackAd } from './adEvents';
+
+/** Phase 40.3: in light mode these spots show no ad at all; the others show text only. */
+const SKIPPED_WHEN_LIGHT: AdPlacement[] = ['ACCOUNT', 'SEARCHING'];
 
 /** An ad counts as seen once at least half of it has been on screen for one second. */
 const SEEN_SHARE = 0.5;
@@ -35,7 +39,10 @@ export function AdCard({ placement, at, variant = 'card', className = '' }: Prop
   // Rounded so small GPS changes do not fetch again.
   const area = at ? { latitude: Math.round(at.latitude * 1000) / 1000, longitude: Math.round(at.longitude * 1000) / 1000 } : null;
   const queryKey = ['ad', placement, area?.latitude ?? null, area?.longitude ?? null];
+  const light = useLightMode();
+  const skip = light && SKIPPED_WHEN_LIGHT.includes(placement);
   const query = useQuery({
+    enabled: !skip,
     queryKey,
     queryFn: async () => {
       const ad = await adApi.get(placement, area);
@@ -59,9 +66,9 @@ export function AdCard({ placement, at, variant = 'card', className = '' }: Prop
     void Linking.openURL(ad.cta_url).catch(() => undefined);
   };
 
-  const ref = useSeen(ad ?? null, placement);
-  if (!ad) return null;
-  const image = adImageUrl(ad.image_path);
+  const ref = useSeen(skip ? null : (ad ?? null), placement);
+  if (!ad || skip) return null;
+  const image = light ? null : adImageUrl(ad.image_path);
 
   const sponsored = (
     <View className="flex-row items-center gap-1.5">

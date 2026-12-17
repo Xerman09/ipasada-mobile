@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Light mode for slow connections (Phase 40.3).** The passenger app has a new Settings â†’
+  Data saver choice: Automatic (the default: on by itself over 2G or 3G mobile data), Always
+  light, or Off. In light mode ads show with no picture, the ads on the Account tab and while
+  searching for a driver are left out, and errand proof photos load only when tapped. The choice
+  is kept on the phone. The driver app has no ads or downloaded pictures to cut, so it has no
+  light mode.
+
 - **The passenger map can work without signal (Phase 40.2).** When the build sets a tile server
   that allows saving (`EXPO_PUBLIC_MAP_TILES_URL`, plus `EXPO_PUBLIC_MAP_TILES_ATTRIBUTION` for
   its credit line), the map draws those tiles instead of Google's and keeps every tile it shows

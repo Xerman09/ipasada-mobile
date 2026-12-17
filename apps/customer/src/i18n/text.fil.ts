@@ -3,6 +3,7 @@
  * screen. `npm run i18n:check` fails when a tl() or msg() string has no entry here.
  */
 export const filText: Record<string, string> = {
+  'Tap to load the photo': 'Pindutin para i-load ang larawan',
   'Loading': 'Naglo-load',
   'Your ride': 'Ang iyong sakay',
   'Verify your identity': 'I-verify ang iyong pagkakakilanlan',

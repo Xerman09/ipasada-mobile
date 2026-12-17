@@ -8,12 +8,19 @@ import { Text as PlainText, Switch, View } from 'react-native';
 import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 import { appVersionLabel } from '../../components/account/labels';
 import { OfflineMapSection } from '../../components/account/OfflineMapSection';
+import { type LightModeChoice, useLightMode, useLightModeStore } from '../../services/lightMode';
 import { LANGUAGES, type StringKey, useLocaleStore, useT } from '../../i18n';
 
 const THEMES: { id: ThemeChoice; label: StringKey; sub?: StringKey; icon: 'phone-portrait-outline' | 'sunny-outline' | 'moon-outline' }[] = [
   { id: 'system', label: 'display.theme.system', sub: 'display.theme.system.sub', icon: 'phone-portrait-outline' },
   { id: 'light', label: 'display.theme.light', icon: 'sunny-outline' },
   { id: 'dark', label: 'display.theme.dark', icon: 'moon-outline' },
+];
+
+const LIGHT: { id: LightModeChoice; label: StringKey; sub?: StringKey }[] = [
+  { id: 'auto', label: 'light.auto', sub: 'light.auto.sub' },
+  { id: 'on', label: 'light.on' },
+  { id: 'off', label: 'light.off' },
 ];
 
 const SIZES: { id: TextSize; label: StringKey; sample: number }[] = [
@@ -41,6 +48,9 @@ export function SettingsScreen() {
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   const prefs = me.data?.preferences;
   const [error, setError] = useState(false);
+  const lightChoice = useLightModeStore((s) => s.choice);
+  const setLight = useLightModeStore((s) => s.setChoice);
+  const lightNow = useLightMode();
 
   const save = useMutation({
     mutationFn: accountApi.updatePreferences,
@@ -210,6 +220,21 @@ export function SettingsScreen() {
       </Section>
 
       {error && <Text className="px-1 font-jakarta text-[13px] text-brand-crimson dark:text-red-400">{t('settings.saveError')}</Text>}
+
+      {/* Phase 40.3: kept on this phone, like the theme. */}
+      <Section title={t('light.title')} footer={lightChoice === 'auto' && lightNow ? t('light.footer.onNow') : t('light.footer')}>
+        {LIGHT.map((o, i) => (
+          <Row
+            key={o.id}
+            icon={o.id === 'off' ? 'images-outline' : 'speedometer-outline'}
+            title={t(o.label)}
+            subtitle={o.sub ? t(o.sub) : undefined}
+            onPress={o.id === lightChoice ? undefined : () => setLight(o.id)}
+            right={o.id === lightChoice ? <Ionicons name="checkmark" size={20} className="text-primary" /> : null}
+            last={i === LIGHT.length - 1}
+          />
+        ))}
+      </Section>
 
       <OfflineMapSection />
 

@@ -1,14 +1,30 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ERRAND_LABELS, type Errand } from '@itrike/shared';
+import { useState } from 'react';
 import { Image, Linking, Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 import { useTl } from '../i18n';
+import { useLightMode } from '../services/lightMode';
 
 const peso = (n: number) => `₱${n.toFixed(2)}`;
 
+/** Phase 40.3: in light mode a photo loads only when tapped. */
 function Photo({ url, label }: { url: string | null | undefined; label: string }) {
   const tl = useTl();
+  const light = useLightMode();
+  const [show, setShow] = useState(false);
   if (!url) return null;
+  if (light && !show) {
+    return (
+      <Pressable onPress={() => setShow(true)} accessibilityRole="button" className="flex-1 gap-1">
+        <View style={{ width: '100%', aspectRatio: 1.2, borderRadius: 12 }} className="items-center justify-center gap-1 bg-surface-3">
+          <Ionicons name="image-outline" size={24} className="text-muted" />
+          <Text className="text-center text-xs text-muted">{tl('Tap to load the photo')}</Text>
+        </View>
+        <Text className="text-xs text-muted">{label}</Text>
+      </Pressable>
+    );
+  }
   return (
     <Pressable onPress={() => void Linking.openURL(url)} accessibilityRole="imagebutton" accessibilityLabel={tl('{label}. Opens the full photo.', { label })} className="flex-1 gap-1">
       <Image source={{ uri: url }} style={{ width: '100%', aspectRatio: 1.2, borderRadius: 12 }} resizeMode="cover" />
