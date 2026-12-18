@@ -7,6 +7,14 @@ be checked against the Privacy Policy published at the time.
 Still to make (they need the apps running on real phones): screenshots for each store size, the
 Play feature graphic (1024 × 500) and an App Store preview video if wanted.
 
+**Before publishing, list only what is switched on in production.** Reviewers test what the
+listing promises:
+- "call your driver": only once masked calls are live (`CALLS_DRIVER`). Until then, leave the
+  words in brackets out.
+- "GCash or Maya": only once the online payment gateway is live in production.
+- Ads: the Privacy Policy update for ads (version 1.2) is still waiting on a decision; the privacy
+  answers below already count ads.
+
 ---
 
 ## iPasada (passengers): `ph.itrike.customer`
@@ -29,7 +37,7 @@ iPasada connects you with the tricycles of your town's TODA.
 - Book a ride from where you are, or from a terminal. See the fare before you book: it follows
   your town's fare ordinance.
 - Watch your tricycle come to you on the map, and share your trip with family.
-- Chat with or call your driver without showing your number.
+- Chat with [or call] your driver without showing your number.
 - Pay in cash, GCash or Maya.
 - Send errands: a driver buys and brings what you need.
 - Emergency button on every trip, with your trusted contacts told right away.
@@ -44,7 +52,7 @@ Ikinokonekta ka ng iPasada sa mga traysikel ng TODA sa inyong bayan.
 - Mag-book mula sa kinaroroonan mo o mula sa terminal. Makikita mo ang pasahe bago mag-book:
   sumusunod ito sa ordinansa ng pasahe ng bayan.
 - Panoorin sa mapa ang paparating mong traysikel, at ibahagi ang biyahe sa pamilya.
-- Mag-chat o tumawag sa driver nang hindi nakikita ang numero mo.
+- Mag-chat [o tumawag] sa driver nang hindi nakikita ang numero mo.
 - Magbayad nang cash, GCash o Maya.
 - Magpa-errand: bibilhin at ihahatid ng driver ang kailangan mo.
 - May emergency button sa bawat biyahe, at agad sasabihan ang mga pinagkakatiwalaan mong contact.
@@ -118,7 +126,8 @@ still moving.
 
 What the apps collect, from the code as of Phase 41. **Not used for tracking** (no advertising id,
 no data shared with data brokers). Ads in the passenger app are picked by town and rough location
-(rounded to about 100 m); views and taps are counted per ad, not per person.
+(rounded to about 100 m). Each view and tap is saved with the passenger's account (to count reach
+and stop double counting); advertisers only see totals.
 
 | Data | Passenger app | Rider app | Why | Linked to the person |
 |---|---|---|---|---|
@@ -132,7 +141,7 @@ no data shared with data brokers). Ads in the passenger app are picked by town a
 | Contacts | only the trusted contacts the person types in | same | Emergency alerts | yes |
 | Crash data, diagnostics | yes (Sentry, personal details removed) | yes | Fixing crashes | no |
 | Device id | Android ID / iOS identifier for vendor | same | Limit of 2 accounts per phone, fraud checks | yes |
-| Ad interaction | views and taps | none | Counting ad views | no |
+| Ad interaction (Apple: "Product interaction"; Play: "App interactions") | views and taps | none | Counting ad views and reach | yes |
 
 **App Store "Data Used to Track You":** none.
 **Play data safety:** data is encrypted in transit; people can ask for their data to be deleted.

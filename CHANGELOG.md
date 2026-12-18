@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Fix: store listing draft matches what the apps really do (Phase 41.3 follow-up).** Ad views
+  and taps are saved with the passenger's account, so the privacy answers now say that data is
+  linked to the person. Calls and GCash/Maya are marked to list only once they are switched on
+  in production, since reviewers test what the listing promises.
+
 - **Store listing draft for both apps (Phase 41.3).** `docs/STORE_LISTING.md` has the Google Play
   and App Store descriptions in English and Filipino, keywords, the rider app's background
   location declaration, and the privacy label and data safety answers based on what the apps
