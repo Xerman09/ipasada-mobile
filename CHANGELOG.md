@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Drivers see the steps and deadline on their own help requests (Phase 37.1).** In the rider app's Help center â†’ My requests, each request now shows who is handling it, when a reply is due (or that it's running late), and a "See all steps" list, the same as the passenger app.
+
 - **"Busy near ... now" card for drivers (Phase 36.5).** When not on a ride, the driver dashboard shows where rides usually start at this hour in their TODA (for example "Busy near Public market now Â· usually about 3 rides start there at this hour"). Tap it to open the spot in maps. It's hidden when no spot is busy enough.
 
 - **Arrival times for passengers (Phase 36.4).** During a ride the trip card shows "About N min away" while the driver comes, then "About N min to your drop-off" once on board. The fare sheet shows about how long the ride takes. The times come from the town's past rides at that hour, not only the distance.

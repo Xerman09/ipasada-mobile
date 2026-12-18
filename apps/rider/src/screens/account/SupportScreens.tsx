@@ -2,6 +2,7 @@ import { authErrorMessage, driverApi, supportApi, type SupportCategory, type Sup
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
@@ -152,26 +153,65 @@ export function SupportRequestsScreen() {
       ) : list.length === 0 ? (
         <Empty icon="chatbubbles-outline" title={tl('No requests yet')} body={tl('Questions and problems you send to iPasada support show here, with our replies.')} />
       ) : (
-        list.map((t) => (
-          <View key={t.id} className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4">
-            <View className="flex-row items-center justify-between gap-2">
-              <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{LABEL[t.category] ? tl(LABEL[t.category]) : t.category}</Text>
-              <Badge label={tl(STATUS[t.status].label)} tone={STATUS[t.status].tone} />
-            </View>
-            <Text className="font-jakarta text-[13px] text-faint">{tl('Sent {created_at}', { created_at: shortDate(t.created_at) })}</Text>
-            <Text className="font-jakarta text-[14px] leading-5 text-ink-2" numberOfLines={4}>
-              {t.message}
-            </Text>
-            {t.reply && (
-              <View className="mt-1 gap-1 rounded-xl p-3" style={{ backgroundColor: 'rgba(245,158,11,0.12)' }}>
-                <Text className="font-jakarta-bold text-[13px] text-amber-700 dark:text-amber-300">{tl('iPasada support{replied_at}', { replied_at: t.replied_at ? ` · ${shortDate(t.replied_at)}` : '' })}</Text>
-                <Text className="font-jakarta text-[14px] leading-5 text-ink">{t.reply}</Text>
-              </View>
-            )}
-          </View>
-        ))
+        list.map((t) => <TicketCard key={t.id} ticket={t} />)
       )}
       <Pill label={tl('New request')} variant="secondary" onPress={() => router.push('/me/support/new')} />
     </Page>
+  );
+}
+
+const dateTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' });
+
+/** Phase 37.1: one request, with who handles it, the deadline and every step, like the passenger app. */
+function TicketCard({ ticket: t }: { ticket: SupportTicket }) {
+  const tl = useTl();
+  const [showSteps, setShowSteps] = useState(false);
+  const status = STATUS[t.status];
+
+  return (
+    <View className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4">
+      <View className="flex-row items-center justify-between gap-2">
+        <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{LABEL[t.category] ? tl(LABEL[t.category]) : t.category}</Text>
+        <Badge label={t.is_late ? tl('Late') : tl(status.label)} tone={t.is_late ? 'amber' : status.tone} />
+      </View>
+      <Text className="font-jakarta text-[13px] text-faint">{tl('Sent {created_at} · {owner_label}', { created_at: shortDate(t.created_at), owner_label: t.owner_label })}</Text>
+      {t.due_at && (
+        <Text className={`font-jakarta-semibold text-[13px] ${t.is_late ? 'text-red-600 dark:text-red-300' : 'text-ink-3'}`}>
+          {t.is_late ? tl('Running late. It was due {due_at}; iPasada support is following up.', { due_at: dateTime(t.due_at) }) : tl('Reply expected by {due_at}', { due_at: dateTime(t.due_at) })}
+        </Text>
+      )}
+      <Text className="font-jakarta text-[14px] leading-5 text-ink-2" numberOfLines={4}>
+        {t.message}
+      </Text>
+      {t.reply && (
+        <View className="mt-1 gap-1 rounded-xl p-3" style={{ backgroundColor: 'rgba(245,158,11,0.12)' }}>
+          <Text className="font-jakarta-bold text-[13px] text-amber-700 dark:text-amber-300">{tl('Reply{replied_at}', { replied_at: t.replied_at ? ` · ${shortDate(t.replied_at)}` : '' })}</Text>
+          <Text className="font-jakarta text-[14px] leading-5 text-ink">{t.reply}</Text>
+        </View>
+      )}
+      {t.steps.length > 0 && (
+        <Pressable
+          onPress={() => setShowSteps((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showSteps }}
+          className="min-h-[44px] flex-row items-center gap-1"
+        >
+          <Text className="font-jakarta-semibold text-[13px] text-ink">{showSteps ? tl('Hide steps') : tl('See all steps ({steps})', { steps: t.steps.length })}</Text>
+          <Ionicons name={showSteps ? 'chevron-up' : 'chevron-down'} size={14} className="text-ink" />
+        </Pressable>
+      )}
+      {showSteps && (
+        <View className="gap-3 border-l-2 border-ink/15 pl-3">
+          {t.steps.map((s, i) => (
+            <View key={`${s.kind}-${i}`} className="gap-0.5">
+              <Text className="font-jakarta-bold text-[13px] text-ink">{s.label}</Text>
+              <Text className="font-jakarta text-[12px] text-faint">{dateTime(s.at)}</Text>
+              {s.note ? <Text className="font-jakarta text-[13px] leading-5 text-ink-2">{s.note}</Text> : null}
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
   );
 }
