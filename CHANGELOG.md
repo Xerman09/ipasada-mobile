@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Store listing draft for both apps (Phase 41.3).** `docs/STORE_LISTING.md` has the Google Play
+  and App Store descriptions in English and Filipino, keywords, the rider app's background
+  location declaration, and the privacy label and data safety answers based on what the apps
+  actually collect. It also lists two things to fix before submitting: the rider app has no
+  in-app account deletion yet, and store reviewers abroad cannot receive the SMS sign-in code.
+  The Filipino text still needs a native speaker's review, and screenshots still need real phones.
+
 - **Both apps are ready to build for Google Play and the App Store (Phase 41.2).** A new `store`
   build profile makes an Android App Bundle and an iOS build that update from the store. The iOS
   settings Apple checks are set: clear permission texts (no generic "Allow access" ones, and no
