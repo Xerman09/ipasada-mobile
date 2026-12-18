@@ -287,6 +287,7 @@ export const fil: Partial<Record<StringKey, string>> = {
   'booking.finding': 'Hinahanapan ka ng tricycle',
   'booking.finding.offer': 'Tinitingnan na ng isang driver sa terminal ang sakay mo.',
   'booking.finding.asking': 'Tinatanong ang mga driver na nakapila sa pinakamalapit na terminal.',
+  'booking.finding.wheelchair': 'Hinihintay ang driver na may puwang para sa wheelchair mo. Kung walang bakante sa loob ng ilang minuto, ang susunod na driver sa pila ang tatanungin.',
   'booking.cancel': 'Kanselahin ang booking',
   'booking.cancel.title': 'Kanselahin ang booking na ito?',
   'booking.cancel.body': 'Libre habang naghahanap pa kami ng tricycle. Kapag may driver nang tumanggap, hindi mo na ito makakansela rito.',

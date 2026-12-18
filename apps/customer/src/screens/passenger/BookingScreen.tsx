@@ -102,7 +102,7 @@ export function BookingScreen() {
       .join(' · ');
   } else {
     title = t('booking.finding');
-    body = dispatch.mode === 'OFFER_SENT' ? t('booking.finding.offer') : t('booking.finding.asking');
+    body = dispatch.mode === 'OFFER_SENT' ? t('booking.finding.offer') : dispatch.waiting_for_help ? t('booking.finding.wheelchair') : t('booking.finding.asking');
   }
 
   const searching = booking.status === 'PENDING' && !driver;

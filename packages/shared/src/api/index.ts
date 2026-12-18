@@ -1132,6 +1132,8 @@ export interface DispatchSummary {
   driver: { full_name: string | null; plate_number: string | null } | null;
   offer_expires_in: number | null;
   passengers_on_trip: number | null;
+  /** Phase 36.3: no offer yet because the ride waits for a driver tagged for a wheelchair. */
+  waiting_for_help?: boolean;
 }
 
 /** One pickup or drop-off on the trip; other passengers' stops have no location. */

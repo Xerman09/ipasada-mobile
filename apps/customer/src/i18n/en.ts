@@ -286,6 +286,7 @@ export const en = {
   'booking.finding': 'Finding your tricycle',
   'booking.finding.offer': 'A driver at the terminal is looking at your ride now.',
   'booking.finding.asking': 'Asking the drivers in line at the nearest terminal.',
+  'booking.finding.wheelchair': 'Waiting for a driver with room for your wheelchair. If none is free in a few minutes, the next driver in line is asked.',
   'booking.cancel': 'Cancel booking',
   'booking.cancel.title': 'Cancel this booking?',
   'booking.cancel.body': 'It’s free while we’re still looking for a tricycle. Once a driver accepts, you can no longer cancel here.',
