@@ -9,6 +9,7 @@ import { Text } from '@itrike/shared';
 import { AssistanceNotice } from '../../components/AssistanceNotice';
 import { DriverSosCard } from '../../components/DriverSosCard';
 import { ErrandProofModal } from '../../components/ErrandProofModal';
+import { FareEntryModal } from '../../components/FareEntryModal';
 import { NoShowButton } from '../../components/NoShowButton';
 import { PinVerificationModal } from '../../components/PinVerificationModal';
 import { mmss, useNow } from '../../hooks/useNow';
@@ -91,6 +92,7 @@ function StopCard({
   trip,
   onPin,
   onProof,
+  onFare,
   onNote,
   onChat,
 }: {
@@ -100,6 +102,8 @@ function StopCard({
   onPin: (b: DriverTripBooking) => void;
   /** Phase 24: the photo step of a pabili or padala. */
   onProof: (b: DriverTripBooking, stage: 'pickup' | 'delivery') => void;
+  /** Phase 39.4: a text ride whose fare the driver enters at drop-off. */
+  onFare: (b: DriverTripBooking) => void;
   onNote: (note: string) => void;
   onChat: (b: DriverTripBooking) => void;
 }) {
@@ -250,7 +254,9 @@ function StopCard({
             onPress={() =>
               errand
                 ? onProof(b, 'delivery')
-                :
+                : b.fare_at_dropoff
+                  ? onFare(b)
+                  :
               run(t('trip.collect', { name, fare: peso(b.fare) }), `${t('trip.collect', { name, fare: peso(b.fare) })} ${t('trip.savedOffline')}`, {
                 kind: 'dropoff',
                 tripId: trip.id,
@@ -293,6 +299,7 @@ export function ActiveTripScreen() {
   const { pending, failures } = useOfflineQueue();
   const [pinFor, setPinFor] = useState<DriverTripBooking | null>(null);
   const [proofFor, setProofFor] = useState<{ booking: DriverTripBooking; stage: 'pickup' | 'delivery' } | null>(null);
+  const [fareFor, setFareFor] = useState<DriverTripBooking | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [summary, setSummary] = useState<TripCompleted | 'queued' | null>(null);
@@ -427,7 +434,7 @@ export function ActiveTripScreen() {
       {data.safety?.ride_check && !data.safety.ride_check.answered && <RideCheckBanner check={data.safety.ride_check} refreshKey={['current-trip']} />}
 
       {stops.map((s) => (
-        <StopCard key={s.booking.id} stop={s} current={s === openStops[0]} trip={data} onPin={setPinFor} onProof={(booking, stage) => setProofFor({ booking, stage })} onNote={setNote} onChat={setChatWith} />
+        <StopCard key={s.booking.id} stop={s} current={s === openStops[0]} trip={data} onPin={setPinFor} onProof={(booking, stage) => setProofFor({ booking, stage })} onFare={setFareFor} onNote={setNote} onChat={setChatWith} />
       ))}
 
       {canFinish && (
@@ -465,6 +472,18 @@ export function ActiveTripScreen() {
         />
       )}
 
+      {fareFor && (
+        <FareEntryModal
+          tripId={data.id}
+          booking={fareFor}
+          onClose={() => setFareFor(null)}
+          onDone={(n) => {
+            setFareFor(null);
+            setNote(n);
+            void queryClient.invalidateQueries({ queryKey: ['current-trip'] });
+          }}
+        />
+      )}
       {pinFor && (
         <PinVerificationModal
           passengerName={pinFor.passenger.name}

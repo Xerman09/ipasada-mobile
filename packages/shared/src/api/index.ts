@@ -637,6 +637,8 @@ export interface DriverTripBooking {
   dropped_off_at: string | null;
   /** Phase 24: a pabili or padala (photo at pickup and delivery instead of a PIN). */
   errand?: Errand | null;
+  /** Phase 39.4: booked by text to an unknown place: the driver enters the fare at drop-off. */
+  fare_at_dropoff?: boolean;
 }
 
 export interface DriverTrip {
@@ -929,15 +931,18 @@ export const driverApi = {
    * Phase 24: an errand needs a delivery photo. amount_due adds pabili items to the fare.
    * Phase 38.1: a padala also needs the receiver's 4-digit code.
    */
-  dropoff: async (bookingId: string, photo?: PhotoSource, happenedAt?: string, deliveryCode?: string) => {
+  dropoff: async (bookingId: string, photo?: PhotoSource, happenedAt?: string, deliveryCode?: string, fare?: number) => {
     type Res = { message: string; passengers_remaining: number; fare?: number; amount_due?: number; bonus?: number };
-    if (!photo) return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, { happened_at: happenedAt }).then((r) => r.data);
+    if (!photo) return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, { happened_at: happenedAt, fare }).then((r) => r.data);
     const form = new FormData();
     form.append('photo', (await photoPart(photo, 'delivery')) as any);
     if (happenedAt) form.append('happened_at', happenedAt);
     if (deliveryCode) form.append('delivery_code', deliveryCode);
     return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, form, { ...multipart, timeout: 30000 }).then((r) => r.data);
   },
+  /** Phase 39.4: the most the driver may charge a text rider with no known drop-off, for the distance so far. */
+  fareLimit: (bookingId: string) =>
+    apiClient.get<{ max: number; distance_km: number; from_gps: boolean; minimum: number }>(`/driver/bookings/${bookingId}/fare-limit`).then((r) => r.data),
   /** Phase 24: photo of the parcel, or of the items with the receipt, and for pabili what they cost. */
   errandPickup: async (bookingId: string, photo: PhotoSource, itemCost?: number, happenedAt?: string) => {
     const form = new FormData();

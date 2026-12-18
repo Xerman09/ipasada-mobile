@@ -22,7 +22,7 @@ export type TripStep =
   | { kind: 'arrive'; tripId: string; bookingId: string }
   | { kind: 'pickup'; tripId: string; bookingId: string; pin: string }
   | { kind: 'errand-pickup'; tripId: string; bookingId: string; photo: PhotoSource; itemCost?: number }
-  | { kind: 'dropoff'; tripId: string; bookingId: string; photo?: PhotoSource; deliveryCode?: string }
+  | { kind: 'dropoff'; tripId: string; bookingId: string; photo?: PhotoSource; deliveryCode?: string; fare?: number }
   | { kind: 'complete'; tripId: string };
 
 export type QueuedStep = TripStep & { id: string; queuedAt: number };
@@ -93,7 +93,7 @@ function send(step: QueuedStep): Promise<unknown> {
     case 'errand-pickup':
       return driverApi.errandPickup(step.bookingId, step.photo, step.itemCost, at);
     case 'dropoff':
-      return driverApi.dropoff(step.bookingId, step.photo, at, step.deliveryCode);
+      return driverApi.dropoff(step.bookingId, step.photo, at, step.deliveryCode, step.fare);
     case 'complete':
       return driverApi.completeTrip(step.tripId, at);
   }

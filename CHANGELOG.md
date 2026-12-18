@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Fare entry at drop-off for text rides (Phase 39.4, rider app).** When a rider booked by text to a place the app doesn't know, tapping Dropped off now opens an "Enter the fare" screen. It shows the most the driver may charge for the distance driven (the town fare ordinance) and refuses anything above it. With no signal, the fare is saved with the drop-off and sent later. The passenger gets the final fare by SMS.
+
 - **Passengers see when points expire (Phase 38.5).** The Rewards screen says when points will expire within 30 days ("50 points expire on Dec 20"). Expired points show as "Expired" in the points history. This goes with the new 12-month expiry on the server, so passengers can use their points in time.
 
 - **Pabili item refunds (Phase 38.2).** On a finished pabili, the passenger app now has a "Problem with the items?" button for 3 days. The passenger picks what went wrong, the amount (up to the item cost) and a short note. The booking then shows the request's status (waiting, refunded or declined, with the reason), and Ride history shows it as a tag.
