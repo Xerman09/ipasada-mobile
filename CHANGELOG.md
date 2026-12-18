@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Roads where tricycles may not stop, on the maps (Phase 36.1).** The passenger booking map draws the town's no-stop roads in red; tapping one says why it's closed, so passengers know to move the pin before the booking is refused. Drivers get a new Account â†’ "Roads where you can't stop" screen with the roads on a map and in a list with the reason and end date.
+
 - **Cheap phone fixes and a way to measure them (Phase 40.5).** Three changes:
   - The public APKs now also build for 32-bit phones (`armeabi-v7a`). Before, they were 64-bit
     only and would not install on many cheap Android Go phones.

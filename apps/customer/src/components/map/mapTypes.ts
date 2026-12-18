@@ -8,6 +8,14 @@ export interface MapMarker {
   label: string;
 }
 
+/** Phase 36.1: an area drawn on the map (a road where tricycles may not stop); tap shows why. */
+export interface MapArea {
+  key: string;
+  points: LatLng[];
+  name: string;
+  reason: string | null;
+}
+
 export interface MapCanvasProps {
   markers: MapMarker[];
   /** e.g. the GPS accuracy circle around the passenger. */
@@ -16,6 +24,7 @@ export interface MapCanvasProps {
   fit: LatLng[];
   onPress?: (point: LatLng) => void;
   accessibilityLabel: string;
+  areas?: MapArea[];
 }
 
 /** Changes only when a point moves about 100 m, so small GPS updates do not refit the map. */

@@ -144,7 +144,8 @@ export function AccountScreen() {
           subtitle={toda ? t('account.documents.sub', { toda: toda.toda_code ?? toda.toda_name ?? '', body: toda.body_number ?? '' }) : null}
           onPress={go('/me/documents')}
         />
-        <Row icon="construct-outline" title={t('account.care')} subtitle={t('account.care.sub')} onPress={go('/me/vehicle-care')} last />
+        <Row icon="construct-outline" title={t('account.care')} subtitle={t('account.care.sub')} onPress={go('/me/vehicle-care')} />
+        <Row icon="remove-circle-outline" title={tl("Roads where you can't stop")} subtitle={tl('Closed to pickups and drop-offs in your town')} onPress={go('/me/no-stop-roads')} last />
       </Section>
 
       <Section title={t('account.section.money')}>

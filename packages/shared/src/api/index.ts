@@ -170,6 +170,20 @@ export interface MyTown {
   support_email: string | null;
   /** Phase 40.2: the box around the town's terminals, for saving its map. Null with no terminals. */
   area: { south: number; west: number; north: number; east: number } | null;
+  /** Phase 36.1: roads in force where tricycles may not stop, for the maps. */
+  restrictions: RoadRestriction[];
+}
+
+/** Phase 36.1: a road or area where tricycles may not pick up or drop off. */
+export interface RoadRestriction {
+  id: string;
+  name: string;
+  reason: string | null;
+  in_force: boolean;
+  /** ISO time it ends, or null until removed. */
+  until: string | null;
+  /** [latitude, longitude] corners, without the closing one. */
+  points: [number, number][];
 }
 
 export const accountApi = {

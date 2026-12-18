@@ -402,4 +402,11 @@ export const filText: Record<string, string> = {
   'Call the {town} hotline': 'Tawagan ang hotline ng {town}',
   'Email {town} support': 'Mag-email sa support ng {town}',
   'Your town': 'Ang iyong bayan',
+  'Until {date}': 'Hanggang {date}',
+  'No closed roads': 'Walang saradong daan',
+  'Your town has no roads where tricycles may not stop right now.': 'Walang daan sa inyong bayan na bawal hintuan ng tricycle ngayon.',
+  'Tricycles may not pick up or drop off here.': 'Bawal magsakay o magbaba ng pasahero ang tricycle dito.',
+  'Passengers cannot set a pickup or drop-off inside these. Tap one on the map to see why.': 'Hindi makakapaglagay ang pasahero ng sakayan o babaan sa loob ng mga ito. I-tap ang isa sa mapa para makita kung bakit.',
+  'Roads where you can\'t stop': 'Mga daang bawal hintuan',
+  'Closed to pickups and drop-offs in your town': 'Bawal magsakay at magbaba sa inyong bayan',
 };

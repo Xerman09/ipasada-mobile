@@ -3,7 +3,8 @@ import { type ComponentRef, useRef, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Text, useTheme } from '@itrike/shared';
 
-import { fitKey, type MapCanvasProps } from './mapTypes';
+import { AREA_EDGE, AREA_FILL, AreaBanner } from './AreaBanner';
+import { fitKey, type MapArea, type MapCanvasProps } from './mapTypes';
 import { useTl } from '../../i18n';
 
 /**
@@ -57,11 +58,12 @@ function Pin({ x, y, color, label }: { x: number; y: number; color: string; labe
   );
 }
 
-export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }: MapCanvasProps) {
+export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel, areas = [] }: MapCanvasProps) {
   const tl = useTl();
   const { isDark } = useTheme();
   const tapLayer = useRef<ComponentRef<typeof Pressable>>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [picked, setPicked] = useState<MapArea | null>(null);
   // The +/- buttons override the automatic zoom until the points to fit move.
   const key = fitKey(fit);
   const [manual, setManual] = useState<{ zoom: number; key: string } | null>(null);
@@ -141,6 +143,29 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }:
           onPress(fromWorld(left + pageX - window.scrollX - rect.left, top + pageY - window.scrollY - rect.top, zoom));
         }}
       />
+
+      {/* Phase 36.1: no-stop areas above the tap layer; only the shapes take taps. */}
+      {size.width > 0 && areas.length > 0 && (
+        <svg width={size.width} height={size.height} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }}>
+          {areas.map((a) => (
+            <polygon
+              key={a.key}
+              points={a.points
+                .map(screen)
+                .map((at) => `${at.x},${at.y}`)
+                .join(' ')}
+              fill={AREA_FILL}
+              stroke={AREA_EDGE}
+              strokeWidth={2}
+              style={{ pointerEvents: 'visiblePainted', cursor: 'pointer' }}
+              onClick={() => setPicked(a)}
+            >
+              <title>{a.name}</title>
+            </polygon>
+          ))}
+        </svg>
+      )}
+      {picked && <AreaBanner area={picked} onClose={() => setPicked(null)} />}
 
       <View className="absolute right-3 top-3 overflow-hidden rounded-xl border border-line-strong bg-surface">
         <Pressable accessibilityRole="button" accessibilityLabel={tl('Zoom in')} onPress={() => setZoom((z) => Math.min(MAX_ZOOM, z + 1))} className="h-10 w-10 items-center justify-center active:bg-surface-3">

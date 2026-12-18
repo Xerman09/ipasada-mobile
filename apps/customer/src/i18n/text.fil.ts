@@ -401,4 +401,7 @@ export const filText: Record<string, string> = {
   'Call the {town} hotline': 'Tawagan ang hotline ng {town}',
   'Email {town} support': 'Mag-email sa support ng {town}',
   'Your town': 'Ang iyong bayan',
+  'No stopping: {name}': 'Bawal huminto: {name}',
+  'Tricycles may not pick up or drop off here ({reason}).': 'Bawal magsakay o magbaba ng pasahero ang tricycle dito ({reason}).',
+  'Tricycles may not pick up or drop off here.': 'Bawal magsakay o magbaba ng pasahero ang tricycle dito.',
 };

@@ -1,11 +1,12 @@
 import { Text, useTheme } from '@itrike/shared';
 import { useNetInfo } from '@react-native-community/netinfo';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
-import MapView, { Circle, Marker, UrlTile } from 'react-native-maps';
+import MapView, { Circle, Marker, Polygon, UrlTile } from 'react-native-maps';
 
+import { AREA_EDGE, AREA_FILL, AreaBanner } from './AreaBanner';
 import { TILE_ATTRIBUTION, TILE_MAX_AGE_SECONDS, TILE_URL, tileCachePath } from './mapTiles';
-import { fitKey, type MapCanvasProps } from './mapTypes';
+import { fitKey, type MapArea, type MapCanvasProps } from './mapTypes';
 
 /** Google Maps (Android) has no dark mode switch of its own, so dark mode passes a night style. */
 const NIGHT = [
@@ -26,7 +27,7 @@ const NIGHT = [
  * server set (mapTiles), its tiles replace the base map and are kept on the phone, so the map
  * still draws without signal from the tiles seen before or the town saved in Settings.
  */
-export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }: MapCanvasProps) {
+export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel, areas = [] }: MapCanvasProps) {
   const map = useRef<MapView>(null);
   const { scheme, isDark } = useTheme();
   const key = fitKey(fit);
@@ -48,6 +49,7 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }:
   const net = useNetInfo();
   const cachePath = useMemo(() => tileCachePath(), []);
   const offline = net.isConnected === false;
+  const [picked, setPicked] = useState<MapArea | null>(null);
 
   return (
     <View style={{ flex: 1 }}>
@@ -71,11 +73,15 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel }:
             shouldReplaceMapContent
           />
         )}
+        {areas.map((a) => (
+          <Polygon key={a.key} coordinates={a.points} fillColor={AREA_FILL} strokeColor={AREA_EDGE} strokeWidth={2} tappable onPress={() => setPicked(a)} />
+        ))}
         {circle && <Circle center={circle.center} radius={circle.radius} strokeColor="rgba(2,132,199,0.6)" fillColor="rgba(2,132,199,0.15)" />}
         {markers.map((m) => (
           <Marker key={m.key} coordinate={m.point} title={m.label} pinColor={m.color} />
         ))}
       </MapView>
+      {picked && <AreaBanner area={picked} onClose={() => setPicked(null)} />}
       {TILE_URL && TILE_ATTRIBUTION && (
         <View pointerEvents="none" style={{ position: 'absolute', right: 4, bottom: 4, backgroundColor: 'rgba(255,255,255,0.75)', paddingHorizontal: 4, borderRadius: 3 }}>
           <Text style={{ fontSize: 10, color: '#334155' }}>{TILE_ATTRIBUTION}</Text>
