@@ -397,7 +397,13 @@ export function FareEstimateSheet({
           </Text>
           {estimate.data && (
             <Text className="text-sm text-muted">
-              {t('fare.straightLine', { km: km(estimate.data.distance_meters) })} · {estimate.data.toda.name}
+              {[
+                t('fare.straightLine', { km: km(estimate.data.distance_meters) }),
+                estimate.data.trip_minutes ? t('fare.minutes', { n: estimate.data.trip_minutes }) : null,
+                estimate.data.toda.name,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           )}
           {!saved && (

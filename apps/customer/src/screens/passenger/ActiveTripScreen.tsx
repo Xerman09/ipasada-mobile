@@ -136,6 +136,14 @@ export function ActiveTripScreen({
     title = t('trip.onTheWay', { name });
   }
 
+  // Phase 36.4: from the town's past rides; refreshed with the booking every few seconds.
+  const eta =
+    trip.eta?.kind === 'PICKUP' && !boarded && !trip.wait
+      ? t('trip.eta.pickup', { n: trip.eta.minutes })
+      : trip.eta?.kind === 'DROPOFF' && boarded
+        ? t('trip.eta.dropoff', { n: trip.eta.minutes })
+        : null;
+
   const markers = [
     ...(driverAt ? [{ key: 'driver', point: driverAt, color: '#0F1E36', label: t('trip.tricycleOf', { name }) }] : []),
     { key: 'pickup', point: booking.pickup, color: '#047857', label: t('trip.yourPickup') },
@@ -156,6 +164,7 @@ export function ActiveTripScreen({
 
         <View className="gap-1 rounded-2xl border border-line bg-surface p-4" accessibilityLiveRegion="polite">
           <Text className="text-xl font-semibold text-ink">{title}</Text>
+          {eta && <Text className="text-sm font-medium text-primary">{eta}</Text>}
           {detail && <Text className={`text-sm font-medium ${waiting ? 'text-primary' : 'text-brand-crimson dark:text-red-400'}`}>{detail}</Text>}
           <Text className="text-sm text-ink-3">
             {[trip.driver.body_number && t('trip.body', { n: trip.driver.body_number }), trip.driver.plate_number && t('trip.plate', { plate: trip.driver.plate_number }), trip.driver.make_model]

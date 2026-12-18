@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Arrival times for passengers (Phase 36.4).** During a ride the trip card shows "About N min away" while the driver comes, then "About N min to your drop-off" once on board. The fare sheet shows about how long the ride takes. The times come from the town's past rides at that hour, not only the distance.
+
 - **Passengers with a wheelchair are told why the ride is taking longer (Phase 36.3).** While the ride waits for a driver with room for a wheelchair, the booking screen says so, and that the next driver in line is asked if none is free in a few minutes.
 
 - **Roads where tricycles may not stop, on the maps (Phase 36.1).** The passenger booking map draws the town's no-stop roads in red; tapping one says why it's closed, so passengers know to move the pin before the booking is refused. Drivers get a new Account â†’ "Roads where you can't stop" screen with the roads on a map and in a list with the reason and end date.

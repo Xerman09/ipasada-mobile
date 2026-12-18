@@ -1059,6 +1059,8 @@ export interface FareEstimate {
   toda: { id: string; name: string };
   terminal: { id: string; name: string; distance_meters: number; at_terminal: boolean };
   distance_meters: number;
+  /** Phase 36.4: about how long the ride takes, from the town's past rides at this hour. */
+  trip_minutes?: number;
   options: Record<'IRIDE' | 'WERIDE', { trip_type: TripType; available: boolean; quote: FareQuote | null; note: string }>;
   peak: { active: boolean; multiplier: number };
   /** Phase 33.3: GCash and Maya are offered only when the server has a payment gateway. */
@@ -1160,6 +1162,8 @@ export interface PassengerTrip {
   driver_location: (LatLng & { recorded_at: string | null }) | null;
   /** The 5-minute pickup wait once the driver has arrived. */
   wait: { seconds: number; arrived_at: string; ends_at: string } | null;
+  /** Phase 36.4: about how many minutes to the pickup (before boarding) or the drop-off (on board). */
+  eta?: { kind: 'PICKUP' | 'DROPOFF'; minutes: number } | null;
   stops: TripStop[];
 }
 
