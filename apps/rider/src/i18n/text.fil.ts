@@ -409,4 +409,8 @@ export const filText: Record<string, string> = {
   'Passengers cannot set a pickup or drop-off inside these. Tap one on the map to see why.': 'Hindi makakapaglagay ang pasahero ng sakayan o babaan sa loob ng mga ito. I-tap ang isa sa mapa para makita kung bakit.',
   'Roads where you can\'t stop': 'Mga daang bawal hintuan',
   'Closed to pickups and drop-offs in your town': 'Bawal magsakay at magbaba sa inyong bayan',
+  'Busy near {place} now': 'Maraming sakay malapit sa {place} ngayon',
+  'Usually about 1 ride starts there at this hour.': 'Karaniwang mga 1 sakay ang nagsisimula roon sa oras na ito.',
+  'Usually about {n} rides start there at this hour.': 'Karaniwang mga {n} sakay ang nagsisimula roon sa oras na ito.',
+  'Open in maps': 'Buksan sa mapa',
 };

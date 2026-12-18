@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **"Busy near ... now" card for drivers (Phase 36.5).** When not on a ride, the driver dashboard shows where rides usually start at this hour in their TODA (for example "Busy near Public market now Â· usually about 3 rides start there at this hour"). Tap it to open the spot in maps. It's hidden when no spot is busy enough.
+
 - **Arrival times for passengers (Phase 36.4).** During a ride the trip card shows "About N min away" while the driver comes, then "About N min to your drop-off" once on board. The fare sheet shows about how long the ride takes. The times come from the town's past rides at that hour, not only the distance.
 
 - **Passengers with a wheelchair are told why the ride is taking longer (Phase 36.3).** While the ride waits for a driver with room for a wheelchair, the booking screen says so, and that the next driver in line is asked if none is free in a few minutes.

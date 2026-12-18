@@ -16,6 +16,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Switch, View 
 import { Text, useTheme } from '@itrike/shared';
 
 import { BonusCard } from '../../components/driver/BonusCard';
+import { DemandHintCard } from '../../components/driver/DemandHintCard';
 import { PreShiftSelfieModal } from '../../components/PreShiftSelfieModal';
 import { useTl } from '../../i18n';
 
@@ -220,6 +221,8 @@ export function DriverDashboardScreen() {
       </View>
 
       <BonusCard />
+
+      {!ride && <DemandHintCard />}
 
       <View className="rounded-2xl border border-ink/10 bg-surface p-4">
         <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{tl('Terminal queue')}</Text>

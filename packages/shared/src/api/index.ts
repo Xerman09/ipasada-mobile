@@ -716,6 +716,16 @@ export interface IncentiveGoal {
   ends_at: string | null;
 }
 
+/** GET /driver/demand-hint (Phase 36.5): where rides usually start at this hour. */
+export interface DemandHint {
+  label: string;
+  latitude: number;
+  longitude: number;
+  /** Average rides starting there in this hour over recent weeks. */
+  usual_per_hour: number;
+  hour: number;
+}
+
 /** GET /driver/incentives (Phase 22). iPasada bonuses go to the wallet; TODA bonuses are paid in cash. */
 export interface DriverIncentives {
   goals: IncentiveGoal[];
@@ -815,6 +825,7 @@ export const driverApi = {
   earningsYearLink: (year: number) =>
     apiClient.post<{ year: number; url: string; csv_url: string; expires_in: number }>('/driver/earnings/year/link', { year }).then((r) => r.data),
   incentives: () => apiClient.get<DriverIncentives>('/driver/incentives').then((r) => r.data),
+  demandHint: () => apiClient.get<{ hint: DemandHint | null }>('/driver/demand-hint').then((r) => r.data.hint),
   vehicleCare: () => apiClient.get<VehicleCare>('/driver/vehicle-care').then((r) => r.data),
   addCareItem: (body: { label: string; every_days?: number | null; every_km?: number | null }) =>
     apiClient.post<{ item: VehicleCareItem }>('/driver/vehicle-care', body).then((r) => r.data.item),
