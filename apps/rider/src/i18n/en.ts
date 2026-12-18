@@ -20,6 +20,7 @@ export const en = {
   'account.conduct.suspended': 'You are suspended. Tap to see why.',
   'account.conduct.count': '{n} on your record',
   'account.conduct.none': 'No warnings. Keep it up!',
+  'account.conduct.review': 'Your rides are being reviewed. Tap to give your side.',
   'account.conduct.new': '{n} new',
   'account.documents': 'Documents and tricycle',
   'account.documents.sub': '{toda} · body no. {body}',

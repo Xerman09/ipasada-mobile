@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { authErrorMessage, type ConductNotice, driverApi } from '@itrike/shared';
+import { authErrorMessage, type ConductNotice, type ConductReview, driverApi } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, TextInput, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
-import { Badge, Empty, Page } from '../../components/account/RiderUI';
+import { Badge, Empty, Page, Pill } from '../../components/account/RiderUI';
 import { useTl } from '../../i18n';
 
 const CATEGORY: Record<ConductNotice['category'], string> = {
@@ -54,7 +54,7 @@ export function ConductScreen() {
     );
   }
 
-  const { notices, active_suspension: active } = conduct.data;
+  const { notices, active_suspension: active, reviews = [] } = conduct.data;
 
   return (
     <Page>
@@ -69,9 +69,13 @@ export function ConductScreen() {
         </View>
       )}
 
-      {notices.length === 0 ? (
+      {reviews.map((r) => (
+        <ReviewCard key={r.id} review={r} />
+      ))}
+
+      {notices.length === 0 && reviews.length === 0 ? (
         <Empty icon="shield-checkmark-outline" title={tl('No notices')} body={tl('Warnings or suspensions from iPasada or your TODA would show here. Keep it up!')} />
-      ) : (
+      ) : notices.length === 0 ? null : (
         notices.map((n) => (
           <View key={n.id} className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4">
             <View className="flex-row items-center justify-between gap-2">
@@ -94,5 +98,70 @@ export function ConductScreen() {
         ))
       )}
     </Page>
+  );
+}
+
+/**
+ * Phase 37.6: a review opened by repeated passenger complaints. The driver can give their side
+ * while it is open; the TODA and iPasada read it before deciding.
+ */
+function ReviewCard({ review: r }: { review: ConductReview }) {
+  const tl = useTl();
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState(!r.response);
+  const [text, setText] = useState(r.response ?? '');
+  const send = useMutation({
+    mutationFn: () => driverApi.respondToReview(r.id, text.trim()),
+    onSuccess: () => {
+      setEditing(false);
+      queryClient.invalidateQueries({ queryKey: ['conduct'] });
+    },
+  });
+  const open = r.status === 'OPEN';
+
+  return (
+    <View className="gap-2 rounded-2xl border border-ink/10 bg-surface p-4" style={open ? { borderLeftWidth: 4, borderLeftColor: '#F59E0B' } : undefined}>
+      <View className="flex-row items-center justify-between gap-2">
+        <View className="flex-1 flex-row items-center gap-2">
+          <Ionicons name="flag-outline" size={18} className="text-amber-600 dark:text-amber-300" />
+          <Text className="flex-1 font-jakarta-bold text-[15px] text-ink">{open ? tl('Your rides are being reviewed') : tl('Review closed')}</Text>
+        </View>
+        <Badge label={open ? tl('Open') : tl('Closed')} tone={open ? 'amber' : 'neutral'} />
+      </View>
+      <Text className="font-jakarta text-[14px] leading-5 text-ink-2">
+        {open
+          ? tl('Passengers sent {reason} Your TODA and iPasada will look at them. Nothing changes on your account unless they decide to act.', { reason: r.reason })
+          : tl('Passengers sent {reason}', { reason: r.reason })}
+      </Text>
+      <Text className="font-jakarta text-[12px] text-faint">{tl('Opened {opened_at}', { opened_at: when(r.opened_at) })}</Text>
+      {!open && r.outcome ? <Text className="font-jakarta-semibold text-[13px] text-ink-2">{tl('Outcome: {outcome}', { outcome: r.outcome })}</Text> : null}
+
+      {r.response && !editing ? (
+        <View className="mt-1 gap-1 rounded-xl p-3" style={{ backgroundColor: 'rgba(245,158,11,0.12)' }}>
+          <Text className="font-jakarta-bold text-[13px] text-amber-700 dark:text-amber-300">{tl('Your side')}</Text>
+          <Text className="font-jakarta text-[14px] leading-5 text-ink">{r.response}</Text>
+          {r.can_respond ? (
+            <Pill label={tl('Change your side')} variant="secondary" onPress={() => setEditing(true)} />
+          ) : null}
+        </View>
+      ) : r.can_respond ? (
+        <View className="mt-1 gap-2">
+          <Text className="font-jakarta-bold text-[13px] text-ink">{tl('Give your side')}</Text>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder={tl('What happened on those rides? For example traffic, a road closure or a misunderstanding.')}
+            placeholderTextColor="#64748B"
+            multiline
+            maxLength={1000}
+            className="min-h-[96px] rounded-xl border border-ink/15 px-4 py-3 font-jakarta text-base text-ink"
+            style={{ textAlignVertical: 'top' }}
+            accessibilityLabel={tl('Give your side')}
+          />
+          {send.isError ? <Text className="font-jakarta text-[14px] text-red-600 dark:text-red-300">{authErrorMessage(send.error)}</Text> : null}
+          <Pill label={send.isPending ? tl('Sending…') : tl('Send your side')} onPress={() => send.mutate()} disabled={text.trim().length < 10 || send.isPending} />
+        </View>
+      ) : null}
+    </View>
   );
 }

@@ -800,10 +800,29 @@ export interface ConductNotice {
   created_at: string;
 }
 
+/** Phase 37.6: a review opened by repeated passenger complaints, and the driver's side of it. */
+export interface ConductReview {
+  id: string;
+  status: 'OPEN' | 'CLOSED';
+  /** For example "3 complaints in 30 days." */
+  reason: string;
+  opened_at: string;
+  response: string | null;
+  responded_at: string | null;
+  /** Open reviews take (and can change) the driver's side until they close. */
+  can_respond: boolean;
+  outcome: string | null;
+  closed_at: string | null;
+}
+
 export interface ConductNotices {
   unread: number;
   active_suspension: ConductNotice | null;
   notices: ConductNotice[];
+  /** Phase 37.6: open reviews, then the last few closed ones. */
+  reviews: ConductReview[];
+  /** Open reviews the driver hasn't answered yet. */
+  reviews_waiting: number;
 }
 
 export const driverApi = {
@@ -811,6 +830,8 @@ export const driverApi = {
   renewals: () => apiClient.get<RenewalStatus>('/driver/renewals').then((r) => r.data),
   conduct: () => apiClient.get<ConductNotices>('/driver/conduct').then((r) => r.data),
   acknowledgeConduct: (id: string) => apiClient.post<ConductNotice>(`/driver/conduct/${id}/acknowledge`).then((r) => r.data),
+  /** Phase 37.6: the driver's side of an open review, shown to the TODA and iPasada. */
+  respondToReview: (id: string, response: string) => apiClient.post<ConductReview>(`/driver/conduct/reviews/${id}/response`, { response }).then((r) => r.data),
   /** A renewed paper; it counts once an admin approves it in the portal. */
   renew: async (type: RenewableType, expirationDate: string, photo: PhotoSource) => {
     const form = new FormData();

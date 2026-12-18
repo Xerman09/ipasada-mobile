@@ -77,7 +77,9 @@ export function AccountScreen() {
   const conductSub = conduct.data
     ? conduct.data.active_suspension
       ? t('account.conduct.suspended')
-      : conduct.data.notices.length
+      : conduct.data.reviews_waiting
+        ? t('account.conduct.review')
+        : conduct.data.notices.length
         ? t('account.conduct.count', { n: conduct.data.notices.length })
         : t('account.conduct.none')
     : null;
@@ -135,7 +137,7 @@ export function AccountScreen() {
           icon="shield-outline"
           title={t('account.conduct')}
           subtitle={conductSub}
-          right={conduct.data?.unread ? <Badge label={t('account.conduct.new', { n: conduct.data.unread })} tone="crimson" /> : null}
+          right={conduct.data && conduct.data.unread + (conduct.data.reviews_waiting ?? 0) > 0 ? <Badge label={t('account.conduct.new', { n: conduct.data.unread + (conduct.data.reviews_waiting ?? 0) })} tone="crimson" /> : null}
           onPress={go('/me/conduct')}
         />
         <Row

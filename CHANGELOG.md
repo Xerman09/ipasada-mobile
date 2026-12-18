@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Drivers can give their side when their rides are reviewed (Phase 37.6).** When repeated complaints open a review, Account â†’ Conduct notices shows "Your rides are being reviewed" with the reason and a box to write their side, which the TODA and iPasada read before deciding. Drivers can change it until the review closes, then they see the outcome. The Account row shows "Your rides are being reviewed. Tap to give your side." with a badge until they answer.
+
 - **Drivers see the steps and deadline on their own help requests (Phase 37.1).** In the rider app's Help center â†’ My requests, each request now shows who is handling it, when a reply is due (or that it's running late), and a "See all steps" list, the same as the passenger app.
 
 - **"Busy near ... now" card for drivers (Phase 36.5).** When not on a ride, the driver dashboard shows where rides usually start at this hour in their TODA (for example "Busy near Public market now Â· usually about 3 rides start there at this hour"). Tap it to open the spot in maps. It's hidden when no spot is busy enough.

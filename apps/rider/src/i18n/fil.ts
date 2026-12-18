@@ -22,6 +22,7 @@ export const fil: Partial<Record<StringKey, string>> = {
   'account.conduct.suspended': 'Suspendido ka. I-tap para makita kung bakit.',
   'account.conduct.count': '{n} sa iyong record',
   'account.conduct.none': 'Walang babala. Ituloy mo lang!',
+  'account.conduct.review': 'Sinusuri ang iyong mga biyahe. I-tap para ibigay ang iyong panig.',
   'account.conduct.new': '{n} bago',
   'account.documents': 'Mga dokumento at tricycle',
   'account.documents.sub': '{toda} · body no. {body}',
