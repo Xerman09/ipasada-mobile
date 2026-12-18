@@ -159,7 +159,20 @@ and stop double counting); advertisers only see totals.
 
 ## Notes for the store reviewers
 
-Reviewers sign in from abroad and cannot receive a Philippine SMS code. Before submitting, decide
-how they sign in (for example, a reviewer account whose texted code is shown to them another way)
-and put the number and instructions in "App Review Information" / Play's "App access". Never put
-real passengers' or drivers' details there.
+Reviewers sign in from abroad and cannot receive a Philippine SMS code, so they use store
+reviewer accounts. A store reviewer account signs in on any phone with its number and password
+alone; every other account still needs the texted code on a new phone.
+
+1. Make two demo accounts: one passenger and one driver. Never use a real person's account. The
+   demo driver must already be approved, with a TODA and a vehicle, or the rider app stops at the
+   application screen.
+2. In the admin portal, open each account (Passengers > the passenger, or Driver approvals > the
+   driver) and press "Make this a store reviewer account" on the card "Store reviewer: signs in
+   without the texted code". Only a super admin or a general admin (no staff role) sees it, and
+   only driver and passenger accounts can be flagged. Every reviewer sign-in is written to the
+   audit trail.
+3. Put each account's phone number and password in App Store Connect's "App Review Information"
+   (customer app: the passenger; rider app: the driver) and in Play Console's "App access". Say
+   that no SMS code is needed.
+4. After both stores approve the app, press "Turn off store reviewer" on each account and change
+   its password. Flag them again only for the next review.

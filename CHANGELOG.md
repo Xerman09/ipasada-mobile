@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Store listing: how reviewers sign in (Phase 41).** "Notes for the store reviewers" now
+  explains store reviewer accounts: an admin flags one demo passenger and one demo driver in the
+  portal, so App Store and Google Play reviewers abroad sign in with the number and password and no
+  PH texted code. The numbers and passwords go in "App Review Information" and "App access", and
+  the flag is turned off after approval. Never real people's accounts.
+
 - **Drivers can delete their account in the rider app (Phase 41).** Account has a new Delete
   account screen, and drivers still applying find "Delete my account" on their application
   screen. It explains what is erased and what is kept, asks for the password and a final
