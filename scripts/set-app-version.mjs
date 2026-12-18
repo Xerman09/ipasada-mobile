@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Task 9.7: stamps a git tag's version into an app's app.json before an APK build.
-// v1.2.3 => expo.version "1.2.3" and android.versionCode 10203 (MAJOR*10000 + MINOR*100 + PATCH),
-// the same rule the backend uses (AppReleaseService::parseTag), so the version check lines up.
+// Task 9.7: stamps a git tag's version into an app's app.json before a build.
+// v1.2.3 => expo.version "1.2.3", android.versionCode 10203 and ios.buildNumber "10203"
+// (MAJOR*10000 + MINOR*100 + PATCH), the same rule the backend uses (AppReleaseService::parseTag),
+// so the version check lines up on Android and iOS (Phase 41.2).
 // Usage: node scripts/set-app-version.mjs <app dir> <tag>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,6 +22,7 @@ const file = join(appDir, 'app.json');
 const config = JSON.parse(readFileSync(file, 'utf8'));
 config.expo.version = versionName;
 config.expo.android = { ...config.expo.android, versionCode };
+config.expo.ios = { ...config.expo.ios, buildNumber: String(versionCode) };
 writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
 
-console.log(`${file}: version ${versionName}, versionCode ${versionCode}`);
+console.log(`${file}: version ${versionName}, versionCode and buildNumber ${versionCode}`);

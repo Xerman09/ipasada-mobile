@@ -5,6 +5,15 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Both apps are ready to build for Google Play and the App Store (Phase 41.2).** A new `store`
+  build profile makes an Android App Bundle and an iOS build that update from the store. The iOS
+  settings Apple checks are set: clear permission texts (no generic "Allow access" ones, and no
+  unused microphone or Face ID requests), background location for drivers, the encryption answer
+  and a privacy manifest. The version tag now also sets the iOS build number, so update checks
+  work on iPhones. `docs/STORE_RELEASE.md` covers accounts, keeping the APK signing key so APK
+  users can update from Google Play, building, iPhone checks and adding store releases in the
+  portal. Nothing has been built for iOS or uploaded yet; that needs the store accounts.
+
 - **The update popup works for store installs (Phase 41.5).** Google Play and App Store builds
   now ask the server only about their own store's releases. Their popup says "Open Google Play"
   or "Open the App Store" and opens the app's store page, never an APK download, which Google

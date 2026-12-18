@@ -61,6 +61,7 @@ git push origin v1.2.3
 - Mark a release as forced in the portal (System > App releases), or put `[force-update]` in the release notes before the workflow finishes.
 - The workflow needs repository secrets (release keystore and passwords, the backend webhook URL and secret) and the `EXPO_PUBLIC_*` variables; the list is at the top of the workflow file. Keep the same keystore forever: Android refuses an update signed with another key.
 - In Expo Go and the web preview the popup uses app.json's version, so a release above 1.0.0 shows it there too.
+- Google Play and App Store builds use the `store` profile in `eas.json`; how to build, sign and list them is in `docs/STORE_RELEASE.md` (Phase 41).
 
 ## Staging builds (Phase 31.3)
 
