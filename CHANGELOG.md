@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Masked calls (Phase 39.5).** The ride chat in both apps gets a Call button, and the driver's stop card gets one for riders who booked without the app. Tapping it asks the server to ring your phone and connect you to the other person through the iPasada number, so neither side sees the other's number. The button only appears when calls are switched on at the server and the ride is in progress.
+
 - **Fare entry at drop-off for text rides (Phase 39.4, rider app).** When a rider booked by text to a place the app doesn't know, tapping Dropped off now opens an "Enter the fare" screen. It shows the most the driver may charge for the distance driven (the town fare ordinance) and refuses anything above it. With no signal, the fare is saved with the drop-off and sent later. The passenger gets the final fare by SMS.
 
 - **Passengers see when points expire (Phase 38.5).** The Rewards screen says when points will expire within 30 days ("50 points expire on Dec 20"). Expired points show as "Expired" in the points history. This goes with the new 12-month expiry on the server, so passengers can use their points in time.

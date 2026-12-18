@@ -639,6 +639,8 @@ export interface DriverTripBooking {
   errand?: Errand | null;
   /** Phase 39.4: booked by text to an unknown place: the driver enters the fare at drop-off. */
   fare_at_dropoff?: boolean;
+  /** Phase 39.5: the masked Call button is on. */
+  can_call?: boolean;
 }
 
 export interface DriverTrip {
@@ -1360,7 +1362,10 @@ export const safetyApi = {
   answerRideCheck: (checkId: string, answer: 'OK' | 'HELP', at?: LatLng | null) =>
     apiClient.post<{ message: string; ride_check: RideCheck }>(`/ride-checks/${checkId}/answer`, { answer, ...(at ?? {}) }).then((r) => r.data),
   /** The chat between a passenger and their driver; opening it marks the other side's messages read. */
-  messages: (bookingId: string) => apiClient.get<{ can_send: boolean; data: TripChatMessage[] }>(`/bookings/${bookingId}/messages`).then((r) => r.data),
+  messages: (bookingId: string) =>
+    apiClient.get<{ can_send: boolean; can_call?: boolean; data: TripChatMessage[] }>(`/bookings/${bookingId}/messages`).then((r) => r.data),
+  /** Phase 39.5: a masked call; the server rings this phone, then connects the other side. */
+  call: (bookingId: string) => apiClient.post<{ message: string }>(`/bookings/${bookingId}/call`).then((r) => r.data),
   sendMessage: (bookingId: string, body: string) => apiClient.post<{ message: TripChatMessage }>(`/bookings/${bookingId}/messages`, { body }).then((r) => r.data.message),
 };
 

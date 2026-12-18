@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { driverApi, ERRAND_LABELS, type DriverTrip, type DriverTripBooking, type Place, RideCheckBanner, TripChatSheet, type TripCompleted, useAuthStore, useChannel } from '@itrike/shared';
+import { driverApi, ERRAND_LABELS, MaskedCallButton, type DriverTrip, type DriverTripBooking, type Place, RideCheckBanner, TripChatSheet, type TripCompleted, useAuthStore, useChannel } from '@itrike/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -160,6 +160,8 @@ function StopCard({
           <Text className="text-sm font-semibold text-ink">{t('trip.noApp', { how: noApp })}</Text>
         </View>
       )}
+      {/* Phase 39.5: a rider without the app has a phone: a masked call through iPasada. */}
+      {!done && noApp && b.can_call && <MaskedCallButton bookingId={b.id} name={name} />}
       {!done && !noApp && (
         <Pressable
           onPress={() => onChat(b)}

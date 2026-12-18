@@ -12,6 +12,7 @@ import { useAccent } from '../theme/accent';
 import { useTheme } from '../theme/themeStore';
 import { useChannel } from '../services/useChannel';
 import { authErrorMessage, useAuthStore } from '../stores/authStore';
+import { MaskedCallButton } from './MaskedCallButton';
 
 const QUICK: Record<'customer' | 'rider', SharedKey[]> = {
   customer: ['chat.q.c1', 'chat.q.c2', 'chat.q.c3', 'chat.q.c4'],
@@ -66,6 +67,7 @@ export function TripChatSheet({ visible, bookingId, title, onClose }: { visible:
               <Text className={`font-jakarta-bold text-[17px] text-ink`}>{title}</Text>
               <Text className={`font-jakarta text-[12px] text-muted`}>{tr('chat.private')}</Text>
             </View>
+            {chat.data?.can_call && <MaskedCallButton bookingId={bookingId} name={title} />}
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={tr('chat.close')} hitSlop={10} className="p-1 active:opacity-60">
               <Ionicons name="close" size={24} color={night ? '#CBD5E1' : '#475569'} />
             </Pressable>

@@ -38,5 +38,6 @@ export { SosSlider } from './components/SosSlider';
 export { AnnouncementBanner } from './components/AnnouncementBanner';
 export { RideCheckBanner } from './components/RideCheckBanner';
 export { TripChatSheet } from './components/TripChatSheet';
+export { MaskedCallButton } from './components/MaskedCallButton';
 export { installedVersionCode, useAppUpdateCheck } from './hooks/useAppUpdateCheck';
 export { callNumber, useMyTown } from './hooks/useMyTown';
