@@ -52,6 +52,13 @@ function RideRow({ ride, onPress }: { ride: RideHistoryItem; onPress: () => void
         <Badge label={status.label} tone={status.tone} />
         <Badge label={ride.trip_type === 'IRIDE' ? 'iRide' : 'weRide'} />
         {ride.refund && <Badge label={tl('Refunded {amount}', { amount: peso(ride.refund.amount) })} tone="emerald" icon="cash-outline" />}
+        {ride.errand?.item_refund && (
+          <Badge
+            label={tl('Item refund: {status}', { status: ride.errand.item_refund.status_label })}
+            tone={ride.errand.item_refund.status === 'REFUNDED' ? 'emerald' : ride.errand.item_refund.status === 'DECLINED' ? 'crimson' : 'amber'}
+            icon="bag-handle-outline"
+          />
+        )}
         {ride.driver?.first_name && (
           <Text className="font-jakarta text-[13px] text-muted">
             {ride.driver.first_name}

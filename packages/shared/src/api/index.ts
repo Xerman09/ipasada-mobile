@@ -523,6 +523,20 @@ export interface ErrandRequest {
   recipient_phone?: string;
 }
 
+export type ItemRefundReason = 'WRONG_ITEMS' | 'MISSING_ITEMS' | 'DAMAGED' | 'NOT_DELIVERED';
+
+/** Phase 38.2: a pabili's item cost asked back; an admin decides with the photos. */
+export interface ItemRefund {
+  id: string;
+  reason: ItemRefundReason;
+  reason_label: string;
+  amount: number;
+  status: 'PENDING' | 'APPROVED' | 'REFUNDED' | 'DECLINED';
+  status_label: string;
+  decision_note: string | null;
+  created_at: string;
+}
+
 export interface Errand {
   id: string;
   kind: ErrandKind;
@@ -536,6 +550,9 @@ export interface Errand {
   needs_delivery_code?: boolean;
   /** Phase 38.1: only in the sender's own booking; the receiver gets it by text. */
   delivery_code?: string | null;
+  /** Phase 38.2: the pabili's item refund, if asked, and whether one can still be asked. */
+  item_refund?: ItemRefund | null;
+  can_ask_refund?: boolean;
   /** PABILI: what the items cost, from the receipt; paid back to the driver in cash. */
   item_cost: number | null;
   /** What the passenger hands the driver at delivery: fare plus items. */
@@ -1256,6 +1273,8 @@ export interface RideHistoryItem {
   dropped_off_at: string | null;
   /** Set when iPasada refunded this ride's fare (approved in the portal). */
   refund?: { amount: number; refunded_at: string | null } | null;
+  /** Phase 38.2: a pabili's item cost and its item refund. */
+  errand?: { kind: ErrandKind; items: string; item_cost: number | null; item_refund: ItemRefund | null; can_ask_refund: boolean } | null;
 }
 
 export const rewardsApi = {
@@ -1299,6 +1318,9 @@ export const passengerApi = {
   rate: (id: string, rating: number, feedback?: string) =>
     apiClient.post<{ message: string; rating: number }>(`/passenger/bookings/${id}/rating`, { rating, feedback: feedback || undefined }).then((r) => r.data),
   resolveQr: (hash: string, from?: LatLng) => apiClient.get<QrResolution>(`/qr/${hash}`, { params: from }).then((r) => r.data),
+  /** Phase 38.2: ask for a pabili's item cost back, within 3 days of the delivery. */
+  askItemRefund: (id: string, body: { reason: ItemRefundReason; amount?: number; note: string }) =>
+    apiClient.post<{ message: string; item_refund: ItemRefund }>(`/passenger/bookings/${id}/item-refund`, body).then((r) => r.data),
 };
 
 export type PlaceLabel = 'HOME' | 'WORK' | 'OTHER';

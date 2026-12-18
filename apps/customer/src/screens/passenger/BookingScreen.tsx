@@ -8,6 +8,7 @@ import { AdCard } from '../../ads/AdCard';
 import { ConfirmSheet } from '../../components/account/AccountUI';
 import { BoardingPinCard } from '../../components/BoardingPinCard';
 import { ErrandStatusCard } from '../../components/ErrandStatusCard';
+import { ItemRefundCard } from '../../components/ItemRefundCard';
 import { RatingModal } from '../../components/RatingModal';
 import { type StringKey, useT } from '../../i18n';
 import { ActiveTripScreen } from './ActiveTripScreen';
@@ -123,6 +124,7 @@ export function BookingScreen() {
 
       {/* Phase 24: an errand has no boarding PIN; the driver takes photos instead. */}
       {booking.errand ? <ErrandStatusCard errand={booking.errand} /> : showPin && <BoardingPinCard pin={booking.boarding_pin} />}
+      {booking.errand && <ItemRefundCard bookingId={booking.id} errand={booking.errand} />}
 
       {searching && <AdCard placement="SEARCHING" />}
 
