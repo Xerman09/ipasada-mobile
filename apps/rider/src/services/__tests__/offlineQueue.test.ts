@@ -67,7 +67,7 @@ test('steps saved offline are sent in order, with the time they were tapped', as
 
   expect(order).toEqual(['pickup', 'dropoff', 'complete']);
   expect(mockApi.pickup).toHaveBeenCalledWith('b1', '1234', '2026-12-17T08:00:00.000Z');
-  expect(mockApi.dropoff).toHaveBeenCalledWith('b1', undefined, '2026-12-17T08:12:00.000Z');
+  expect(mockApi.dropoff).toHaveBeenCalledWith('b1', undefined, '2026-12-17T08:12:00.000Z', undefined);
   expect(mockApi.completeTrip).toHaveBeenCalledWith('t1', '2026-12-17T08:13:00.000Z');
   jest.restoreAllMocks();
 });

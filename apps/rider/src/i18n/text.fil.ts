@@ -431,4 +431,7 @@ export const filText: Record<string, string> = {
   'Usually about 1 ride starts there at this hour.': 'Karaniwang mga 1 sakay ang nagsisimula roon sa oras na ito.',
   'Usually about {n} rides start there at this hour.': 'Karaniwang mga {n} sakay ang nagsisimula roon sa oras na ito.',
   'Open in maps': 'Buksan sa mapa',
+  'Delivery code from the receiver': 'Code ng padala mula sa tatanggap',
+  '4-digit delivery code from the receiver': '4-digit na code ng padala mula sa tatanggap',
+  'The receiver got it by text. If they did not, the sender can read it from their app.': 'Natanggap ito ng tatanggap sa text. Kung hindi, mababasa ito ng nagpadala sa kanilang app.',
 };

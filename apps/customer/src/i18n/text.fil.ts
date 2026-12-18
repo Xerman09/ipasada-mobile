@@ -404,4 +404,7 @@ export const filText: Record<string, string> = {
   'No stopping: {name}': 'Bawal huminto: {name}',
   'Tricycles may not pick up or drop off here ({reason}).': 'Bawal magsakay o magbaba ng pasahero ang tricycle dito ({reason}).',
   'Tricycles may not pick up or drop off here.': 'Bawal magsakay o magbaba ng pasahero ang tricycle dito.',
+  'Delivery code': 'Code ng padala',
+  'Delivery code {code}': 'Code ng padala {code}',
+  'The receiver gets this by text and gives it to the driver. Share it with them if the text does not arrive.': 'Matatanggap ito ng tatanggap sa text at ibibigay sa driver. Ibahagi mo ito sa kanila kung hindi dumating ang text.',
 };

@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Padala delivery code (Phase 38.1).** At a padala drop-off the rider app now asks for the 4-digit code the receiver got by text, next to the delivery photo. A wrong code is shown to the driver, also when the drop-off was saved offline and sent later. The passenger app shows the sender the code until the parcel is delivered, so they can pass it on if the text is late.
+
 - **Drivers can give their side when their rides are reviewed (Phase 37.6).** When repeated complaints open a review, Account â†’ Conduct notices shows "Your rides are being reviewed" with the reason and a box to write their side, which the TODA and iPasada read before deciding. Drivers can change it until the review closes, then they see the outcome. The Account row shows "Your rides are being reviewed. Tap to give your side." with a badge until they answer.
 
 - **Drivers see the steps and deadline on their own help requests (Phase 37.1).** In the rider app's Help center â†’ My requests, each request now shows who is handling it, when a reply is due (or that it's running late), and a "See all steps" list, the same as the passenger app.

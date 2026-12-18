@@ -14,6 +14,7 @@ const peso = (n: number) => `₱${n.toFixed(2)}`;
  * Phase 24: the proof for a pabili or padala. At pickup, a photo of the parcel (or of the items
  * with the receipt) and, for pabili, what the items cost. At delivery, a photo of the handover.
  * Phase 40.1: without signal the photo is saved on the phone and sent later (offlineQueue).
+ * Phase 38.1: a padala's delivery also needs the 4-digit code the receiver got by text.
  */
 export function ErrandProofModal({
   tripId,
@@ -33,13 +34,16 @@ export function ErrandProofModal({
   const pabili = errand.kind === 'PABILI';
   const [photo, setPhoto] = useState<PhotoSource | null>(null);
   const [cost, setCost] = useState('');
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const itemCost = Number(cost.replace(/[^0-9.]/g, ''));
   const needsCost = pabili && stage === 'pickup';
   const overBudget = needsCost && errand.budget != null && itemCost > errand.budget;
-  const ready = !!photo && (!needsCost || (cost.trim() !== '' && Number.isFinite(itemCost) && !overBudget));
+  const needsCode = stage === 'delivery' && !!errand.needs_delivery_code;
+  const ready =
+    !!photo && (!needsCost || (cost.trim() !== '' && Number.isFinite(itemCost) && !overBudget)) && (!needsCode || /^\d{4}$/.test(code));
 
   const pick = async (source: 'camera' | 'library') => {
     setError(null);
@@ -62,7 +66,7 @@ export function ErrandProofModal({
     const r =
       stage === 'pickup'
         ? await submit({ kind: 'errand-pickup', tripId, bookingId: booking.id, photo, itemCost: needsCost ? itemCost : undefined })
-        : await submit({ kind: 'dropoff', tripId, bookingId: booking.id, photo });
+        : await submit({ kind: 'dropoff', tripId, bookingId: booking.id, photo, deliveryCode: needsCode ? code : undefined });
     setBusy(false);
     if (r.status === 'rejected') return setError(r.message);
 
@@ -145,6 +149,23 @@ export function ErrandProofModal({
               {overBudget && (
                 <Text className="text-sm text-red-700 dark:text-red-200">{tl('More than the budget of {budget}. Message the passenger before buying.', { budget: peso(errand.budget!) })}</Text>
               )}
+            </View>
+          )}
+
+          {needsCode && (
+            <View className="gap-1.5">
+              <Text className="text-sm font-medium text-ink">{tl('Delivery code from the receiver')}</Text>
+              <TextInput
+                value={code}
+                onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 4))}
+                keyboardType="number-pad"
+                maxLength={4}
+                placeholder="0000"
+                placeholderTextColor="#94A3B8"
+                accessibilityLabel={tl('4-digit delivery code from the receiver')}
+                className="rounded-xl border border-ink/20 bg-ink/5 px-4 py-3 text-center text-2xl tracking-[8px] text-ink"
+              />
+              <Text className="text-xs text-muted">{tl('The receiver got it by text. If they did not, the sender can read it from their app.')}</Text>
             </View>
           )}
 

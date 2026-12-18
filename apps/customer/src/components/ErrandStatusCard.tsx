@@ -64,6 +64,15 @@ export function ErrandStatusCard({ errand }: { errand: Errand }) {
       {!pabili && errand.recipient_name && (
         <Text className="text-sm text-ink-3">{tl('For {recipient_name}{recipient_phone}', { recipient_name: errand.recipient_name, recipient_phone: errand.recipient_phone ? ` · ${errand.recipient_phone}` : '' })}</Text>
       )}
+      {!pabili && errand.delivery_code && !errand.delivered_at && (
+        <View className="gap-1 rounded-xl bg-surface-2 p-3">
+          <Text className="text-sm text-ink-2">{tl('Delivery code')}</Text>
+          <Text className="font-jakarta-semibold text-2xl tracking-[6px] text-ink" accessibilityLabel={tl('Delivery code {code}', { code: errand.delivery_code.split('').join(' ') })}>
+            {errand.delivery_code}
+          </Text>
+          <Text className="text-xs text-muted">{tl('The receiver gets this by text and gives it to the driver. Share it with them if the text does not arrive.')}</Text>
+        </View>
+      )}
       {pabili && (
         <View className="gap-1 rounded-xl bg-surface-2 p-3">
           {errand.item_cost != null ? (

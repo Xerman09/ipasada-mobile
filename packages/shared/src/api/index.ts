@@ -532,6 +532,10 @@ export interface Errand {
   errand_fee: number;
   recipient_name?: string | null;
   recipient_phone?: string | null;
+  /** Phase 38.1, PADALA: the driver must enter the receiver's code at drop-off. */
+  needs_delivery_code?: boolean;
+  /** Phase 38.1: only in the sender's own booking; the receiver gets it by text. */
+  delivery_code?: string | null;
   /** PABILI: what the items cost, from the receipt; paid back to the driver in cash. */
   item_cost: number | null;
   /** What the passenger hands the driver at delivery: fare plus items. */
@@ -904,13 +908,17 @@ export const driverApi = {
    */
   pickup: (bookingId: string, pin: string, happenedAt?: string) =>
     apiClient.post<{ message: string }>(`/driver/bookings/${bookingId}/pickup`, { boarding_pin: pin, happened_at: happenedAt }).then((r) => r.data),
-  /** Phase 24: an errand needs a delivery photo. amount_due adds pabili items to the fare. */
-  dropoff: async (bookingId: string, photo?: PhotoSource, happenedAt?: string) => {
+  /**
+   * Phase 24: an errand needs a delivery photo. amount_due adds pabili items to the fare.
+   * Phase 38.1: a padala also needs the receiver's 4-digit code.
+   */
+  dropoff: async (bookingId: string, photo?: PhotoSource, happenedAt?: string, deliveryCode?: string) => {
     type Res = { message: string; passengers_remaining: number; fare?: number; amount_due?: number; bonus?: number };
     if (!photo) return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, { happened_at: happenedAt }).then((r) => r.data);
     const form = new FormData();
     form.append('photo', (await photoPart(photo, 'delivery')) as any);
     if (happenedAt) form.append('happened_at', happenedAt);
+    if (deliveryCode) form.append('delivery_code', deliveryCode);
     return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, form, { ...multipart, timeout: 30000 }).then((r) => r.data);
   },
   /** Phase 24: photo of the parcel, or of the items with the receipt, and for pabili what they cost. */
