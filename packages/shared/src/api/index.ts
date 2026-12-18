@@ -1373,19 +1373,33 @@ export const safetyApi = {
 
 export type AppName = 'customer' | 'rider';
 
+/** Phase 41.5: where an app is installed from; each asks only about its own releases. */
+export type UpdateChannel = 'apk' | 'play' | 'app_store';
+
 export interface VersionCheck {
   app: AppName;
   installed_version_code: number;
   update_available: boolean;
   /** The app must lock until this is installed (a critical security or compliance fix). */
   force_update: boolean;
-  latest: { version_name: string; version_code: number; apk_download_url: string; release_notes: string | null; published_at: string | null } | null;
+  /** Missing from servers older than Phase 41.5, which only know APK releases. */
+  channel?: UpdateChannel;
+  latest: {
+    version_name: string;
+    version_code: number;
+    /** Null for store releases: a store build must never be sent to an APK. */
+    apk_download_url: string | null;
+    /** The APK, or the store page for Google Play and App Store releases (Phase 41.5). */
+    download_url?: string | null;
+    release_notes: string | null;
+    published_at: string | null;
+  } | null;
 }
 
 export const appUpdateApi = {
   /** No sign-in needed, so a signed-out app can still be told to update. */
-  versionCheck: (app: AppName, versionCode: number) =>
-    apiClient.get<VersionCheck>('/app/version-check', { params: { app, version_code: versionCode }, timeout: 10000 }).then((r) => r.data),
+  versionCheck: (app: AppName, versionCode: number, channel: UpdateChannel = 'apk') =>
+    apiClient.get<VersionCheck>('/app/version-check', { params: { app, version_code: versionCode, channel }, timeout: 10000 }).then((r) => r.data),
 };
 
 // --- Content edited in the portal (Help center, Terms, Privacy Policy) ----------------------

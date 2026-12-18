@@ -10,22 +10,24 @@ import { useAccent } from '../theme/accent';
 
 /**
  * Task 9.7: the update popup. Mount it once at the root of the app. "Download update" opens
- * the APK from GitHub Releases in the browser; Android then offers to install it. A forced
- * update hides "Later", ignores the back button and covers the whole app until it is installed.
+ * the APK from GitHub Releases in the browser; Android then offers to install it. Store builds
+ * (Phase 41.5) open the app's Google Play or App Store page instead. A forced update hides
+ * "Later", ignores the back button and covers the whole app until it is installed.
  */
 export function AppUpdateModal({ app }: { app: AppName }) {
-  const { visible, force, latest, dismiss } = useAppUpdateCheck(app);
+  const { visible, force, latest, url, channel, dismiss } = useAppUpdateCheck(app);
   const [openError, setOpenError] = useState(false);
   const accent = useAccent();
   const tr = useSharedT();
 
   // Staging builds have their own package name; a production APK would install beside them.
-  if (!latest || isStaging()) return null;
+  if (!latest || !url || isStaging()) return null;
+  const fromStore = channel !== 'apk';
 
   const download = async () => {
     setOpenError(false);
     try {
-      await Linking.openURL(latest.apk_download_url);
+      await Linking.openURL(url);
     } catch {
       setOpenError(true);
     }
@@ -65,13 +67,13 @@ export function AppUpdateModal({ app }: { app: AppName }) {
           )}
 
           <Text className="text-xs text-muted">
-            {tr('update.how')}
+            {fromStore ? tr('update.storeHow') : tr('update.how')}
           </Text>
           {openError && <Text className="text-sm text-red-600 dark:text-red-300">{tr('update.openFailed')}</Text>}
 
           <View className="gap-2">
             <Pressable onPress={() => void download()} accessibilityRole="button" className={`items-center rounded-xl py-3.5 active:opacity-80 ${accent.passenger ? accent.button : 'bg-amber-500'}`}>
-              <Text className={`text-base font-semibold ${accent.passenger ? accent.buttonText : 'text-ink'}`}>{tr('update.download')}</Text>
+              <Text className={`text-base font-semibold ${accent.passenger ? accent.buttonText : 'text-ink'}`}>{channel === 'play' ? tr('update.openPlay') : channel === 'app_store' ? tr('update.openAppStore') : tr('update.download')}</Text>
             </Pressable>
             {!force && (
               <Pressable onPress={dismiss} accessibilityRole="button" className="items-center rounded-xl py-3 active:opacity-70">

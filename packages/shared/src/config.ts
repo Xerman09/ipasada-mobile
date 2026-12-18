@@ -8,6 +8,11 @@ export interface ITrikeConfig {
   reverb: { key: string; host: string; port: number; scheme: string };
   /** "staging" builds talk to the staging server and show a Staging label (EXPO_PUBLIC_APP_VARIANT). */
   variant?: 'production' | 'staging';
+  /**
+   * Phase 41.5: where this build is installed from (EXPO_PUBLIC_DISTRIBUTION, set by the eas
+   * "store" profile). Store builds update from Google Play or the App Store, never from an APK.
+   */
+  distribution?: 'apk' | 'store';
 }
 
 let current: ITrikeConfig | null = null;
@@ -20,6 +25,11 @@ export function configureITrike(config: ITrikeConfig) {
 /** True in staging builds. False before configureITrike() runs. */
 export function isStaging(): boolean {
   return current?.variant === 'staging';
+}
+
+/** True in Google Play and App Store builds. False before configureITrike() runs. */
+export function isStoreBuild(): boolean {
+  return current?.distribution === 'store';
 }
 
 export function getConfig(): ITrikeConfig {

@@ -3,6 +3,15 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-19
+
+- **The update popup works for store installs (Phase 41.5).** Google Play and App Store builds
+  now ask the server only about their own store's releases. Their popup says "Open Google Play"
+  or "Open the App Store" and opens the app's store page, never an APK download, which Google
+  Play does not allow. APK builds work exactly as before, and the forced-update lock still
+  works in every build. iOS builds now read their own version number too, so the App Store
+  build gets update checks as well.
+
 ## 2026-12-18
 
 - **Masked calls (Phase 39.5).** The ride chat in both apps gets a Call button, and the driver's stop card gets one for riders who booked without the app. Tapping it asks the server to ring your phone and connect you to the other person through the iPasada number, so neither side sees the other's number. The button only appears when calls are switched on at the server and the ride is in progress.

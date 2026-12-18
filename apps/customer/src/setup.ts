@@ -8,6 +8,7 @@ configureITrike({
   app: 'customer',
   allowedRole: 'PASSENGER',
   variant: process.env.EXPO_PUBLIC_APP_VARIANT === 'staging' ? 'staging' : 'production',
+  distribution: process.env.EXPO_PUBLIC_DISTRIBUTION === 'store' ? 'store' : 'apk',
   apiUrl: process.env.EXPO_PUBLIC_API_URL || `http://${host}:8001/api/v1`,
   reverb: {
     key: process.env.EXPO_PUBLIC_REVERB_APP_KEY ?? '',

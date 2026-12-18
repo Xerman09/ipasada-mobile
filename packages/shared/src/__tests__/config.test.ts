@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { configureITrike, isStaging, type ITrikeConfig } from '../config';
+import { configureITrike, isStaging, isStoreBuild, type ITrikeConfig } from '../config';
 
 const base: ITrikeConfig = {
   app: 'customer',
@@ -18,5 +18,18 @@ describe('isStaging', () => {
 
     configureITrike(base);
     expect(isStaging()).toBe(false);
+  });
+});
+
+describe('isStoreBuild', () => {
+  it('is true only for Google Play and App Store builds', () => {
+    configureITrike({ ...base, distribution: 'store' });
+    expect(isStoreBuild()).toBe(true);
+
+    configureITrike({ ...base, distribution: 'apk' });
+    expect(isStoreBuild()).toBe(false);
+
+    configureITrike(base);
+    expect(isStoreBuild()).toBe(false);
   });
 });

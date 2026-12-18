@@ -1,4 +1,4 @@
-export { configureITrike, getConfig, isStaging, type ITrikeConfig } from './config';
+export { configureITrike, getConfig, isStaging, isStoreBuild, type ITrikeConfig } from './config';
 export type { AuthUser, UserRole } from './types';
 
 export { apiClient, newIdempotencyKey, setUnauthorizedHandler } from './services/apiClient';
@@ -39,5 +39,6 @@ export { AnnouncementBanner } from './components/AnnouncementBanner';
 export { RideCheckBanner } from './components/RideCheckBanner';
 export { TripChatSheet } from './components/TripChatSheet';
 export { MaskedCallButton } from './components/MaskedCallButton';
-export { installedVersionCode, useAppUpdateCheck } from './hooks/useAppUpdateCheck';
+export { installedVersionCode, updateChannel, useAppUpdateCheck } from './hooks/useAppUpdateCheck';
+export { updateLink } from './hooks/updateLink';
 export { callNumber, useMyTown } from './hooks/useMyTown';
