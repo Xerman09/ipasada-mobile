@@ -289,6 +289,8 @@ export const filText: Record<string, string> = {
   'Worth ₱{worth} off your next fares. ': 'Katumbas ng ₱{worth} na bawas sa susunod mong pamasahe. ',
   'You get {per_ride} points for every ride. ': 'Makakakuha ka ng {per_ride} points sa bawat sakay. ',
   '{toNext} more for ₱{block_pesos} off.': '{toNext} pa para sa ₱{block_pesos} na bawas.',
+  '{points} points expire on {date}. Use them on your next ride.': 'Mag-e-expire sa {date} ang {points} points. Gamitin mo sa susunod mong sakay.',
+  Expired: 'Nag-expire',
   'Vouchers': 'Mga voucher',
   'Choose a voucher or your points on the fare sheet when you book. One per ride; a cancelled ride gives it back.': 'Pumili ng voucher o ng iyong points sa pamasahe kapag nagbu-book. Isa bawat sakay; ibinabalik ito kapag nakansela ang sakay.',
   'No vouchers yet. Add a promo code below, or invite a friend.': 'Wala pang voucher. Magdagdag ng promo code sa ibaba, o mag-imbita ng kaibigan.',

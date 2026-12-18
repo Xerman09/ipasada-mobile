@@ -90,6 +90,14 @@ export function RewardsScreen() {
           {points.per_ride > 0 ? tl('You get {per_ride} points for every ride. ', { per_ride: points.per_ride }) : ''}
           {toNext > 0 && points.per_block > 0 ? tl('{toNext} more for ₱{block_pesos} off.', { toNext, block_pesos: points.block_pesos }) : ''}
         </Text>
+        {points.expiring ? (
+          <View className="mt-2 flex-row items-center gap-2 rounded-xl bg-white/15 px-3 py-2">
+            <Ionicons name="time-outline" size={16} color="#ffffff" />
+            <Text className="flex-1 font-jakarta-semibold text-[13px] text-white">
+              {tl('{points} points expire on {date}. Use them on your next ride.', { points: points.expiring.points.toLocaleString('en-PH'), date: date(points.expiring.on) })}
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       <Section title={tl('Vouchers')} footer={tl('Choose a voucher or your points on the fare sheet when you book. One per ride; a cancelled ride gives it back.')}>
@@ -144,7 +152,7 @@ export function RewardsScreen() {
           {points.history.map((h, i) => (
             <View key={`${h.created_at}-${i}`} className={`flex-row items-center px-4 py-3 ${i === points.history.length - 1 ? '' : 'border-b border-line-soft'}`}>
               <View className="flex-1">
-                <Text className="font-jakarta-semibold text-[14px] text-ink">{h.note ?? h.reason}</Text>
+                <Text className="font-jakarta-semibold text-[14px] text-ink">{h.reason === 'EXPIRE' ? tl('Expired') : (h.note ?? h.reason)}</Text>
                 <Text className="font-jakarta text-[12px] text-muted">{date(h.created_at)}</Text>
               </View>
               <Text className={`font-jakarta-bold text-[15px] ${h.points >= 0 ? 'text-primary' : 'text-ink-3'}`}>

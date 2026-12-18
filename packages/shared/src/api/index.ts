@@ -1078,7 +1078,11 @@ export interface PassengerRewards {
     block_pesos: number;
     /** Pesos off the balance is worth now. */
     worth: number;
-    history: { points: number; reason: 'EARN' | 'REDEEM' | 'REFUND' | 'ADJUST'; note: string | null; created_at: string }[];
+    /** Months until points expire; 0: never (Phase 38.5). */
+    expiry_months?: number;
+    /** Points expiring within 30 days, and when. */
+    expiring?: { points: number; on: string } | null;
+    history: { points: number; reason: 'EARN' | 'REDEEM' | 'REFUND' | 'ADJUST' | 'EXPIRE'; note: string | null; created_at: string }[];
   };
   vouchers: RewardVoucher[];
   referral: { code: string; reward_pesos: number; share_message: string; can_enter_code: boolean; entered: boolean; invited: number; rewarded: number };

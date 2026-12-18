@@ -5,6 +5,8 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-18
 
+- **Passengers see when points expire (Phase 38.5).** The Rewards screen says when points will expire within 30 days ("50 points expire on Dec 20"). Expired points show as "Expired" in the points history. This goes with the new 12-month expiry on the server, so passengers can use their points in time.
+
 - **Pabili item refunds (Phase 38.2).** On a finished pabili, the passenger app now has a "Problem with the items?" button for 3 days. The passenger picks what went wrong, the amount (up to the item cost) and a short note. The booking then shows the request's status (waiting, refunded or declined, with the reason), and Ride history shows it as a tag.
 
 - **Padala delivery code (Phase 38.1).** At a padala drop-off the rider app now asks for the 4-digit code the receiver got by text, next to the delivery photo. A wrong code is shown to the driver, also when the drop-off was saved offline and sent later. The passenger app shows the sender the code until the parcel is delivered, so they can pass it on if the text is late.
