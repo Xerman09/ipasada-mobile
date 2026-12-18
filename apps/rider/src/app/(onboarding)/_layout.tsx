@@ -26,6 +26,7 @@ export default function OnboardingLayout() {
       <Stack.Screen name="liveness" options={{ title: tl('Step 2 of 4 · Selfie check') }} />
       <Stack.Screen name="documents" options={{ title: tl('Step 3 of 4 · Documents') }} />
       <Stack.Screen name="vehicle" options={{ title: tl('Step 4 of 4 · Tricycle') }} />
+      <Stack.Screen name="delete-account" options={{ title: tl('Delete account') }} />
     </Stack>
   );
 }

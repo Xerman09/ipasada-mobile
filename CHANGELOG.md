@@ -5,6 +5,13 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Drivers can delete their account in the rider app (Phase 41).** Account has a new Delete
+  account screen, and drivers still applying find "Delete my account" on their application
+  screen. It explains what is erased and what is kept, asks for the password and a final
+  confirmation. If the driver is on shift, has a trip or scheduled ride, or their wallet is not at
+  â‚±0, the server's message says what to do first. Apple and Google both require in-app deletion,
+  so this was needed before submitting the rider app. The store listing draft is updated.
+
 - **Fix: store listing draft matches what the apps really do (Phase 41.3 follow-up).** Ad views
   and taps are saved with the passenger's account, so the privacy answers now say that data is
   linked to the person. Calls and GCash/Maya are marked to list only once they are switched on

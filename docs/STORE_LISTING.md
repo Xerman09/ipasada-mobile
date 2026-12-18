@@ -149,8 +149,11 @@ and stop double counting); advertisers only see totals.
 ### Account deletion
 
 - Passenger app: in the app (Me > Delete account) and by request.
-- **Rider app: no in-app delete option yet.** Apple requires one in any app where accounts are made
-  (drivers apply in the app), and Google requires a deletion link. Add it before submitting.
+- Rider app: in the app (Account > Delete account, or "Delete my account" on the application
+  screen while still applying). It works once the driver is off shift with no trip or scheduled
+  ride, and their wallet is at ₱0; otherwise the app says what to do first.
+- Google Play also asks for a web link where people can ask for deletion without the app. Use the
+  support page or the Privacy Policy's contact details.
 
 ---
 

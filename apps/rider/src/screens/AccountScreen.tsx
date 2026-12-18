@@ -185,7 +185,8 @@ export function AccountScreen() {
       </Section>
 
       <Section>
-        <Row icon="log-out-outline" title={t('account.signout')} destructive onPress={() => setConfirmOut(true)} last />
+        <Row icon="log-out-outline" title={t('account.signout')} destructive onPress={() => setConfirmOut(true)} />
+        <Row icon="trash-outline" title={tl('Delete account')} destructive onPress={go('/me/delete')} last />
       </Section>
 
       <Text className="text-center font-jakarta text-[12px] text-faint">{tl('iPasada Rider {appVersion}', { appVersion: appVersion() })}</Text>

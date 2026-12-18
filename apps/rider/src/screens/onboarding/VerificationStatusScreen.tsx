@@ -133,6 +133,7 @@ export function VerificationStatusScreen() {
       )}
 
       <TextLink label={tl('Sign out')} onPress={signOut} />
+      <TextLink label={tl('Delete my account')} onPress={() => router.push('/delete-account')} />
     </ScrollView>
   );
 }

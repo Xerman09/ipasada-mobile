@@ -45,6 +45,7 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/help', 'Help center'],
   ['me/support/index', 'My requests'],
   ['me/support/new', 'Contact support'],
+  ['me/delete', 'Delete account'],
   ['me/legal', ''],
 ];
 
