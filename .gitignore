@@ -18,6 +18,13 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Signing material: never commit (keep it in a password manager / GitHub secrets)
+*.keystore
+*KEYSTORE*BASE64*
+GITHUB_SECRETS.md
+signing/
+credentials.json
+
 # Metro
 .metro-health-check*
 

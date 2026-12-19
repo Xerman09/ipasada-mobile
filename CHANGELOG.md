@@ -5,6 +5,14 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Git now refuses app-signing files (security fix VULN-009, repo part).** The release
+  keystore, its base64 copy and the secrets notes live outside the repo in the workspace's
+  `signing/` folder and were never committed (history checked). `.gitignore` already blocked
+  `*.jks` and `*.p12`; it now also blocks `*.keystore`, any `*KEYSTORE*BASE64*` file,
+  `GITHUB_SECRETS.md`, a `signing/` folder and EAS `credentials.json`, so a copy dropped into
+  the repo can't be committed by accident. Moving the key into a password manager is the
+  owner's step.
+
 - **Public and store apps no longer allow unencrypted HTTP (security fix VULN-005).** Both
   apps had Android "cleartext traffic" switched on in every build, and a release build with no
   server address fell back to `http://<phone's dev server>:8001`. A wrong or downgraded `http://`
