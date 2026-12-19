@@ -5,6 +5,16 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Build tools no longer use versions with known security holes (security fix VULN-004).**
+  `npm audit` found 7 problems in packages used while building the apps. The worst, in
+  `cross-spawn`, let a crafted command run other commands on Windows, the system these apps are
+  built on. `package.json` now has `overrides` that move three packages to their fixed versions:
+  `cross-spawn` 7.1.2, `glob` 14 (used by Sentry's build plugin and Jest) and `minimatch` 11 (used
+  by Expo's fingerprint). npm's own "fix" would have dropped Expo to 52 and Sentry to an older
+  version, so it was not used. `npm audit --omit=dev` now finds 0 problems. Remove an override
+  once Expo or Sentry ships the fixed version itself (`npm ls glob minimatch` then stops calling
+  it "invalid").
+
 - **The trip e2e script no longer has the database password written in it (security fix
   VULN-003).** The local MySQL root password is no longer `secret`. `e2e/run-trip.sh` now uses the
   password the container already knows, so it keeps working after a password change.
