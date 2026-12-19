@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **GitHub Actions are pinned to exact commits (security fix VULN-002).** The build workflows used
+  moving tags like `@v4`, so whoever controls an action's repo could change the code that runs
+  while the release keystore and store keys are loaded. Every action now points at a fixed commit,
+  with its version in a comment. The checks workflow runs with a read-only token, and Dependabot
+  opens a pull request each week when an action has a new version.
+
 - **Store listing: how reviewers sign in (Phase 41).** "Notes for the store reviewers" now
   explains store reviewer accounts: an admin flags one demo passenger and one demo driver in the
   portal, so App Store and Google Play reviewers abroad sign in with the number and password and no
