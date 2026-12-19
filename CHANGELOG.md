@@ -5,6 +5,14 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Android no longer copies the apps' data into backups or to a new phone (security fix VULN-023).**
+  Expo left Android auto backup on, so the rider's saved trip queue, offline trip photos, cached
+  map tiles and other app data could end up in the owner's Google Drive or be moved to another
+  phone. Both apps now build with backups off, plus rules that exclude all app data from cloud
+  backup and phone-to-phone transfer (Android 12+ still allows transfers otherwise). See
+  `scripts/no-backup.js`. After a reinstall or a new phone, users just sign in again. Takes
+  effect with the next EAS build.
+
 - **Both apps now pin the production server's certificate authority (security fix VULN-021).**
   Builds that talk to `app-ipasada.usintellix.com` accept its certificate only when the chain
   ends at a Let's Encrypt root (ISRG Root YR, X1, X2) or the backup authority Sectigo (R46, E46,
