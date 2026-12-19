@@ -5,6 +5,17 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Public and store apps no longer allow unencrypted HTTP (security fix VULN-005).** Both
+  apps had Android "cleartext traffic" switched on in every build, and a release build with no
+  server address fell back to `http://<phone's dev server>:8001`. A wrong or downgraded `http://`
+  address would then have sent sign-in codes, tokens and locations unencrypted. Now a new
+  `app.config.js` in each app (logic in `scripts/network-policy.js`) allows cleartext only when the
+  build talks to an http dev server: local Expo runs and the eas `apk` LAN profile. The `public`
+  and `store` builds get it switched off. A store build with an `http://` API address or a
+  non-https Reverb scheme fails at config time, and the GitHub release workflow refuses a
+  non-https `EXPO_PUBLIC_API_URL`. The `http://` fallback and Reverb's `http` default now apply in
+  dev only.
+
 - **Build tools no longer use versions with known security holes (security fix VULN-004).**
   `npm audit` found 7 problems in packages used while building the apps. The worst, in
   `cross-spawn`, let a crafted command run other commands on Windows, the system these apps are

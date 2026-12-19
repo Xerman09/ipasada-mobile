@@ -63,6 +63,12 @@ jobs:
         run: |
           [ -n "$KEYSTORE" ] || { echo "::error::Set the ANDROID_KEYSTORE_BASE64 secret (and its passwords) first."; exit 1; }
           [ -n "$EXPO_PUBLIC_API_URL" ] || { echo "::error::Set the EXPO_PUBLIC_API_URL repository variable, or the APK will look for a local dev server."; exit 1; }
+          # Release APKs talk to the server over https only, so Android cleartext stays off (VULN-005).
+          case "$EXPO_PUBLIC_API_URL" in
+            https://*) ;;
+            *) echo "::error::EXPO_PUBLIC_API_URL must start with https:// for a release APK."; exit 1 ;;
+          esac
+          [ -z "$EXPO_PUBLIC_REVERB_SCHEME" ] || [ "$EXPO_PUBLIC_REVERB_SCHEME" = https ] || { echo "::error::EXPO_PUBLIC_REVERB_SCHEME must be https for a release APK."; exit 1; }
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
