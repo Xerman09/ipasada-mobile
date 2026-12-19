@@ -27,7 +27,8 @@ if [ -z "${DEMO_ACCOUNT_PASSWORD:-}" ]; then
 fi
 [ -n "$DEMO_ACCOUNT_PASSWORD" ] || { echo "Set DEMO_ACCOUNT_PASSWORD." >&2; exit 1; }
 
-sql() { docker exec itrike-mysql mysql -uroot -psecret "$DB" -N -B -e "$1" 2>/dev/null; }
+# The container knows its own root password (from the .env next to docker-compose.yml).
+sql() { docker exec itrike-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot "$@"' sh "$DB" -N -B -e "$1" 2>/dev/null; }
 
 # Real GPS fixes (not a mock-location app, which both apps refuse): the rider at the terminal,
 # the passenger about 100 m away, inside the same TODA's area.

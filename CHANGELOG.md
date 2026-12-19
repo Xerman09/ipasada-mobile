@@ -5,6 +5,10 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **The trip e2e script no longer has the database password written in it (security fix
+  VULN-003).** The local MySQL root password is no longer `secret`. `e2e/run-trip.sh` now uses the
+  password the container already knows, so it keeps working after a password change.
+
 - **GitHub Actions are pinned to exact commits (security fix VULN-002).** The build workflows used
   moving tags like `@v4`, so whoever controls an action's repo could change the code that runs
   while the release keystore and store keys are loaded. Every action now points at a fixed commit,
