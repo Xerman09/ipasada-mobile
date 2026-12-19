@@ -5,6 +5,17 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-19
 
+- **Both apps now pin the production server's certificate authority (security fix VULN-021).**
+  Builds that talk to `app-ipasada.usintellix.com` accept its certificate only when the chain
+  ends at a Let's Encrypt root (ISRG Root YR, X1, X2) or the backup authority Sectigo (R46, E46,
+  USERTrust RSA/ECC), so a rogue CA, a corporate proxy or a root installed on the phone can no
+  longer read rider and passenger traffic. It is native config written at build time
+  (`scripts/cert-pinning.js`): an Android network security config, which also covers the Reverb
+  socket, and iOS `NSPinnedDomains`. Dev and LAN builds pin nothing. Android stops enforcing the
+  pins after 2028-06-30 so a long-unupdated app is not locked out; store builds refuse to build
+  after that date or for a server with no pins. Run `node scripts/check-pins.js` before a release
+  or any certificate change; ship an app update before moving to a new CA or key type.
+
 - **Git now refuses app-signing files (security fix VULN-009, repo part).** The release
   keystore, its base64 copy and the secrets notes live outside the repo in the workspace's
   `signing/` folder and were never committed (history checked). `.gitignore` already blocked
