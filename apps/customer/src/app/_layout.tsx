@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useGameStore } from '../game/store';
 import { LocaleSync, useTl } from '../i18n';
 import { useLightMode } from '../services/lightMode';
 
@@ -40,6 +41,16 @@ function Season() {
   return <SeasonSync useLocation simple={me.data?.preferences?.simple_mode ?? false} pictures={!useLightMode()} />;
 }
 
+/** Phase 47: whether Pasada Dash is on, kept on the phone so it is still there without signal. */
+function GameSwitch() {
+  const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me, staleTime: 60_000 });
+  const on = me.data ? me.data.game_enabled === true : null;
+  useEffect(() => {
+    if (on !== null) useGameStore.getState().setOn(on);
+  }, [on]);
+  return null;
+}
+
 const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/info', 'My information'],
   ['me/edit', 'Edit details'],
@@ -48,6 +59,7 @@ const ACCOUNT_SCREENS: [name: string, title: string][] = [
   ['me/pitaka', 'Pitaka'],
   ['me/discount', 'Fare discount'],
   ['me/rides', 'Ride history'],
+  ['me/game', 'Pasada Dash'],
   ['me/rewards', 'Rewards'],
   ['me/booked-rides', 'Booked rides'],
   ['me/notifications', 'Notifications'],
@@ -81,6 +93,7 @@ export default function RootLayout() {
     hydrate();
     hydrateIntro();
     useSeasonStore.getState().load();
+    useGameStore.getState().load();
     // Follows the phone until the passenger picks Light or Dark in Settings.
     void hydrateTheme('system');
   }, [hydrate, hydrateIntro, hydrateTheme]);
@@ -102,6 +115,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <LocaleSync />
       {user && <Season />}
+      {user && <GameSwitch />}
       <SafeAreaProvider>
         <SeasonColors>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>

@@ -114,6 +114,11 @@ On phone A (the cheap one) with the staging APKs:
 - [ ] **Light mode.** In the passenger app, Settings → Data saver → Always light: ads have no
       pictures, there are no ads on the Account tab or while searching, and errand photos load
       only when tapped.
+- [ ] **Pasada Dash** (Phase 47; turn on GAME_ENABLED in Configuration first). Play three rounds: it moves
+      smoothly and the tricycle turns the moment you tap. Lock the screen while playing: it is paused when you
+      come back. Turn on TalkBack: Go left and Go right work. Then book a ride, tap Play while you wait, and
+      accept it on the other phone: the game closes within a few seconds. Play for 10 minutes and note the
+      battery drop.
 - [ ] **Map without signal** (only if a tile server is set, see `.env.example`): Settings → Map
       without signal → Save, then airplane mode: the town's map still draws.
 

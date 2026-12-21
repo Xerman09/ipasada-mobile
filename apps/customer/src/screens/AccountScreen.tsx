@@ -8,6 +8,7 @@ import { Pressable, View } from 'react-native';
 import { AdCard } from '../ads/AdCard';
 import { AccountPage, Avatar, Badge, ConfirmSheet, Row, Section } from '../components/account/AccountUI';
 import { appVersionLabel, DISCOUNT_LABEL, isVerified } from '../components/account/labels';
+import { useGameStore } from '../game/store';
 import { msg, useT, useTl } from '../i18n';
 
 const MAX_CONTACTS = 3;
@@ -29,6 +30,8 @@ export function AccountScreen() {
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: inboxApi.list, staleTime: 60_000 });
   const rewards = useQuery({ queryKey: ['rewards'], queryFn: rewardsApi.get, staleTime: 60_000 });
+  const game = useGameStore((s) => s.on);
+  const best = useGameStore((s) => s.best);
   const pitaka = useQuery({ queryKey: ['pitaka'], queryFn: pitakaApi.get, staleTime: 60_000 });
   // Phase 45: also while Pitaka is off, when money is left in it.
   const showPitaka = pitaka.data ? pitaka.data.enabled || pitaka.data.balance > 0 : false;
@@ -138,8 +141,9 @@ export function AccountScreen() {
           title={t('account.rewards')}
           subtitle={rewards.data ? t('account.rewards.sub', { points: rewards.data.points.balance, n: rewards.data.vouchers.length }) : t('account.rewards.invite')}
           onPress={go('/me/rewards')}
-          last
+          last={!game}
         />
+        {game && <Row icon="game-controller-outline" title="Pasada Dash" subtitle={best > 0 ? tl('Your best: {count}', { count: best }) : tl('A quick game, just for fun')} onPress={go('/me/game')} last />}
       </Section>
 
       <Section title={t('account.section.preferences')}>

@@ -65,6 +65,8 @@ export interface Me extends AuthUser {
   sex?: 'MALE' | 'FEMALE' | null;
   /** Passengers only: app language and notification choices. */
   preferences?: Preferences;
+  /** Passengers only: Pasada Dash is on in the portal's Configuration (Phase 47). */
+  game_enabled?: boolean;
   passenger_profile?: {
     kyc_tier: string;
     discount_type: string;

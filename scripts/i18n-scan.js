@@ -25,7 +25,7 @@ const TEXT_PROPS = new Set([
   'accessibilityLabel', 'accessibilityHint', 'sub', 'detail', 'value', 'error', 'helper',
 ]);
 // Words that read the same in every language the apps offer.
-const SAME_EVERYWHERE = new Set(['iPasada', 'iTrike', 'Pitaka', 'TODA', 'GCash', 'Maya', 'OK', 'PIN', 'SOS', 'OTP', 'QR', 'ID', 'PWD', 'Sponsored', 'STAGING',
+const SAME_EVERYWHERE = new Set(['iPasada', 'iTrike', 'Pitaka', 'Pasada Dash', 'TODA', 'GCash', 'Maya', 'OK', 'PIN', 'SOS', 'OTP', 'QR', 'ID', 'PWD', 'Sponsored', 'STAGING',
   'YYYY-MM-DD', 'weRide', 'iRide', 'iP', 'you@example.com',
   // Example names and places in sign-up placeholders.
   'Tier 2', 'Aa', // a level name and a text-size sample

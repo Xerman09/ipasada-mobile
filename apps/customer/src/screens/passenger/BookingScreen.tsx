@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { askForPush, authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, PushOffCard, useAuthStore, useChannel, useSharedT, useTheme, Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,7 +11,10 @@ import { BoardingPinCard } from '../../components/BoardingPinCard';
 import { ErrandStatusCard } from '../../components/ErrandStatusCard';
 import { ItemRefundCard } from '../../components/ItemRefundCard';
 import { RatingModal } from '../../components/RatingModal';
-import { type StringKey, useT } from '../../i18n';
+import { PasadaDash } from '../../game/PasadaDash';
+import { useGameStore } from '../../game/store';
+import { buzzRideFound, isSearching } from '../../game/waiting';
+import { type StringKey, useT, useTl } from '../../i18n';
 import { ActiveTripScreen } from './ActiveTripScreen';
 
 /** Phase 27: what the passenger asked help with, as shown back to them. */
@@ -28,6 +32,7 @@ export function BookingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const t = useT();
+  const tl = useTl();
   const user = useAuthStore((s) => s.user)!;
   const queryClient = useQueryClient();
   // Opens by itself once the ride is completed and not yet rated; "Skip" closes it.
@@ -64,6 +69,16 @@ export function BookingScreen() {
   useEffect(() => {
     if (waiting) void askForPush(user.id, { once: true });
   }, [waiting, user.id]);
+
+  // Phase 47: the game covers this screen only while there is no driver. It is drawn here, not as a
+  // screen of its own, so it cannot stay open once this ride moves on.
+  const gameOn = useGameStore((s) => s.on);
+  const [game, setGame] = useState<'closed' | 'open' | 'found'>('closed');
+  const searching = isSearching(query.data);
+  if (game === 'open' && query.data && !searching) setGame('found');
+  useEffect(() => {
+    if (game === 'found') buzzRideFound();
+  }, [game]);
 
   if (query.isLoading) {
     return (
@@ -113,8 +128,9 @@ export function BookingScreen() {
     body = dispatch.mode === 'OFFER_SENT' ? t('booking.finding.offer') : dispatch.waiting_for_help ? t('booking.finding.wheelchair') : t('booking.finding.asking');
   }
 
-  const searching = booking.status === 'PENDING' && !driver;
   const showPin = booking.status === 'PENDING' || booking.status === 'ACCEPTED';
+
+  if (game === 'open' && searching) return <PasadaDash onClose={() => setGame('closed')} />;
 
   return (
     <ScrollView className="flex-1 bg-canvas" contentContainerClassName="gap-4 p-5">
@@ -134,6 +150,19 @@ export function BookingScreen() {
       {/* Phase 24: an errand has no boarding PIN; the driver takes photos instead. */}
       {booking.errand ? <ErrandStatusCard errand={booking.errand} /> : showPin && <BoardingPinCard pin={booking.boarding_pin} />}
       {booking.errand && <ItemRefundCard bookingId={booking.id} errand={booking.errand} />}
+
+      {searching && gameOn && (
+        <Pressable onPress={() => setGame('open')} accessibilityRole="button" className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface p-4 active:bg-surface-2">
+          <View className="size-10 items-center justify-center rounded-full bg-surface-3">
+            <Ionicons name="game-controller-outline" size={20} className="text-primary" />
+          </View>
+          <View className="flex-1">
+            <Text className="text-base font-semibold text-ink">{tl('Play while you wait')}</Text>
+            <Text className="text-sm text-ink-3">{tl('The game closes by itself when a driver is found.')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} className="text-faint" />
+        </Pressable>
+      )}
 
       {searching && <AdCard placement="SEARCHING" />}
 

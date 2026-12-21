@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-21
 
+- **Pasada Dash, a small game in the passenger app (Phase 47).** Drive a tricycle for 60 seconds, pick people
+  up and avoid potholes. Passengers find it in Account and while waiting for a driver, once GAME_ENABLED is on
+  in the portal. It closes by itself when a driver is found, keeps going if the signal drops, and follows the
+  season's look. There are no points or prizes: only a best score kept on the phone. No sound; vibration is
+  off until the player turns it on.
+
 - **The icons on the ride payment card are visible again.** They used a colour the app does not have, so they
   were black on the dark theme.
 
