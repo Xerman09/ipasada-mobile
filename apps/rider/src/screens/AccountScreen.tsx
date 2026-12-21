@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, driverApi, inboxApi, scheduledRideApi, useAuthStore , Text } from '@itrike/shared';
+import { accountApi, driverApi, inboxApi, scheduledRideApi, payoutsApi, Text, useAuthStore } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
@@ -46,6 +46,8 @@ export function AccountScreen() {
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
   const conduct = useQuery({ queryKey: ['conduct'], queryFn: driverApi.conduct });
   const wallet = useQuery({ queryKey: ['wallet'], queryFn: driverApi.wallet });
+  const payouts = useQuery({ queryKey: ['payouts'], queryFn: payoutsApi.get, staleTime: 60_000 });
+  const toConfirm = payouts.data?.payouts.filter((p) => p.status === 'PAID').length ?? 0;
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: inboxApi.list, staleTime: 60_000 });
   const booked = useQuery({ queryKey: ['driver-scheduled-rides'], queryFn: scheduledRideApi.forDriver, staleTime: 60_000 });
   const openBooked = (booked.data ?? []).filter((r) => !r.mine).length;
@@ -152,6 +154,15 @@ export function AccountScreen() {
 
       <Section title={t('account.section.money')}>
         <Row icon="wallet-outline" title={t('account.wallet')} subtitle={wallet.data ? t('account.wallet.sub', { balance: peso(wallet.data.balance) }) : null} onPress={go('/me/wallet')} />
+        {payouts.data && (payouts.data.enabled || payouts.data.payouts.length > 0) && (
+          <Row
+            icon="cash-outline"
+            title={tl('Weekly payout')}
+            subtitle={tl('Fares paid in the app, given to you in cash')}
+            right={toConfirm > 0 ? <Badge label={tl('Confirm it')} tone="amber" /> : null}
+            onPress={go('/me/payouts')}
+          />
+        )}
         <Row
           icon="notifications-outline"
           title={t('account.notifications')}

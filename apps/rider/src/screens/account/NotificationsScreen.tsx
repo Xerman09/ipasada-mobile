@@ -13,6 +13,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 const ICON: Record<string, IconName> = {
   WALLET_ADJUSTMENT: 'wallet-outline',
+  PAYOUT: 'cash-outline',
   LOST_ITEM: 'briefcase-outline',
   SUPPORT_REPLY: 'chatbubble-ellipses-outline',
   CONDUCT: 'shield-outline',

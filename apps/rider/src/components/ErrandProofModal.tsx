@@ -76,6 +76,7 @@ export function ErrandProofModal({
     } else {
       const res = r.status === 'sent' ? (r.data as { amount_due?: number; fare?: number } | null) : null;
       const due = res?.amount_due ?? res?.fare ?? errand.amount_due ?? booking.fare;
+      if (due <= 0) return onDone(tl('Delivered. Paid in the app: collect nothing.') + saved);
       onDone((pabili ? `Delivered. Collect ${peso(due)} (fare and items).` : `Delivered. Collect ${peso(due)}.`) + saved);
     }
   };

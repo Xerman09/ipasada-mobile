@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-21
 
+- **Weekly payout in the driver app (Phase 45).** Drivers see what this week's in-app fares add up to, when
+  the cash comes, and past payouts. They confirm the cash, or say it never came or was wrong.
+- **Drivers no longer collect a fare twice.** The trip screen says when a ride is already paid by Pitaka,
+  GCash or Maya, and how much cash is left to collect, if any.
+
 - **Pitaka in the passenger app (Phase 45).** Passengers get a Pitaka screen with the balance, top-up,
   points and vouchers, and history, plus a tile on the home screen. They can pay a ride with it: the fare
   is set aside when booking and given back if the ride is cancelled. Every top-up first says the money

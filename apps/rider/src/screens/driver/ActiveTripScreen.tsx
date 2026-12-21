@@ -109,14 +109,18 @@ function StopCard({
 }) {
   const { booking: b, step, unsynced } = stop;
   const t = useT();
+  const tl = useTl();
   const [busy, setBusy] = useState(false);
   const name = b.passenger.name;
+  // Phase 45.7: never collect again what the passenger already paid in the app.
+  const paid = b.paid_in_app ?? 0;
+  const collect = (due: number) => (due > 0 ? t('trip.collect', { name, fare: peso(due) }) : tl('{name} dropped off. Paid in the app: collect nothing.', { name }));
 
-  const run = async (sent: string, offline: string, step: Parameters<typeof submit>[0]) => {
+  const run = async (sent: string | ((data: unknown) => string), offline: string, step: Parameters<typeof submit>[0]) => {
     setBusy(true);
     const r = await submit(step);
     setBusy(false);
-    onNote(r.status === 'sent' ? sent : r.status === 'queued' ? `${offline} ${t('trip.sendLater')}` : r.message);
+    onNote(r.status === 'sent' ? (typeof sent === 'function' ? sent(r.data) : sent) : r.status === 'queued' ? `${offline} ${t('trip.sendLater')}` : r.message);
   };
 
   const done = step === 'dropped_off' || step === 'no_show';
@@ -153,6 +157,15 @@ function StopCard({
         </View>
         <Text className="text-base font-semibold text-ink">{peso(b.fare)}</Text>
       </View>
+
+      {paid > 0 && step !== 'no_show' && (
+        <View className="flex-row items-center gap-2 rounded-xl bg-brand-emerald/15 px-3 py-2">
+          <Ionicons name="checkmark-circle" size={18} className="text-emerald-700 dark:text-brand-emerald" />
+          <Text className="flex-1 text-sm font-semibold text-ink">
+            {(b.cash_due ?? 0) > 0 ? tl('Paid {paid} in the app. Collect {due} in cash.', { paid: peso(paid), due: peso(b.cash_due ?? 0) }) : tl('Paid in the app. Collect nothing.')}
+          </Text>
+        </View>
+      )}
 
       {!done && noApp && (
         <View className="flex-row items-center gap-2 self-start rounded-full bg-ink/10 px-3 py-1.5" accessibilityLabel={t('trip.noApp.a11y', { how: noApp })}>
@@ -259,7 +272,7 @@ function StopCard({
                 : b.fare_at_dropoff
                   ? onFare(b)
                   :
-              run(t('trip.collect', { name, fare: peso(b.fare) }), `${t('trip.collect', { name, fare: peso(b.fare) })} ${t('trip.savedOffline')}`, {
+              run((d) => collect((d as { amount_due?: number } | null)?.amount_due ?? b.cash_due ?? b.fare), `${collect(b.cash_due ?? b.fare)} ${t('trip.savedOffline')}`, {
                 kind: 'dropoff',
                 tripId: trip.id,
                 bookingId: b.id,
