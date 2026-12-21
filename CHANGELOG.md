@@ -5,6 +5,9 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-21
 
+- **The icons on the ride payment card are visible again.** They used a colour the app does not have, so they
+  were black on the dark theme.
+
 - **Weekly payout in the driver app (Phase 45).** Drivers see what this week's in-app fares add up to, when
   the cash comes, and past payouts. They confirm the cash, or say it never came or was wrong.
 - **Drivers no longer collect a fare twice.** The trip screen says when a ride is already paid by Pitaka,

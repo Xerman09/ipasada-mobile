@@ -30,7 +30,7 @@ export function RidePaymentCard({ bookingId, payment }: { bookingId: string; pay
     const refunded = payment.status === 'REFUNDED';
     return (
       <View className="flex-row items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3" accessible>
-        <Ionicons name={refunded ? 'arrow-undo-outline' : 'checkmark-circle'} size={22} className={refunded ? 'text-ink-3' : 'text-success'} />
+        <Ionicons name={refunded ? 'arrow-undo-outline' : 'checkmark-circle'} size={22} className={refunded ? 'text-ink-3' : 'text-primary'} />
         <Text className="flex-1 text-sm font-semibold text-ink">
           {refunded ? t('ride.pay.refunded', { amount: peso(payment.refunded_amount || payment.amount), method }) : t('ride.pay.paid', vars)}
         </Text>
@@ -42,7 +42,7 @@ export function RidePaymentCard({ bookingId, payment }: { bookingId: string; pay
   if (payment.method === 'PITAKA') {
     return (
       <View className="flex-row items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3" accessible>
-        <Ionicons name="wallet-outline" size={22} className="text-success" />
+        <Ionicons name="wallet-outline" size={22} className="text-primary" />
         <Text className="flex-1 text-sm font-semibold text-ink">{tl('{amount} is set aside in Pitaka. No cash needed.', vars)}</Text>
       </View>
     );
