@@ -3,6 +3,12 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-22
+
+- **GitHub's checks and app builds can install the packages again.** They used Node 22, whose installer rejects
+  our package list, so every check stopped before it started. They now use Node 24, the version we develop with.
+  The apps themselves did not change.
+
 ## 2026-12-21
 
 - **Drivers still see their trip when they reopen the app without signal.** The current trip is saved on the
