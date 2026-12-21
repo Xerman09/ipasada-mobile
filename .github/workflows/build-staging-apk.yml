@@ -11,6 +11,8 @@
 #   STAGING_REVERB_HOST        staging.portal.example.ph
 #   STAGING_REVERB_PORT        443
 #   STAGING_REVERB_SCHEME      https
+# Repository secret (optional): STAGING_GOOGLE_SERVICES_JSON, the text of the staging Firebase
+# project's google-services.json, for push notifications (docs/PUSH_SETUP.md).
 # Signed with the build's debug key: testers install them by hand, and the real apps' release
 # key is never used for a staging build.
 
@@ -80,6 +82,19 @@ jobs:
 
       - name: Make it the staging build
         run: node scripts/set-app-variant.mjs apps/${{ matrix.app }} staging
+
+      # Push notifications: without the secret the APK still builds, but gets no notifications while closed.
+      - name: Add the Firebase file
+        env:
+          GOOGLE_SERVICES: ${{ secrets.STAGING_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES" ]; then
+            echo "::warning::STAGING_GOOGLE_SERVICES_JSON is not set: this APK will have no push notifications. See docs/PUSH_SETUP.md."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_SERVICES" > "$RUNNER_TEMP/google-services.json"
+          # Read again by the Gradle build, so it is set for every later step.
+          echo "GOOGLE_SERVICES_FILE=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
 
       - name: Generate the Android project
         working-directory: apps/${{ matrix.app }}

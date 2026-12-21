@@ -6,6 +6,7 @@ import { sharedT, translateShared, useSharedLocaleStore } from '../i18n';
 import { authErrorMessage } from '../stores/authStore';
 
 jest.mock('../config', () => ({ getConfig: () => ({ apiUrl: 'http://10.0.0.2:8001/api/v1' }) }));
+jest.mock('../push/push', () => ({ forgetPush: async () => {}, pushToken: () => null }));
 jest.mock('../services/apiClient', () => ({ apiClient: {}, setUnauthorizedHandler: () => {} }));
 jest.mock('../services/deviceFingerprint', () => ({ getDeviceFingerprint: async () => 'device' }));
 jest.mock('../services/echo', () => ({ disconnectEcho: () => {} }));

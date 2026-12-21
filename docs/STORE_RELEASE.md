@@ -70,9 +70,8 @@ Run these on a real iPhone with a TestFlight build before submitting, like the A
    the passenger can still move it to the real pickup point.
 3. **Camera and photos.** Rider pre-shift selfie and terminal QR scan; passenger ID photo, from
    the camera and from the photo library.
-4. **Notifications.** The apps do not register for push notifications yet (no Expo or Firebase
-   push token is sent), so nothing arrives with the app closed on either platform. Ride updates
-   come in while the app is open. Adding push is separate work.
+4. **Notifications.** Push is Android only for now (`PUSH_SETUP.md`), so nothing arrives on an
+   iPhone with the app closed. Ride updates come in while the app is open.
 5. **Update popup.** With a lower build installed, add a newer App Store release in the portal:
    the popup says "Open the App Store" and opens the store page.
 

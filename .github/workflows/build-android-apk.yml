@@ -14,6 +14,8 @@
 #   ANDROID_KEY_PASSWORD         key password
 #   ITRIKE_RELEASE_WEBHOOK_URL   https://<api host>/api/v1/webhooks/github-release (optional)
 #   ITRIKE_RELEASE_WEBHOOK_SECRET  same value as GITHUB_RELEASE_WEBHOOK_SECRET on the server
+#   GOOGLE_SERVICES_JSON         the text of google-services.json (optional; push notifications,
+#                                see docs/PUSH_SETUP.md)
 # Repository variables (baked into the APK, the apps read them at start):
 #   EXPO_PUBLIC_API_URL, EXPO_PUBLIC_REVERB_APP_KEY, EXPO_PUBLIC_REVERB_HOST,
 #   EXPO_PUBLIC_REVERB_PORT, EXPO_PUBLIC_REVERB_SCHEME
@@ -87,6 +89,19 @@ jobs:
 
       - name: Stamp the version from the tag
         run: node scripts/set-app-version.mjs apps/${{ matrix.app }} "${GITHUB_REF_NAME}"
+
+      # Push notifications: without the secret the APK still builds, but gets no notifications while closed.
+      - name: Add the Firebase file
+        env:
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES" ]; then
+            echo "::warning::GOOGLE_SERVICES_JSON is not set: this APK will have no push notifications. See docs/PUSH_SETUP.md."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_SERVICES" > "$RUNNER_TEMP/google-services.json"
+          # Read again by the Gradle build, so it is set for every later step.
+          echo "GOOGLE_SERVICES_FILE=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
 
       - name: Generate the Android project
         working-directory: apps/${{ matrix.app }}

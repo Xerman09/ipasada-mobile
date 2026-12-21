@@ -51,16 +51,24 @@ SELECT MAX(gap) FROM (
 
 ## 2. Push notifications
 
-> **Blocked:** the apps do not register for push yet. The backend sends pushes through FCM to
-> `users.fcm_token` (set by `POST /api/v1/auth/fcm-token`), but neither app calls that endpoint, so
-> no phone ever gets a push. This check can only run once push registration is added to the apps.
+> Needs a build made with a Firebase file and a server with its key: see `PUSH_SETUP.md`. Without
+> them the apps never ask for the permission, and nothing arrives with the app closed.
 
-When it is added, check on both phones, with the app open, minimized, and swiped away:
+On a new install, the rider app asks for the notification permission right after sign-in, and the
+passenger app when the first ride is booked. Allow it on both, then check each of these with the app
+open, minimized, and swiped away:
 
-- Passenger: "driver accepted", "driver arrived" and "trip ended".
-- Driver: a new ride offer, and an SOS from their passenger.
-- Tapping a notification opens the right screen.
-- After signing out, the phone gets no more pushes for that account.
+- **Driver:** a new ride offer. Tapping it opens the app with the offer pop-up on top. An offer that
+  ran out does not arrive late.
+- **Passenger:** driver accepted, driver arrived, and trip ended. Tapping one opens that ride.
+- **Both:** a chat message. Tapping it opens the ride (passenger) or the trip (driver).
+- With that ride already on screen, its updates do not also show as a notification.
+- Turn notifications off in Android's settings and reopen the app: the driver's home screen and the
+  passenger's ride screen say so, and tapping the card turns them back on.
+- After signing out, the phone gets no more pushes for that account. Also try signing out in
+  airplane mode, then reconnect and open the app once.
+
+**A passenger's SOS is never sent to the driver**, on purpose: the driver may be the reason for it.
 
 ## 3. Update popup
 
@@ -120,4 +128,4 @@ when fixed.
 
 | Date | Phone (model, Android, RAM) | Build | 1. Background location | 2. Push | 3. Update popup | 4. Quick checks | Notes |
 |---|---|---|---|---|---|---|---|
-| | | | | Blocked | | | |
+| | | | | | | | |

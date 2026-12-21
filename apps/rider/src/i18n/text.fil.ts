@@ -467,4 +467,5 @@ export const filText: Record<string, string> = {
   '{reward}, coming next month': '{reward}, darating sa susunod na buwan',
   '{progress} of {target}': '{progress} sa {target}',
   '{earned} of {total} earned. Rewards go to your wallet. At most 2 rides a day with the same passenger count.': '{earned} sa {total} ang nakuha na. Papasok sa wallet mo ang mga reward. Hanggang 2 sakay lang bawat araw sa iisang pasahero ang bilang.',
+  'You may miss ride offers when the app is closed.': 'Baka hindi mo makita ang mga alok na sakay kapag sarado ang app.',
 };

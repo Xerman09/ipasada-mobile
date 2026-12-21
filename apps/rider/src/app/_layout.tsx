@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, SeasonSync, StagingLabel, useAuthStore, useBrandFonts, useSeasonStore, useTheme, useThemeStore } from '@itrike/shared';
+import { accountApi, AppUpdateModal, driverApi, PushSync, queryClient, ReacceptGate, SeasonSync, StagingLabel, useAuthStore, useBrandFonts, useSeasonStore, useTheme, useThemeStore } from '@itrike/shared';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -130,6 +130,8 @@ function RootNavigator() {
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
       </Stack>
+      {/* Offers, and news about an application, must arrive with the app closed: asked right after sign-in. */}
+      <PushSync ask={!!user} />
       {/* Ride offers pop up over every screen while the driver works. */}
       {working && <RideOffers />}
       {working && <TripServices />}

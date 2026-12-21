@@ -5,6 +5,7 @@ import { getConfig } from '../config';
 import { apiClient, setUnauthorizedHandler } from '../services/apiClient';
 import { getDeviceFingerprint } from '../services/deviceFingerprint';
 import { disconnectEcho } from '../services/echo';
+import { forgetPush, pushToken } from '../push/push';
 import { queryClient } from '../services/queryClient';
 import { tokenStorage } from '../services/tokenStorage';
 import type { AuthUser } from '../types';
@@ -113,6 +114,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   clearSession: async () => {
     await tokenStorage.clear();
     disconnectEcho(); // private channels belong to the signed-out user
+    void forgetPush(); // and so do the notifications
     queryClient.clear(); // so the next account never sees this one's cached data
     set({ user: null });
   },
@@ -154,7 +156,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   signOut: async () => {
     try {
-      await apiClient.post('/auth/logout');
+      await apiClient.post('/auth/logout', { fcm_token: pushToken() });
     } catch {
       // Sign out locally even if the server is unreachable.
     }
@@ -163,6 +165,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   hydrate: async () => {
     setUnauthorizedHandler(() => {
       disconnectEcho();
+      void forgetPush();
       queryClient.clear();
       set({ user: null });
     });

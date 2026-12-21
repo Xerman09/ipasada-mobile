@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, type AssistanceNeed, type Me, type Preferences, Text, type TextSize, type ThemeChoice, useSeasonStore, useSharedT, useTextSizeStore, useTheme } from '@itrike/shared';
+import { accountApi, askForPush, type AssistanceNeed, type Me, type Preferences, Text, type TextSize, type ThemeChoice, useAuthStore, usePushStore, useSeasonStore, useSharedT, useTextSizeStore, useTheme } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text as PlainText, Switch, View } from 'react-native';
+import { Linking, Text as PlainText, Switch, View } from 'react-native';
 
 import { AccountPage, Row, Section } from '../../components/account/AccountUI';
 import { appVersionLabel } from '../../components/account/labels';
@@ -54,6 +54,8 @@ export function SettingsScreen() {
   const tr = useSharedT();
   const seasonal = useSeasonStore((s) => s.on);
   const setSeasonal = useSeasonStore((s) => s.setOn);
+  const push = usePushStore((s) => s.allowed);
+  const userId = useAuthStore((s) => s.user?.id);
 
   const save = useMutation({
     mutationFn: accountApi.updatePreferences,
@@ -89,7 +91,17 @@ export function SettingsScreen() {
           icon="notifications-outline"
           title={t('settings.rideUpdates')}
           subtitle={t('settings.rideUpdates.sub')}
-          right={<Switch value disabled trackColor={{ true: colors.primary, false: colors.line }} thumbColor="#FFFFFF" accessibilityLabel={t('settings.rideUpdates')} />}
+          right={
+            // The phone decides: turning this on asks Android, turning it off opens its settings.
+            <Switch
+              value={push !== false}
+              disabled={push === null || !userId}
+              onValueChange={(on) => void (on && userId ? askForPush(userId) : Linking.openSettings())}
+              trackColor={{ true: colors.primary, false: colors.line }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel={t('settings.rideUpdates')}
+            />
+          }
         />
         <Row
           icon="megaphone-outline"

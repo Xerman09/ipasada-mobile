@@ -5,6 +5,16 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-21
 
+- **Both apps can now get notifications while they are closed (Android).** Before, a driver only saw
+  a ride offer, and a passenger only knew the driver was there, with the app open.
+  - Drivers are asked for permission after signing in, passengers when they book a ride. If it is
+    off, a card says so and turns it on.
+  - Tapping a notification opens the ride, trip or page it is about, also when the app was closed.
+    What is already on screen is not announced twice.
+  - Signing out stops that account's notifications on the phone, also when there was no signal.
+  - It stays off until the apps are built with a Firebase file: see `docs/PUSH_SETUP.md`. Real
+    delivery is not tested yet, because that needs the file and a phone. iPhones are not covered.
+
 - **Both apps dress up for the season (Phase 44).** Christmas, New Year, a town fiesta and the other
   seasons set in the portal now show in the apps, on their dates.
   - Passengers see a greeting on the home screen that can be closed, a small decoration on the Trips

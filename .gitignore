@@ -25,6 +25,11 @@ GITHUB_SECRETS.md
 signing/
 credentials.json
 
+# Firebase (push notifications): kept out of git, see docs/PUSH_SETUP.md
+google-services*.json
+GoogleService-Info*.plist
+*firebase-adminsdk*.json
+
 # Metro
 .metro-health-check*
 

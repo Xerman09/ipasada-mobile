@@ -80,6 +80,11 @@ testers and the outside security test.
 - To see the ribbon locally: set `EXPO_PUBLIC_APP_VARIANT=staging` before `npx expo start`.
 - Before a launch, run the real-phone checks in `docs/PHONE_CHECKS.md` with these builds.
 
+## Push notifications
+
+Android only, and only in builds made with a Firebase file. Setup: `docs/PUSH_SETUP.md`. The code is
+in `packages/shared/src/push`; `scripts/push-config.js` switches it on.
+
 ## Crash reports
 
 Both apps send crashes and unhandled errors to Sentry when the build has a DSN.

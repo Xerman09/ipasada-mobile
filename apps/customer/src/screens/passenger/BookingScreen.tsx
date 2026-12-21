@@ -1,7 +1,7 @@
-import { authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, useAuthStore, useChannel, useTheme, Text } from '@itrike/shared';
+import { askForPush, authErrorMessage, ErrorBox, LiveBadge, passengerApi, PrimaryButton, PushOffCard, useAuthStore, useChannel, useSharedT, useTheme, Text } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { AdCard } from '../../ads/AdCard';
@@ -48,6 +48,7 @@ export function BookingScreen() {
     },
   });
 
+  const tr = useSharedT();
   const query = useQuery({
     queryKey: ['booking', id],
     queryFn: () => passengerApi.booking(id),
@@ -57,6 +58,12 @@ export function BookingScreen() {
   useChannel<{ booking_id: string }>(`App.Models.User.${user.id}`, 'BookingDispatchUpdated', (e) => {
     if (e.booking_id === id) queryClient.invalidateQueries({ queryKey: ['booking', id] });
   });
+
+  // The moment notifications matter: the ride is booked and the phone may go in a pocket.
+  const waiting = query.data?.booking.status === 'PENDING';
+  useEffect(() => {
+    if (waiting) void askForPush(user.id, { once: true });
+  }, [waiting, user.id]);
 
   if (query.isLoading) {
     return (
@@ -121,6 +128,8 @@ export function BookingScreen() {
         </View>
         <Text className="text-sm text-ink-3">{body}</Text>
       </View>
+
+      {waiting && <PushOffCard body={tr('push.off.ride')} />}
 
       {/* Phase 24: an errand has no boarding PIN; the driver takes photos instead. */}
       {booking.errand ? <ErrandStatusCard errand={booking.errand} /> : showPin && <BoardingPinCard pin={booking.boarding_pin} />}

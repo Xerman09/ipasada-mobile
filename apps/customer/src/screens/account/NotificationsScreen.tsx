@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { authErrorMessage, inboxApi, type InboxNotification } from '@itrike/shared';
+import { authErrorMessage, inboxApi, type InboxNotification, inboxRoute } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect } from 'react';
@@ -31,14 +31,7 @@ function when(iso: string): string {
 }
 
 /** Where tapping a notification goes, if anywhere. */
-function target(n: InboxNotification): Href | null {
-  if (n.data?.booking_id) return { pathname: '/booking/[id]', params: { id: n.data.booking_id } };
-  if (n.type === 'LOST_ITEM') return '/me/help';
-  if (n.type === 'SUPPORT_REPLY') return '/me/support';
-  if (n.type === 'DISCOUNT_REVIEWED') return '/me/discount';
-  if (n.type === 'REWARD' || n.type === 'ACHIEVEMENT') return '/me/rewards';
-  return null;
-}
+const target = (n: InboxNotification) => inboxRoute('customer', { type: n.type, booking_id: n.data?.booking_id }) as Href | null;
 
 /** The last 30 days of updates (refunds, lost items, discount checks, support replies) in one place. */
 export function NotificationsScreen() {

@@ -264,7 +264,7 @@ export const ceb: Partial<Record<StringKey, string>> = {
   'account.terms': 'Mga Termino sa Serbisyo',
   'account.privacyNotice': 'Pahibalo sa privacy',
   'account.delete': 'Papasa ang account',
-  'settings.rideUpdates.sub': 'Naa nay drayber, hapit na moabot, nahuman ang biyahe. Kanunay naka-on.',
+  'settings.rideUpdates.sub': 'Naa nay drayber, hapit na moabot, nahuman ang biyahe.',
   'settings.autoShare.sub': 'Mag-text og live link sa imong mga emergency contact matag sugod sa sakay.',
   'settings.autoShare.footer': 'Pagdugang og emergency contact sa Kaluwasan. Kausa ra i-share ang matag sakay, inig sakay nimo.',
   'settings.promos.sub': 'Promo sa plete, bag-ong feature ug sponsored nga tanyag. Kung naka-off, usa ra ka gamay nga ad sa Sakay tab.',

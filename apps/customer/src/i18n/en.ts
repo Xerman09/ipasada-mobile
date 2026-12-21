@@ -63,7 +63,7 @@ export const en = {
 
   'settings.notifications': 'Notifications',
   'settings.rideUpdates': 'Ride updates',
-  'settings.rideUpdates.sub': 'Driver found, arriving, trip finished. Always on.',
+  'settings.rideUpdates.sub': 'Driver found, arriving, trip finished.',
   'settings.promos': 'Promos and news',
   'settings.safety': 'Safety',
   'settings.autoShare': 'Share every ride automatically',

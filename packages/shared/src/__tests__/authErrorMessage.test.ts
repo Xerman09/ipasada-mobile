@@ -5,6 +5,7 @@ import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 
 import { authErrorMessage, WrongAppError } from '../stores/authStore';
 
 jest.mock('../config', () => ({ getConfig: () => ({ apiUrl: 'http://192.168.1.5:8001/api/v1' }) }));
+jest.mock('../push/push', () => ({ forgetPush: async () => {}, pushToken: () => null }));
 jest.mock('../services/apiClient', () => ({ apiClient: {}, setUnauthorizedHandler: () => {} }));
 jest.mock('../services/deviceFingerprint', () => ({ getDeviceFingerprint: async () => 'device' }));
 jest.mock('../services/echo', () => ({ disconnectEcho: () => {} }));

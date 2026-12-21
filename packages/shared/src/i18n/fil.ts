@@ -210,4 +210,11 @@ export const fil: Partial<Record<SharedKey, string>> = {
   'live.offline': 'Offline',
   'live.label': 'Live na update: {state}',
   'staging.label': 'Staging build',
+  'push.channel.offers': 'Mga alok na sakay',
+  'push.channel.rides': 'Mga sakay at mensahe',
+  'push.channel.updates': 'Iba pang balita',
+  'push.off': 'Naka-off ang mga notipikasyon',
+  'push.turnOn': 'I-on',
+  'push.openSettings': 'Buksan ang settings ng phone',
+  'push.off.ride': 'I-on ito para malaman kung nandiyan na ang driver mo, kahit sarado ang app.',
 };

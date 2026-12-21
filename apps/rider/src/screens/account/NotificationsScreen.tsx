@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { authErrorMessage, inboxApi, type InboxNotification } from '@itrike/shared';
+import { authErrorMessage, inboxApi, type InboxNotification, inboxRoute } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect } from 'react';
@@ -33,16 +33,7 @@ function whenLabel(iso: string, today: string, yesterday: string): string {
 }
 
 /** Where tapping a notification goes, if anywhere. */
-function target(n: InboxNotification): Href | null {
-  if (n.type === 'WALLET_ADJUSTMENT') return '/me/wallet';
-  if (n.type === 'LOST_ITEM') return '/me/lost-items';
-  if (n.type === 'SUPPORT_REPLY') return '/me/support';
-  if (n.type === 'INCENTIVE' || n.type === 'ACHIEVEMENT') return '/me/bonuses';
-  if (n.type === 'VEHICLE_CARE') return '/me/vehicle-care';
-  if (n.type?.startsWith('CONDUCT')) return '/me/conduct';
-  if (n.type?.includes('DOCUMENT') || n.type?.includes('RENEWAL')) return '/me/documents';
-  return null;
-}
+const target = (n: InboxNotification) => inboxRoute('rider', { type: n.type }) as Href | null;
 
 /** The last 30 days of updates for the driver (GET /me/notifications). Opening it marks all read. */
 export function NotificationsScreen() {

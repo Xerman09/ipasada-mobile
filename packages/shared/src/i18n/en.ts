@@ -208,6 +208,13 @@ export const en = {
   'live.offline': 'Offline',
   'live.label': 'Live updates: {state}',
   'staging.label': 'Staging build',
+  'push.channel.offers': 'Ride offers',
+  'push.channel.rides': 'Rides and messages',
+  'push.channel.updates': 'Other updates',
+  'push.off': 'Notifications are off',
+  'push.turnOn': 'Turn on',
+  'push.openSettings': 'Open phone settings',
+  'push.off.ride': 'Turn them on to know when your driver is here, even with the app closed.',
 } as const;
 
 export type SharedKey = keyof typeof en;

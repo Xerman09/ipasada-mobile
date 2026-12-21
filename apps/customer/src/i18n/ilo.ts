@@ -264,7 +264,7 @@ export const ilo: Partial<Record<StringKey, string>> = {
   'account.terms': 'Dagiti Termino ti Serbisio',
   'account.privacyNotice': 'Pakaammo maipapan iti privacy',
   'account.delete': 'Ikkaten ti account',
-  'settings.rideUpdates.sub': 'Adda driver, umas-asideg, nalpas ti biahe. Kanayon a naka-on.',
+  'settings.rideUpdates.sub': 'Adda driver, umas-asideg, nalpas ti biahe.',
   'settings.autoShare.sub': 'Agtext iti live link kadagiti emergency contact-mo tunggal mangrugi ti lugan.',
   'settings.autoShare.footer': 'Agnayon iti emergency contact iti Kinatalged. Maminsan laeng a mai-share ti tunggal lugan, inton lumugankan.',
   'settings.promos.sub': 'Promo iti pliti, baro a feature ken sponsored a tukon. No naka-off, maysa laeng a bassit nga ad iti Lugan tab.',

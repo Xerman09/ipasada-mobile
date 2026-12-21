@@ -5,6 +5,7 @@ import {
   LiveBadge,
   type LocationState,
   type PhotoSource,
+  PushOffCard,
   type TerminalOption,
   useAuthStore,
   useDeviceLocation,
@@ -148,6 +149,7 @@ export function DriverDashboardScreen() {
       }
     >
       <AnnouncementBanner />
+      <PushOffCard body={tl('You may miss ride offers when the app is closed.')} />
       <View className="flex-row items-center justify-between">
         <View>
           <Text className="text-xl font-semibold text-ink">{user.full_name ? tl('Hi {name}', { name: user.full_name.split(' ')[0] }) : tl('Hi there')}</Text>

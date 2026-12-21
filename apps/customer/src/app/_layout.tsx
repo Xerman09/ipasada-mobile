@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { accountApi, AppUpdateModal, queryClient, ReacceptGate, SeasonColors, SeasonSync, StagingLabel, useAuthStore, useBrandFonts, useIntroStore, useTheme, useSeasonStore, useThemeStore } from '@itrike/shared';
+import { accountApi, AppUpdateModal, PushSync, queryClient, ReacceptGate, SeasonColors, SeasonSync, StagingLabel, useAuthStore, useBrandFonts, useIntroStore, useTheme, useSeasonStore, useThemeStore } from '@itrike/shared';
 import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit';
 import { SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 import { useFonts } from 'expo-font';
@@ -117,6 +117,8 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
         </Stack>
+        {/* Notifications: a passenger is asked when they first book (BookingScreen). */}
+        <PushSync />
         {/* Staging builds only: a label on every screen, so they are never taken for the real app. */}
         <StagingLabel />
         <StatusBar style={user || isDark ? 'light' : 'dark'} />

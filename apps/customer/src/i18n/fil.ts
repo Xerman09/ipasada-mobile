@@ -65,7 +65,7 @@ export const fil: Partial<Record<StringKey, string>> = {
 
   'settings.notifications': 'Mga notipikasyon',
   'settings.rideUpdates': 'Balita sa sakay',
-  'settings.rideUpdates.sub': 'May driver na, paparating, tapos na ang biyahe. Laging naka-on.',
+  'settings.rideUpdates.sub': 'May driver na, paparating, tapos na ang biyahe.',
   'settings.promos': 'Promo at balita',
   'settings.safety': 'Kaligtasan',
   'settings.autoShare': 'I-share ang bawat sakay',
