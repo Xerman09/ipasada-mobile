@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { authErrorMessage, driverApi , Text } from '@itrike/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BadgesSection } from '../../components/account/BadgesSection';
 import { Badge, Empty, peso, Section } from '../../components/account/RiderUI';
 import { goalLine } from '../../components/driver/BonusCard';
 import { useTl } from '../../i18n';
@@ -15,15 +16,20 @@ const until = (iso: string | null) =>
 export function BonusesScreen() {
   const tl = useTl();
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
   const incentives = useQuery({ queryKey: ['driver-incentives'], queryFn: driverApi.incentives });
   const data = incentives.data;
+  const refresh = () => {
+    void incentives.refetch();
+    void queryClient.invalidateQueries({ queryKey: ['achievements'] });
+  };
 
   return (
     <ScrollView
       className="flex-1 bg-canvas"
       contentContainerClassName="gap-6 px-4 pt-4"
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
-      refreshControl={<RefreshControl refreshing={incentives.isRefetching} onRefresh={() => void incentives.refetch()} tintColor="#F59E0B" />}
+      refreshControl={<RefreshControl refreshing={incentives.isRefetching} onRefresh={refresh} tintColor="#F59E0B" />}
     >
       {incentives.isLoading ? (
         <ActivityIndicator color="#F59E0B" size="large" />
@@ -80,6 +86,8 @@ export function BonusesScreen() {
               ))}
             </Section>
           )}
+
+          <BadgesSection />
 
           <Section title={tl('Earned')}>
             {data.recent.length === 0 ? (

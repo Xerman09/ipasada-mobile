@@ -37,7 +37,7 @@ function target(n: InboxNotification): Href | null {
   if (n.type === 'WALLET_ADJUSTMENT') return '/me/wallet';
   if (n.type === 'LOST_ITEM') return '/me/lost-items';
   if (n.type === 'SUPPORT_REPLY') return '/me/support';
-  if (n.type === 'INCENTIVE') return '/me/bonuses';
+  if (n.type === 'INCENTIVE' || n.type === 'ACHIEVEMENT') return '/me/bonuses';
   if (n.type === 'VEHICLE_CARE') return '/me/vehicle-care';
   if (n.type?.startsWith('CONDUCT')) return '/me/conduct';
   if (n.type?.includes('DOCUMENT') || n.type?.includes('RENEWAL')) return '/me/documents';

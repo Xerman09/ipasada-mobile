@@ -36,7 +36,7 @@ function target(n: InboxNotification): Href | null {
   if (n.type === 'LOST_ITEM') return '/me/help';
   if (n.type === 'SUPPORT_REPLY') return '/me/support';
   if (n.type === 'DISCOUNT_REVIEWED') return '/me/discount';
-  if (n.type === 'REWARD') return '/me/rewards';
+  if (n.type === 'REWARD' || n.type === 'ACHIEVEMENT') return '/me/rewards';
   return null;
 }
 

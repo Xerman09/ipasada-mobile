@@ -431,4 +431,16 @@ export const filText: Record<string, string> = {
   'What was wrong with the items': 'Ano ang mali sa mga item',
   'Send request': 'Ipadala ang hiling',
   'Item refund: {status}': 'Refund ng item: {status}',
+  // Phase 42: badges
+  'Badges': 'Mga badge',
+  'Reward: {reward}': 'Reward: {reward}',
+  '{reward}, coming next month': '{reward}, darating sa susunod na buwan',
+  '{progress} of {target}': '{progress} sa {target}',
+  'Not started': 'Hindi pa nasisimulan',
+  'Earned': 'Nakuha',
+  'You earned a badge!': 'May nakuha kang badge!',
+  'You earned {n} badges!': 'May nakuha kang {n} badge!',
+  'You got {reward}.': 'Nakatanggap ka ng {reward}.',
+  'Nice!': 'Ayos!',
+  '{earned} of {total} earned. Badges come from your completed rides.': '{earned} sa {total} ang nakuha na. Galing ang mga badge sa mga natapos mong sakay.',
 };

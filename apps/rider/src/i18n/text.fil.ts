@@ -461,4 +461,10 @@ export const filText: Record<string, string> = {
   'Delete my account': 'Burahin ang aking account',
   'Delete your account?': 'Burahin ang iyong account?',
   'Your account and personal details will be erased. You can’t undo this.': 'Buburahin ang iyong account at personal na detalye. Hindi na ito maibabalik.',
+  // Phase 42: badges
+  'Badges': 'Mga badge',
+  'Reward: {reward}': 'Reward: {reward}',
+  '{reward}, coming next month': '{reward}, darating sa susunod na buwan',
+  '{progress} of {target}': '{progress} sa {target}',
+  '{earned} of {total} earned. Rewards go to your wallet. At most 2 rides a day with the same passenger count.': '{earned} sa {total} ang nakuha na. Papasok sa wallet mo ang mga reward. Hanggang 2 sakay lang bawat araw sa iisang pasahero ang bilang.',
 };

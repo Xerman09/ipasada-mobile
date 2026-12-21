@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Share, TextInput, View } from 'react-native';
 
 import { AccountPage, Badge, EmptyState, PillButton, Section, Spinner } from '../../components/account/AccountUI';
+import { BadgesSection } from '../../components/account/BadgesSection';
 import { useTl } from '../../i18n';
 
 const input = 'h-12 flex-1 rounded-xl bg-surface-3 px-4 font-jakarta-semibold text-[16px] uppercase tracking-[1px] text-ink';
@@ -107,7 +108,7 @@ export function RewardsScreen() {
           vouchers.map((v, i) => (
             <View key={v.id} className={`flex-row items-center gap-3 px-4 py-3.5 ${i === vouchers.length - 1 ? '' : 'border-b border-line-soft'}`}>
               <View className="size-10 items-center justify-center rounded-full bg-gold-tint">
-                <Ionicons name={v.source === 'REFERRAL' ? 'gift-outline' : 'pricetag-outline'} size={18} className="text-gold-icon" />
+                <Ionicons name={v.source === 'REFERRAL' ? 'gift-outline' : v.source === 'ACHIEVEMENT' ? 'medal-outline' : 'pricetag-outline'} size={18} className="text-gold-icon" />
               </View>
               <View className="flex-1">
                 <Text className="font-jakarta-bold text-[15px] text-ink">{v.label}</Text>
@@ -118,6 +119,8 @@ export function RewardsScreen() {
           ))
         )}
       </Section>
+
+      <BadgesSection />
 
       <Section title={tl('Add a promo code')}>
         <CodeEntry label={tl('Promo code')} placeholder={tl('e.g. FIESTA20')} maxLength={20} submit={rewardsApi.addPromo} />

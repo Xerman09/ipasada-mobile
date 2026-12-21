@@ -3,6 +3,16 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-21
+
+- **Badges in both apps (Phase 42).** Passengers see their badges on the Rewards screen and drivers
+  on the Bonuses screen: the ones earned, the ones in progress ("7 of 10") and the ones not started,
+  each with its reward.
+  - A new badge shows passengers a short celebration once; it stays still when the phone is set to
+    reduce motion. Drivers only get a "New" tag, with no pop-up that could distract on the road.
+  - Tapping a badge notification opens the right screen. English and Filipino.
+  - Nothing shows until badges are turned on in the portal, and older servers are fine too.
+
 ## 2026-12-19
 
 - **Android no longer copies the apps' data into backups or to a new phone (security fix VULN-023).**

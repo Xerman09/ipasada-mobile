@@ -1064,7 +1064,7 @@ export interface BookingRequest extends BookerFix {
 /** ₱ or % off one ride, from a promo code or a referral (Phase 23). */
 export interface RewardVoucher {
   id: string;
-  source: 'REFERRAL' | 'PROMO';
+  source: 'REFERRAL' | 'PROMO' | 'ACHIEVEMENT';
   label: string;
   amount_off: number | null;
   percent_off: number | null;
@@ -1089,7 +1089,7 @@ export interface PassengerRewards {
     expiry_months?: number;
     /** Points expiring within 30 days, and when. */
     expiring?: { points: number; on: string } | null;
-    history: { points: number; reason: 'EARN' | 'REDEEM' | 'REFUND' | 'ADJUST' | 'EXPIRE'; note: string | null; created_at: string }[];
+    history: { points: number; reason: 'EARN' | 'REDEEM' | 'REFUND' | 'ADJUST' | 'EXPIRE' | 'ACHIEVEMENT'; note: string | null; created_at: string }[];
   };
   vouchers: RewardVoucher[];
   referral: { code: string; reward_pesos: number; share_message: string; can_enter_code: boolean; entered: boolean; invited: number; rewarded: number };
@@ -1287,6 +1287,43 @@ export interface RideHistoryItem {
   /** Phase 38.2: a pabili's item cost and its item refund. */
   errand?: { kind: ErrandKind; items: string; item_cost: number | null; item_refund: ItemRefund | null; can_ask_refund: boolean } | null;
 }
+
+/** A badge and the user's progress on it (Phase 42). Name, description and reward are ready to show. */
+export interface Achievement {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  progress: number;
+  target: number;
+  earned_at: string | null;
+  /** Earned and not shown to the user yet. */
+  is_new: boolean;
+  reward: string | null;
+  /** PENDING: paid next month, when there is budget again. Null until earned. */
+  reward_status: 'NONE' | 'PENDING' | 'PAID' | null;
+}
+
+const BADGE_ICONS = {
+  star: 'star',
+  flag: 'flag',
+  heart: 'heart',
+  medal: 'medal',
+  calendar: 'calendar',
+  bag: 'bag-handle',
+  people: 'people',
+  road: 'navigate',
+  trophy: 'trophy',
+  shield: 'shield-checkmark',
+} as const;
+
+/** The Ionicons name for a badge; a star for one this app version doesn't know. */
+export const badgeIcon = (key: string) => (Object.hasOwn(BADGE_ICONS, key) ? BADGE_ICONS[key as keyof typeof BADGE_ICONS] : BADGE_ICONS.star);
+
+export const achievementsApi = {
+  get: () => apiClient.get<{ enabled: boolean; earned: number; badges: Achievement[] }>('/me/achievements').then((r) => r.data),
+  markSeen: () => apiClient.post('/me/achievements/seen').then(() => undefined),
+};
 
 export const rewardsApi = {
   get: () => apiClient.get<PassengerRewards>('/passenger/rewards').then((r) => r.data),
