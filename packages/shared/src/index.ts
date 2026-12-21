@@ -15,6 +15,7 @@ export { authErrorMessage, type RegistrationDetails, sendOtp, useAuthStore, Wron
 export { useIntroStore } from './stores/introStore';
 export { type ColorScheme, type ThemeChoice, useTheme, useThemeStore } from './theme/themeStore';
 export { useAccent } from './theme/accent';
+export * from './season';
 export { type RoleColors, type RoleName, roles } from './theme/roles';
 // Side effect: icons accept className colors (text-ink, dark:text-amber-300, ...).
 import './theme/icons';

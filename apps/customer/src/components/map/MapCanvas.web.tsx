@@ -126,7 +126,11 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel, a
       )}
       {markers.map((m) => {
         const at = screen(m.point);
-        return <Pin key={m.key} x={at.x} y={at.y} color={m.color} label={m.label} />;
+        return m.image ? (
+          <Image key={m.key} source={m.image} accessibilityLabel={m.label} style={{ position: 'absolute', left: at.x - 22, top: at.y - 22, width: 44, height: 44 }} />
+        ) : (
+          <Pin key={m.key} x={at.x} y={at.y} color={m.color} label={m.label} />
+        );
       })}
 
       {/* Tap layer: converts the tap position back to a coordinate. */}

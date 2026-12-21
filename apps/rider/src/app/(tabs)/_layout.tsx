@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useTheme } from '@itrike/shared';
+import { SeasonGarland, useTheme } from '@itrike/shared';
 import { Tabs } from 'expo-router';
-import type { ColorValue } from 'react-native';
+import { type ColorValue, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '../../i18n';
 
@@ -15,10 +16,18 @@ function icon(name: keyof typeof Ionicons.glyphMap) {
 export default function TabsLayout() {
   const t = useT();
   const { isDark, colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const header = isDark ? colors.surface : '#0F1E36';
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: isDark ? colors.surface : '#0F1E36' },
+        headerStyle: { backgroundColor: header },
+        // The only seasonal thing in this app: trip, queue and offer screens never change.
+        headerBackground: () => (
+          <View style={{ flex: 1, backgroundColor: header }}>
+            <SeasonGarland top={insets.top} />
+          </View>
+        ),
         headerTintColor: isDark ? colors.ink : '#FFFFFF',
         headerShadowVisible: false,
         sceneStyle: { backgroundColor: colors.canvas },

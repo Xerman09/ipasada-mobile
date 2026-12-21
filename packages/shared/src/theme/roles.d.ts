@@ -4,6 +4,7 @@ export type RoleName =
   | 'ink' | 'ink-2' | 'ink-3' | 'muted' | 'faint'
   | 'primary' | 'on-primary' | 'primary-dot'
   | 'gold' | 'gold-tint' | 'gold-ink' | 'gold-icon'
+  | 'accent' | 'accent-tint' | 'accent-ink' | 'accent-icon'
   | 'field' | 'outline' | 'ink-variant';
 
 export type RoleColors = Record<RoleName, string>;

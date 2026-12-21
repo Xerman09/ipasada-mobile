@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { authErrorMessage, driverApi, Text, type TextSize, type ThemeChoice, useTextSizeStore, useTheme } from '@itrike/shared';
+import { authErrorMessage, driverApi, Text, type TextSize, type ThemeChoice, useSeasonStore, useSharedT, useTextSizeStore, useTheme } from '@itrike/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Text as PlainText, Pressable, View } from 'react-native';
+import { Text as PlainText, Pressable, Switch, View } from 'react-native';
 
 import { Page, Section } from '../../components/account/RiderUI';
 import { LANGUAGES, setLocale, type StringKey, useLocale, useT } from '../../i18n';
@@ -30,7 +30,10 @@ export function LanguageScreen() {
   const t = useT();
   const locale = useLocale();
   const size = useTextSizeStore((s) => s.size);
-  const { choice: theme, setChoice: setTheme } = useTheme();
+  const { choice: theme, setChoice: setTheme, colors } = useTheme();
+  const tr = useSharedT();
+  const seasonal = useSeasonStore((s) => s.on);
+  const setSeasonal = useSeasonStore((s) => s.setOn);
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const onSaved = (saved: Prefs) => queryClient.setQueryData(['driver-preferences'], saved);
@@ -109,7 +112,7 @@ export function LanguageScreen() {
         })}
       </Section>
       <Section title={t('display.theme')} footer={t('display.theme.footer')}>
-        {THEMES.map((o, i) => {
+        {THEMES.map((o) => {
           const on = o.id === theme;
           return (
             <Pressable
@@ -117,7 +120,7 @@ export function LanguageScreen() {
               onPress={() => !on && void setTheme(o.id)}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              className={`min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-ink/5 ${i === THEMES.length - 1 ? '' : 'border-b border-ink/10'}`}
+              className="min-h-[56px] flex-row items-center gap-3 border-b border-ink/10 px-4 py-3 active:bg-ink/5"
             >
               <View className="flex-1">
                 <Text className="font-jakarta-semibold text-[15px] text-ink">{t(o.label)}</Text>
@@ -127,6 +130,19 @@ export function LanguageScreen() {
             </Pressable>
           );
         })}
+        <View className="min-h-[56px] flex-row items-center gap-3 px-4 py-3">
+          <View className="flex-1">
+            <Text className="font-jakarta-semibold text-[15px] text-ink">{tr('season.title')}</Text>
+            <Text className="font-jakarta text-[13px] text-muted">{tr('season.sub')}</Text>
+          </View>
+          <Switch
+            value={seasonal}
+            onValueChange={setSeasonal}
+            trackColor={{ false: colors['line-strong'], true: '#10B981' }}
+            thumbColor="#FFFFFF"
+            accessibilityLabel={tr('season.title')}
+          />
+        </View>
       </Section>
       {error && <Text className="px-1 font-jakarta text-[13px] text-red-600 dark:text-red-300">{error}</Text>}
     </Page>

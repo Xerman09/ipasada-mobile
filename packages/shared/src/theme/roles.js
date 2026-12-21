@@ -11,6 +11,8 @@ const roles = {
     // Passenger app (emerald and gold): mobile only, the portal does not use these.
     primary: '#005D42', 'on-primary': '#FFFFFF', 'primary-dot': '#047857',
     gold: '#D97707', 'gold-tint': '#FFEDE3', 'gold-ink': '#4D2600', 'gold-icon': '#904D00',
+    // Highlights that follow the season (Phase 44); gold the rest of the year. Never for warnings, prices or main buttons.
+    accent: '#D97707', 'accent-tint': '#FFEDE3', 'accent-ink': '#4D2600', 'accent-icon': '#904D00',
     field: '#F0F5F0', outline: '#BDC9C1', 'ink-variant': '#3E4943',
   },
   dark: {
@@ -19,6 +21,7 @@ const roles = {
     ink: '#EEF2F8', 'ink-2': '#CBD5E1', 'ink-3': '#B6C2D3', muted: '#94A3B8', faint: '#6E809A',
     primary: '#7BD8B1', 'on-primary': '#003827', 'primary-dot': '#7BD8B1',
     gold: '#D97707', 'gold-tint': '#3C1C00', 'gold-ink': '#FFB77D', 'gold-icon': '#FFB77D',
+    accent: '#D97707', 'accent-tint': '#3C1C00', 'accent-ink': '#FFB77D', 'accent-icon': '#FFB77D',
     field: '#1B2A42', outline: '#314664', 'ink-variant': '#B6C2D3',
   },
 };

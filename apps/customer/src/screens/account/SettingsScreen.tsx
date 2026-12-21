@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, type AssistanceNeed, type Me, type Preferences, Text, type TextSize, type ThemeChoice, useTextSizeStore, useTheme } from '@itrike/shared';
+import { accountApi, type AssistanceNeed, type Me, type Preferences, Text, type TextSize, type ThemeChoice, useSeasonStore, useSharedT, useTextSizeStore, useTheme } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -51,6 +51,9 @@ export function SettingsScreen() {
   const lightChoice = useLightModeStore((s) => s.choice);
   const setLight = useLightModeStore((s) => s.setChoice);
   const lightNow = useLightMode();
+  const tr = useSharedT();
+  const seasonal = useSeasonStore((s) => s.on);
+  const setSeasonal = useSeasonStore((s) => s.setOn);
 
   const save = useMutation({
     mutationFn: accountApi.updatePreferences,
@@ -141,7 +144,7 @@ export function SettingsScreen() {
 
       {/* Kept on this phone, not the account: it is about this screen, like the phone's own setting. */}
       <Section title={t('display.theme')} footer={t('display.theme.footer')}>
-        {THEMES.map((o, i) => (
+        {THEMES.map((o) => (
           <Row
             key={o.id}
             icon={o.icon}
@@ -149,9 +152,23 @@ export function SettingsScreen() {
             subtitle={o.sub ? t(o.sub) : undefined}
             onPress={o.id === theme ? undefined : () => void setTheme(o.id)}
             right={o.id === theme ? <Ionicons name="checkmark" size={20} className="text-primary" /> : null}
-            last={i === THEMES.length - 1}
           />
         ))}
+        <Row
+          icon="sparkles-outline"
+          title={tr('season.title')}
+          subtitle={tr('season.sub')}
+          right={
+            <Switch
+              value={seasonal}
+              onValueChange={setSeasonal}
+              trackColor={{ true: colors.primary, false: colors.line }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel={tr('season.title')}
+            />
+          }
+          last
+        />
       </Section>
 
       <Section title={t('display.textSize')} footer={t('display.textSize.footer')}>

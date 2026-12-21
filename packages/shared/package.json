@@ -21,6 +21,7 @@
     "expo-camera": "*",
     "expo-constants": "*",
     "expo-device": "*",
+    "expo-file-system": "*",
     "expo-haptics": "*",
     "expo-image-picker": "*",
     "expo-location": "*",

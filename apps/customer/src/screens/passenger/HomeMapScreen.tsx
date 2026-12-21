@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, AnnouncementBanner, type LatLng, placesApi, type SavedPlace, useAuthStore, useDeviceLocation, useTheme } from '@itrike/shared';
+import { accountApi, AnnouncementBanner, type LatLng, placesApi, type SavedPlace, SeasonBanner, useAuthStore, useDeviceLocation, useTheme } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
@@ -32,6 +32,7 @@ function Header({ name }: { name: string }) {
   return (
     <View className="bg-surface px-5 pb-4 pt-5">
       <Text className="font-outfit text-[24px] leading-[30px] tracking-[-0.25px] text-ink">{t(greetingKey(new Date()), { name })}</Text>
+      <SeasonBanner className="mt-3" />
       <AnnouncementBanner className="mt-3" />
     </View>
   );
@@ -68,11 +69,11 @@ function Services({ selected, onSelect, simple }: { selected: Mode; onSelect: (m
       accessibilityState={{ checked: active }}
       accessibilityLabel={label}
       className={`flex-1 items-center justify-center gap-1 rounded-xl px-2 py-3 ${
-        active ? 'border-2 border-gold bg-gold-tint' : 'border border-outline bg-field active:opacity-80'
+        active ? 'border-2 border-accent bg-accent-tint' : 'border border-outline bg-field active:opacity-80'
       }`}
     >
-      <Ionicons name={icon} size={24} className={active ? 'text-gold-icon' : 'text-primary'} />
-      <Text className={`font-jakarta-semibold text-[15px] ${active ? 'text-gold-ink' : 'text-ink'}`}>{label}</Text>
+      <Ionicons name={icon} size={24} className={active ? 'text-accent-icon' : 'text-primary'} />
+      <Text className={`font-jakarta-semibold text-[15px] ${active ? 'text-accent-ink' : 'text-ink'}`}>{label}</Text>
     </Pressable>
   );
   return (
@@ -356,6 +357,7 @@ export function HomeMapScreen() {
               <Text className="font-outfit text-[24px] leading-[30px] tracking-[-0.25px] text-ink">{t(greetingKey(new Date()), { name })}</Text>
               <Text className="mt-0.5 font-jakarta-medium text-[12px] leading-4 text-ink-variant">{t('home.sub')}</Text>
             </View>
+            <SeasonBanner />
             <AnnouncementBanner />
 
             <View className="flex-row items-center gap-2 rounded-2xl border border-outline bg-field py-1.5 pl-4 pr-2">

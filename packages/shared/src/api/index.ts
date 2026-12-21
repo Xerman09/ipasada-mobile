@@ -1433,6 +1433,30 @@ export interface VersionCheck {
   } | null;
 }
 
+/** A seasonal look and its dates (Phase 44). The first in the list that includes today is shown. */
+export interface AppSeason {
+  id: string;
+  /** Which pictures to use. One this app version doesn't know shows colors only. */
+  look: string;
+  /** First and last day (YYYY-MM-DD), Philippine time. */
+  starts_on: string;
+  ends_on: string;
+  greeting: string;
+  greeting_fil: string | null;
+  message: string | null;
+  message_fil: string | null;
+  banner_color: string;
+  text_color: string;
+  accent_light: string;
+  accent_dark: string;
+}
+
+export const seasonApi = {
+  /** Seasons for now and the coming weeks, with this town's fiesta. */
+  get: (town: string | null) =>
+    apiClient.get<{ seasons: AppSeason[] }>('/app/season', { params: town ? { town } : undefined }).then((r) => r.data.seasons),
+};
+
 export const appUpdateApi = {
   /** No sign-in needed, so a signed-out app can still be told to update. */
   versionCheck: (app: AppName, versionCode: number, channel: UpdateChannel = 'apk') =>

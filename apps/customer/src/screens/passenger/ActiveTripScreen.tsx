@@ -17,6 +17,7 @@ import {
   type TripStop,
   useAuthStore,
   useChannel,
+  useSeasonArt,
 } from '@itrike/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
@@ -99,6 +100,7 @@ export function ActiveTripScreen({
   const t = useT();
   const user = useAuthStore((s) => s.user)!;
   const [chatOpen, setChatOpen] = useState(false);
+  const art = useSeasonArt();
   // Phase 19: a new ride check or chat message refreshes the booking at once.
   useChannel(`App.Models.User.${user.id}`, 'RideCheckChanged', () => queryClient.invalidateQueries({ queryKey: ['booking', booking.id] }));
   useChannel<{ booking_id: string }>(`App.Models.User.${user.id}`, 'TripMessageSent', (e) => {
@@ -145,7 +147,8 @@ export function ActiveTripScreen({
         : null;
 
   const markers = [
-    ...(driverAt ? [{ key: 'driver', point: driverAt, color: '#0F1E36', label: t('trip.tricycleOf', { name }) }] : []),
+    // Phase 44: in a season the driver is a small decorated tricycle instead of a pin.
+    ...(driverAt ? [{ key: 'driver', point: driverAt, color: '#0F1E36', image: art?.marker, label: t('trip.tricycleOf', { name }) }] : []),
     { key: 'pickup', point: booking.pickup, color: '#047857', label: t('trip.yourPickup') },
     { key: 'dropoff', point: booking.dropoff, color: '#D97707', label: t('trip.yourDropoff') },
   ];

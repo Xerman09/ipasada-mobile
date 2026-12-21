@@ -1,9 +1,12 @@
 import * as SecureStore from 'expo-secure-store';
 import { colorScheme, useColorScheme } from 'nativewind';
 import { Platform } from 'react-native';
+import { useMemo } from 'react';
 import { create } from 'zustand';
 
 import { getConfig } from '../config';
+import { accentColors } from '../season/pick';
+import { useSeason } from '../season/store';
 import { type RoleColors, roles } from './roles';
 
 /** What the user picked. 'system' follows the phone's light or dark setting. */
@@ -93,5 +96,8 @@ export function useTheme(): {
   const choice = useThemeStore((s) => s.choice);
   const setChoice = useThemeStore((s) => s.setChoice);
   const scheme: ColorScheme = useColorScheme().colorScheme === 'dark' ? 'dark' : 'light';
-  return { choice, scheme, isDark: scheme === 'dark', colors: roles[scheme], setChoice };
+  const season = useSeason();
+  // The season's accent, as in the classes (SeasonColors). The rider app uses no accent.
+  const colors = useMemo(() => (season ? { ...roles[scheme], ...accentColors(season, scheme, roles[scheme]) } : roles[scheme]), [season, scheme]);
+  return { choice, scheme, isDark: scheme === 'dark', colors, setChoice };
 }

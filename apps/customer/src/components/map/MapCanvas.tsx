@@ -1,7 +1,7 @@
 import { Text, useTheme } from '@itrike/shared';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { type ImageURISource, Platform, View } from 'react-native';
 import MapView, { Circle, Marker, Polygon, UrlTile } from 'react-native-maps';
 
 import { AREA_EDGE, AREA_FILL, AreaBanner } from './AreaBanner';
@@ -77,9 +77,14 @@ export function MapCanvas({ markers, circle, fit, onPress, accessibilityLabel, a
           <Polygon key={a.key} coordinates={a.points} fillColor={AREA_FILL} strokeColor={AREA_EDGE} strokeWidth={2} tappable onPress={() => setPicked(a)} />
         ))}
         {circle && <Circle center={circle.center} radius={circle.radius} strokeColor="rgba(2,132,199,0.6)" fillColor="rgba(2,132,199,0.15)" />}
-        {markers.map((m) => (
-          <Marker key={m.key} coordinate={m.point} title={m.label} pinColor={m.color} />
-        ))}
+        {markers.map((m) =>
+          m.image ? (
+            // Its own key: a pin does not turn into a picture (or back) in place.
+            <Marker key={`${m.key}-image`} coordinate={m.point} title={m.label} image={m.image as ImageURISource} anchor={{ x: 0.5, y: 0.5 }} />
+          ) : (
+            <Marker key={m.key} coordinate={m.point} title={m.label} pinColor={m.color} />
+          ),
+        )}
       </MapView>
       {picked && <AreaBanner area={picked} onClose={() => setPicked(null)} />}
       {TILE_URL && TILE_ATTRIBUTION && (

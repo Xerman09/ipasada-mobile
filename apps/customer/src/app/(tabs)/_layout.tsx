@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useTheme } from '@itrike/shared';
+import { SeasonGarland, useTheme } from '@itrike/shared';
 import { router, Tabs } from 'expo-router';
 import { type ColorValue, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,7 +39,7 @@ function BookButton() {
         onPress={() => router.navigate('/')}
         accessibilityRole="button"
         accessibilityLabel={t('tab.book')}
-        className="h-9 w-12 items-center justify-center rounded-full border-2 border-gold bg-primary shadow-sm active:opacity-80"
+        className="h-9 w-12 items-center justify-center rounded-full border-2 border-accent bg-primary shadow-sm active:opacity-80"
       >
         <Ionicons name="add" size={22} className="text-on-primary" />
       </Pressable>
@@ -70,7 +70,18 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'iPasada', headerShown: false, tabBarLabel: t('tab.ride'), tabBarIcon: icon('compass-outline', 'compass') }} />
-      <Tabs.Screen name="trips" options={{ title: t('tab.trips'), tabBarIcon: icon('receipt-outline', 'receipt') }} />
+      <Tabs.Screen
+        name="trips"
+        options={{
+          title: t('tab.trips'),
+          headerBackground: () => (
+            <View className="flex-1" style={{ backgroundColor: isDark ? colors.surface : colors.primary }}>
+              <SeasonGarland top={insets.top} />
+            </View>
+          ),
+          tabBarIcon: icon('receipt-outline', 'receipt'),
+        }}
+      />
       <Tabs.Screen name="book" options={{ title: t('tab.book'), tabBarButton: () => <BookButton /> }} />
       <Tabs.Screen name="safety" options={{ title: t('tab.safety'), tabBarIcon: icon('shield-outline', 'shield', 'tab-safety') }} />
       <Tabs.Screen name="account" options={{ title: t('tab.account'), headerShown: false, tabBarIcon: icon('person-outline', 'person', 'tab-account') }} />

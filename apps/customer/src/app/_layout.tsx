@@ -1,10 +1,10 @@
 import '../../global.css';
 
-import { AppUpdateModal, queryClient, ReacceptGate, StagingLabel, useAuthStore, useBrandFonts, useIntroStore, useTheme, useThemeStore } from '@itrike/shared';
+import { accountApi, AppUpdateModal, queryClient, ReacceptGate, SeasonColors, SeasonSync, StagingLabel, useAuthStore, useBrandFonts, useIntroStore, useTheme, useSeasonStore, useThemeStore } from '@itrike/shared';
 import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit';
 import { SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 import { useFonts } from 'expo-font';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -12,6 +12,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LocaleSync, useTl } from '../i18n';
+import { useLightMode } from '../services/lightMode';
 
 /** Ride screens: an emerald header in light mode, the dark surface in dark mode. */
 function useHeaders() {
@@ -31,6 +32,12 @@ function useHeaders() {
     headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
   } as const;
   return { header, accountHeader, isDark, colors };
+}
+
+/** Phase 44: the seasonal look. Simple mode shows none; data saver keeps the colors without the pictures. */
+function Season() {
+  const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me, staleTime: 60_000 });
+  return <SeasonSync useLocation simple={me.data?.preferences?.simple_mode ?? false} pictures={!useLightMode()} />;
 }
 
 const ACCOUNT_SCREENS: [name: string, title: string][] = [
@@ -72,6 +79,7 @@ export default function RootLayout() {
   useEffect(() => {
     hydrate();
     hydrateIntro();
+    useSeasonStore.getState().load();
     // Follows the phone until the passenger picks Light or Dark in Settings.
     void hydrateTheme('system');
   }, [hydrate, hydrateIntro, hydrateTheme]);
@@ -92,7 +100,9 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <LocaleSync />
+      {user && <Season />}
       <SafeAreaProvider>
+        <SeasonColors>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
           {/* A first launch shows the intro slides (welcome) before sign-in. */}
           <Stack.Protected guard={!!user} redirectTo={introSeen ? '/sign-in' : '/welcome'}>
@@ -114,6 +124,7 @@ export default function RootLayout() {
         <AppUpdateModal app="customer" />
         {/* Asks signed-in passengers to accept a changed Terms or Privacy Policy. */}
         <ReacceptGate />
+        </SeasonColors>
       </SafeAreaProvider>
     </QueryClientProvider>
   );

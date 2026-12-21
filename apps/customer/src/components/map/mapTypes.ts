@@ -1,9 +1,12 @@
 import type { LatLng } from '@itrike/shared';
+import type { ImageSourcePropType } from 'react-native';
 
 export interface MapMarker {
   key: string;
   point: LatLng;
   color: string;
+  /** A 44x44 picture to show instead of the pin. */
+  image?: ImageSourcePropType;
   /** Read by screen readers and shown as the pin title. */
   label: string;
 }

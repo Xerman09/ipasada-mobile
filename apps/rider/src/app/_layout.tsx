@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, StagingLabel, useAuthStore, useBrandFonts, useTheme, useThemeStore } from '@itrike/shared';
+import { accountApi, AppUpdateModal, driverApi, queryClient, ReacceptGate, SeasonSync, StagingLabel, useAuthStore, useBrandFonts, useSeasonStore, useTheme, useThemeStore } from '@itrike/shared';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -133,6 +133,8 @@ function RootNavigator() {
       {/* Ride offers pop up over every screen while the driver works. */}
       {working && <RideOffers />}
       {working && <TripServices />}
+      {/* Phase 44: the driver's town is their TODA's. */}
+      {working && <SeasonSync useLocation={false} />}
     </>
   );
 }
@@ -149,6 +151,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     hydrate();
+    useSeasonStore.getState().load();
     // Follows the phone until the driver picks Light or Dark (Account → Language and display).
     void hydrateTheme('system');
   }, [hydrate, hydrateTheme]);

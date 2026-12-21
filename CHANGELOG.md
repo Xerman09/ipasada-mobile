@@ -5,6 +5,18 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-21
 
+- **Both apps dress up for the season (Phase 44).** Christmas, New Year, a town fiesta and the other
+  seasons set in the portal now show in the apps, on their dates.
+  - Passengers see a greeting on the home screen that can be closed, a small decoration on the Trips
+    header, a seasonal highlight color, and a decorated tricycle for the driver on the trip map.
+  - Drivers only get a small decoration on the header of the main tabs. Trip, map and offer screens
+    never change.
+  - The coming seasons are saved on the phone, so each one starts and ends on time without signal.
+  - SOS, warnings, prices and main buttons keep their usual colors. Data saver leaves out the
+    pictures, simple mode shows no seasonal look, and a new "Seasonal look" switch in Settings
+    (Language and display for drivers) turns it off.
+  - The pictures are inside the app, under 50 KB for each season.
+
 - **Badges in both apps (Phase 42).** Passengers see their badges on the Rewards screen and drivers
   on the Bonuses screen: the ones earned, the ones in progress ("7 of 10") and the ones not started,
   each with its reward.
