@@ -318,6 +318,7 @@ export const filText: Record<string, string> = {
   'Hi there': 'Kumusta',
   'On shift': 'Naka-shift',
   'Off shift': 'Wala sa shift',
+  'No signal. This is the trip as last saved on this phone; it updates by itself when you are back online.': 'Walang signal. Ito ang biyahe na huling na-save sa phone na ito; kusa itong maa-update kapag online ka na ulit.',
   'Checking your shift…': 'Tinitingnan ang shift mo…',
   'No signal to check your queue. If you were in line, your place shows again once you have signal.': 'Walang signal para matingnan ang pila mo. Kung nakapila ka, lalabas ulit ang puwesto mo kapag may signal na.',
   'Going off shift takes you out of the queue at {name}. You will lose your place #{position}.': 'Kapag nag-off shift ka, aalisin ka sa pila sa {name}. Mawawala ang puwesto mong #{position}.',

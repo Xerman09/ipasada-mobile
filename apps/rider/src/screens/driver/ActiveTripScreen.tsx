@@ -411,6 +411,12 @@ export function ActiveTripScreen() {
         <TrackingLine />
       </View>
 
+      {trip.isError && (
+        <View className="rounded-xl border border-ink/10 bg-surface p-3" accessibilityRole="alert">
+          <Text className="text-sm text-ink-2">{tl('No signal. This is the trip as last saved on this phone; it updates by itself when you are back online.')}</Text>
+        </View>
+      )}
+
       {tripPending.length > 0 && (
         <View className="flex-row items-center gap-3 rounded-xl border border-brand-amber/50 bg-brand-amber/10 p-3" accessibilityRole="alert">
           <Text className="flex-1 text-sm text-ink">

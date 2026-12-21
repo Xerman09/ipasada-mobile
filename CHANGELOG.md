@@ -5,6 +5,11 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-21
 
+- **Drivers still see their trip when they reopen the app without signal.** The current trip is saved on the
+  phone, so the stops, boarding PIN and drop-off buttons are there, and steps tapped offline are sent later as
+  before. The screen says it is the last saved version. The copy is removed when the trip ends or the driver
+  signs out, and is ignored after 12 hours.
+
 - **Both apps stay signed in when opened without signal.** Before, opening the app with no signal (or while the
   server was down) went to the sign-in page. Now it opens as the person who was last signed in, right away, and
   checks with the server when it can. Approved drivers get their main screen, and the app no longer calls them

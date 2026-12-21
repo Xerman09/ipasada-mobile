@@ -13,6 +13,7 @@ import { LocaleSync, useTl } from '../i18n';
 // Defines the background location task at load, before anything renders.
 import { startTripTracking, stopTripTracking } from '../services/locationTask';
 import { startOfflineSync } from '../services/offlineQueue';
+import { keepTrip } from '../services/savedTrip';
 
 /** A navy header in light mode, the dark surface in dark mode (the same as the passenger app). */
 function useHeader() {
@@ -72,12 +73,13 @@ function RideOffers() {
  * Task 9.6: shares the GPS while the driver has a trip (also after an app restart) and
  * sends trip steps saved offline once the phone is back online.
  */
-function TripServices() {
+function TripServices({ userId }: { userId: string }) {
   const trip = useQuery({ queryKey: ['current-trip'], queryFn: driverApi.currentTrip, refetchInterval: 30_000 });
   const tripId = trip.data?.id ?? null;
   const known = trip.data !== undefined;
 
   useEffect(() => startOfflineSync(), []);
+  useEffect(() => keepTrip(userId), [userId]);
 
   useEffect(() => {
     // No answer yet (opened without signal): a trip may be going on, so leave the tracking as it is.
@@ -146,7 +148,7 @@ function RootNavigator() {
       <PushSync ask={!!user} />
       {/* Ride offers pop up over every screen while the driver works. */}
       {working && <RideOffers />}
-      {working && <TripServices />}
+      {working && <TripServices userId={user.id} />}
       {/* Phase 44: the driver's town is their TODA's. */}
       {working && <SeasonSync useLocation={false} />}
     </>
