@@ -7,7 +7,7 @@ import { getDeviceFingerprint } from '../services/deviceFingerprint';
 import { disconnectEcho } from '../services/echo';
 import { forgetPush, pushToken } from '../push/push';
 import { queryClient } from '../services/queryClient';
-import { tokenStorage } from '../services/tokenStorage';
+import { savedUser, tokenStorage } from '../services/tokenStorage';
 import type { AuthUser } from '../types';
 import { sharedT } from '../i18n';
 
@@ -171,18 +171,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
     const token = await tokenStorage.get();
     if (token) {
+      // Opens right away as whoever was signed in last, so no signal or a slow one is no obstacle.
+      const saved = await savedUser.get();
+      if (saved?.role === getConfig().allowedRole) set({ user: saved, isHydrated: true });
       try {
-        const { data } = await apiClient.get<AuthUser>('/auth/me');
+        const { data } = await apiClient.get<AuthUser & { driver_profile?: { verification_status?: string } | null }>('/auth/me');
+        // Signed out, or in as someone else, while this was on its way: the answer is about the old session.
+        if ((await tokenStorage.get()) !== token) return set({ isHydrated: true });
         if (data.role === getConfig().allowedRole) {
-          set({ user: data });
+          set({ user: { ...data, driver_status: data.driver_profile?.verification_status } });
         } else {
-          await tokenStorage.clear();
+          await get().clearSession();
         }
-      } catch (error) {
-        // Offline: keep the token and ask for sign-in again; a 401 already cleared it.
-        if (isAxiosError(error) && error.response?.status === 401) await tokenStorage.clear();
+      } catch {
+        // No signal: stay signed in. A 401 has already signed the person out (setUnauthorizedHandler).
       }
     }
     set({ isHydrated: true });
   },
 }));
+
+// Whatever sets the user (sign-in, the check at start, an edited name) also updates the saved copy.
+useAuthStore.subscribe((state, before) => {
+  if (state.user && state.user !== before.user) void savedUser.set(state.user);
+});

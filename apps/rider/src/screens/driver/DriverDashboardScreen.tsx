@@ -96,6 +96,8 @@ export function DriverDashboardScreen() {
   const status = queue.data;
   // A driver already in a terminal queue is on shift, whatever the switch was left at.
   const onShift = shiftOn || !!status?.in_queue;
+  // Opened without signal: the driver may well be in line, so never call that "off shift".
+  const shiftUnknown = !shiftOn && status === undefined;
 
   const join = useMutation({
     mutationFn: (selfie: PhotoSource) => {
@@ -156,11 +158,11 @@ export function DriverDashboardScreen() {
           <LiveBadge />
         </View>
         <View className="flex-row items-center gap-2">
-          <Text className="text-sm font-medium text-ink-2">{onShift ? tl('On shift') : tl('Off shift')}</Text>
+          <Text className="text-sm font-medium text-ink-2">{shiftUnknown ? tl('Checking your shift…') : onShift ? tl('On shift') : tl('Off shift')}</Text>
           <Switch
             value={onShift}
             onValueChange={toggleShift}
-            disabled={status?.status === 'OFFERED' || !!ride}
+            disabled={shiftUnknown || status?.status === 'OFFERED' || !!ride}
             trackColor={{ false: colors['line-strong'], true: '#10B981' }}
             thumbColor="#FFFFFF"
             accessibilityLabel={tl('On shift')}
@@ -241,7 +243,7 @@ export function DriverDashboardScreen() {
         ) : onShift && !ride ? (
           <TerminalPicker location={location} retry={retry} onJoin={setJoining} />
         ) : (
-          <Text className="mt-2 text-base text-ink-2">{ride ? tl('You are on a ride.') : tl('Turn on your shift to join your terminal queue.')}</Text>
+          <Text className="mt-2 text-base text-ink-2">{ride ? tl('You are on a ride.') : shiftUnknown ? tl('No signal to check your queue. If you were in line, your place shows again once you have signal.') : tl('Turn on your shift to join your terminal queue.')}</Text>
         )}
       </View>
 

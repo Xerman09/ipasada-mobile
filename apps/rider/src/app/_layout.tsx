@@ -75,14 +75,16 @@ function RideOffers() {
 function TripServices() {
   const trip = useQuery({ queryKey: ['current-trip'], queryFn: driverApi.currentTrip, refetchInterval: 30_000 });
   const tripId = trip.data?.id ?? null;
+  const known = trip.data !== undefined;
 
   useEffect(() => startOfflineSync(), []);
 
   useEffect(() => {
-    if (trip.isLoading) return;
+    // No answer yet (opened without signal): a trip may be going on, so leave the tracking as it is.
+    if (!known) return;
     if (tripId) void startTripTracking();
     else void stopTripTracking();
-  }, [tripId, trip.isLoading]);
+  }, [tripId, known]);
 
   return null;
 }
@@ -94,9 +96,18 @@ function RootNavigator() {
   const header = useHeader();
   const { colors } = useTheme();
 
-  if (user && me.isLoading) return <Spinner />;
+  // Kept with the signed-in user, so an approved driver gets the main app without signal too.
+  const latest = me.data?.driver_profile?.verification_status;
+  useEffect(() => {
+    const current = useAuthStore.getState().user;
+    if (latest && current && current.id === me.data?.id && current.driver_status !== latest) {
+      useAuthStore.setState({ user: { ...current, driver_status: latest } });
+    }
+  }, [latest, me.data?.id]);
 
-  const status = me.data?.driver_profile?.verification_status;
+  const status = latest ?? user?.driver_status;
+  if (user && me.isLoading && !(status && WORKING_STATUSES.includes(status))) return <Spinner />;
+
   const working = !!user && !!status && WORKING_STATUSES.includes(status);
   // Where this user belongs: each guard sends anyone else there.
   const home = !user ? '/sign-in' : working ? '/' : '/application';

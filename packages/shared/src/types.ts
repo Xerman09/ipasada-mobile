@@ -11,4 +11,6 @@ export interface AuthUser {
   toda_id: string | null;
   /** The driver's TODA town; null for passengers. Tags error reports (no other use). */
   town?: string | null;
+  /** Drivers only: the last known verification status, so the app can open without signal. */
+  driver_status?: string;
 }

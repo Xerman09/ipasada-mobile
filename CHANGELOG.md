@@ -5,6 +5,12 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-21
 
+- **Both apps stay signed in when opened without signal.** Before, opening the app with no signal (or while the
+  server was down) went to the sign-in page. Now it opens as the person who was last signed in, right away, and
+  checks with the server when it can. Approved drivers get their main screen, and the app no longer calls them
+  "Off shift" before it knows. The phone keeps only what is needed to open, in its secure storage, and forgets it
+  at sign-out. Reopening the driver app mid-trip without signal also no longer stops the trip's location sharing.
+
 - **Pasada Dash, a small game in the passenger app (Phase 47).** Drive a tricycle for 60 seconds, pick people
   up and avoid potholes. Passengers find it in Account and while waiting for a driver, once GAME_ENABLED is on
   in the portal. It closes by itself when a driver is found, keeps going if the signal drops, and follows the
