@@ -34,9 +34,17 @@ describe('push config', () => {
     expect(config.plugins[1][1].enableRemoteNotifications).toBe(false);
   });
 
+  it('only warns on a PC when the named file is not there yet', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(run({ GOOGLE_SERVICES_FILE: path.join(appDir, 'later.json') }).extra.push).toBe(false);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Push notifications are off'));
+    warn.mockRestore();
+  });
+
   it('stops the build on a missing, wrong or broken file', () => {
     const file = path.join(appDir, 'other.json');
-    expect(() => run({ GOOGLE_SERVICES_FILE: file })).toThrow('does not exist');
+    expect(() => run({ GOOGLE_SERVICES_FILE: file, CI: '1' })).toThrow('does not exist');
+    expect(() => run({ GOOGLE_SERVICES_FILE: file, EAS_BUILD: 'true' })).toThrow('does not exist');
     fs.writeFileSync(file, services('ph.itrike.customer.staging'));
     expect(() => run({ GOOGLE_SERVICES_FILE: file })).toThrow('not ph.itrike.customer.');
     fs.writeFileSync(file, '{}');

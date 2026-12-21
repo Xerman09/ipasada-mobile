@@ -5,6 +5,9 @@ commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
 ## 2026-12-21
 
+- **A Firebase file that is not on this PC no longer stops `eas build` before it starts.** It now just
+  warns. A build server still stops when the file is missing, so a release never goes out without push by mistake.
+
 - **Both apps can now get notifications while they are closed (Android).** Before, a driver only saw
   a ride offer, and a passenger only knew the driver was there, with the app open.
   - Drivers are asked for permission after signing in, passengers when they book a ride. If it is

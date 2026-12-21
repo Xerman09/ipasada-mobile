@@ -7,12 +7,18 @@
 const fs = require('fs');
 const path = require('path');
 
-/** The Firebase file to build with, or null. Throws when it was named but is missing. */
+/**
+ * The Firebase file to build with, or null. A named file that is missing stops a build server
+ * (CI, EAS) but not a PC, where `eas build` reads this config before EAS has the file.
+ */
 function findServicesFile(env, appDir) {
   if (env.GOOGLE_SERVICES_FILE) {
     const named = path.resolve(appDir, env.GOOGLE_SERVICES_FILE);
-    if (!fs.existsSync(named)) throw new Error(`GOOGLE_SERVICES_FILE points to ${named}, which does not exist.`);
-    return named;
+    if (fs.existsSync(named)) return named;
+    const message = `GOOGLE_SERVICES_FILE points to ${named}, which does not exist.`;
+    if (env.CI || env.EAS_BUILD) throw new Error(message);
+    console.warn(`${message} Push notifications are off in this config.`);
+    return null;
   }
   const local = path.join(appDir, 'google-services.json');
   return fs.existsSync(local) ? local : null;
