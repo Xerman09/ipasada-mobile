@@ -40,7 +40,7 @@ const multipart = { headers: { 'Content-Type': 'multipart/form-data' } };
 // --- Shared shapes --------------------------------------------------------------------
 
 export type TripType = 'IRIDE' | 'WERIDE' | 'WERIDE_SHARED';
-export type PaymentMethod = 'CASH' | 'GCASH' | 'MAYA' | 'WALLET_CREDIT';
+export type PaymentMethod = 'CASH' | 'GCASH' | 'MAYA' | 'PITAKA';
 export interface LatLng {
   latitude: number;
   longitude: number;
@@ -131,7 +131,7 @@ export interface Preferences {
   /** Text emergency contacts a live link when each ride starts (Phase 19). */
   auto_share_trips: boolean;
   /** Picked first on the fare screen. */
-  default_payment_method: Exclude<PaymentMethod, 'WALLET_CREDIT'>;
+  default_payment_method: PaymentMethod;
 }
 
 export interface Consent {
@@ -212,8 +212,12 @@ export const accountApi = {
   consents: () => apiClient.get<Consent[]>('/me/consents').then((r) => r.data),
   /** A copy of the passenger's personal data (RA 10173 right of access), as JSON. */
   dataExport: () => apiClient.get<Record<string, unknown>>('/me/data-export', { timeout: 30000 }).then((r) => r.data),
-  /** Erases the account (password needed). Sign out locally afterwards. */
-  deleteAccount: (password: string) => apiClient.delete<{ message: string }>('/me', { data: { password } }).then((r) => r.data),
+  /**
+   * Erases the account (password needed). Sign out locally afterwards. A passenger with money in
+   * Pitaka gets a 409 PITAKA_BALANCE until forfeitPitaka says they agree to lose it.
+   */
+  deleteAccount: (password: string, forfeitPitaka = false) =>
+    apiClient.delete<{ message: string }>('/me', { data: { password, forfeit_pitaka: forfeitPitaka || undefined } }).then((r) => r.data),
   removeEmergencyContact: (id: string) => apiClient.delete(`/me/emergency-contacts/${id}`),
 };
 
@@ -622,6 +626,9 @@ export interface DriverTripBooking {
   status: 'ACCEPTED' | 'BOARDED' | 'COMPLETED' | 'NO_SHOW';
   trip_type: TripType;
   fare: number;
+  /** Phase 45.7: already paid by GCash, Maya or Pitaka, and the cash still to collect (with pabili items). */
+  paid_in_app?: number;
+  cash_due?: number;
   has_baggage: boolean;
   /** Phase 27: help the passenger asked for. */
   assistance?: AssistanceLabel[];
@@ -934,7 +941,7 @@ export const driverApi = {
    * Phase 38.1: a padala also needs the receiver's 4-digit code.
    */
   dropoff: async (bookingId: string, photo?: PhotoSource, happenedAt?: string, deliveryCode?: string, fare?: number) => {
-    type Res = { message: string; passengers_remaining: number; fare?: number; amount_due?: number; bonus?: number };
+    type Res = { message: string; passengers_remaining: number; fare?: number; amount_due?: number; paid_by_pitaka?: number; bonus?: number };
     if (!photo) return apiClient.post<Res>(`/driver/bookings/${bookingId}/dropoff`, { happened_at: happenedAt, fare }).then((r) => r.data);
     const form = new FormData();
     form.append('photo', (await photoPart(photo, 'delivery')) as any);
@@ -1133,6 +1140,8 @@ export interface FareEstimate {
   peak: { active: boolean; multiplier: number };
   /** Phase 33.3: GCash and Maya are offered only when the server has a payment gateway. */
   online_payment?: { available: boolean; methods: PaymentMethod[] };
+  /** Phase 45.5: whether Pitaka can pay, and what it can spend now. */
+  pitaka?: { available: boolean; balance?: number; is_frozen?: boolean };
   /** Phase 24: the fee added to an iRide for each errand, and the most a pabili can spend. */
   errands?: { fees: Record<ErrandKind, number>; max_budget: number };
   payment: {
@@ -1323,6 +1332,60 @@ export const badgeIcon = (key: string) => (Object.hasOwn(BADGE_ICONS, key) ? BAD
 export const achievementsApi = {
   get: () => apiClient.get<{ enabled: boolean; earned: number; badges: Achievement[] }>('/me/achievements').then((r) => r.data),
   markSeen: () => apiClient.post('/me/achievements/seen').then(() => undefined),
+};
+
+/** One line of Pitaka history. Positive amounts are money in. */
+export interface PitakaEntry {
+  id: string;
+  type: 'TOP_UP' | 'RIDE_FARE' | 'REFUND' | 'CREDIT' | 'DEBIT' | 'FORFEIT';
+  amount: number;
+  balance_after: number;
+  description: string;
+  booking_id: string | null;
+  created_at: string;
+}
+
+/** Phase 45: the passenger's wallet. It pays for iPasada rides only and can't be cashed out. */
+export interface Pitaka {
+  enabled: boolean;
+  balance: number;
+  /** Set aside for rides booked but not finished. */
+  held: number;
+  available: number;
+  is_frozen: boolean;
+  topup: { enabled: boolean; amounts: number[]; methods: ('GCASH' | 'MAYA')[]; max_balance: number; daily_limit: number };
+  entries: PitakaEntry[];
+}
+
+type PitakaTopup = { id: string; amount: number | string; method: 'GCASH' | 'MAYA'; status: 'PENDING' | 'PAID' | 'FAILED' };
+
+export const pitakaApi = {
+  get: () => apiClient.get<Pitaka>('/passenger/pitaka').then((r) => r.data),
+  /** Only call after showing that the money can't be cashed out: no_cash_out records that they agreed. */
+  topUp: (amount: number, method: 'GCASH' | 'MAYA') =>
+    apiClient.post<{ message: string; topup: PitakaTopup; checkout_url: string | null }>('/passenger/pitaka/topup', { amount, method, no_cash_out: true }).then((r) => r.data),
+  topUpStatus: (id: string) => apiClient.get<{ topup: PitakaTopup }>(`/passenger/pitaka/topups/${id}`).then((r) => r.data.topup),
+};
+
+/** One weekly cash payout (Phase 45.8). READY: at the TODA or on its way there; PAID: the TODA says it paid. */
+export interface DriverPayout {
+  id: string;
+  status: 'READY' | 'HELD' | 'PAID' | 'CONFIRMED' | 'DISPUTED';
+  amount: number;
+  fares: number;
+  carried: number;
+  period_from: string;
+  period_to: string;
+  /** The TODA has the cash. */
+  at_toda: boolean;
+  paid_at: string | null;
+  dispute_note: string | null;
+}
+
+export const payoutsApi = {
+  get: () => apiClient.get<{ enabled: boolean; next: { amount: number; date: string }; payouts: DriverPayout[] }>('/driver/payouts').then((r) => r.data),
+  confirm: (id: string) => apiClient.post<{ status: string }>(`/driver/payouts/${id}/confirm`).then((r) => r.data),
+  dispute: (id: string, note: string) => apiClient.post<{ status: string }>(`/driver/payouts/${id}/dispute`, { note }).then((r) => r.data),
 };
 
 export const rewardsApi = {

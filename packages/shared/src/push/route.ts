@@ -25,9 +25,11 @@ export function inboxRoute(app: 'customer' | 'rider', { type, booking_id }: Push
     if (type === 'DISCOUNT_REVIEWED') return '/me/discount';
     if (type === 'REWARD' || type === 'ACHIEVEMENT') return '/me/rewards';
     if (type === 'SCHEDULED_RIDE') return '/me/booked-rides';
+    if (type === 'PITAKA') return '/me/pitaka';
     return null;
   }
   if (type === 'WALLET_ADJUSTMENT') return '/me/wallet';
+  if (type === 'PAYOUT') return '/me/payouts';
   if (type === 'LOST_ITEM') return '/me/lost-items';
   if (type === 'SUPPORT_REPLY') return '/me/support';
   if (type === 'INCENTIVE' || type === 'ACHIEVEMENT') return '/me/bonuses';
@@ -60,11 +62,13 @@ export function staleKeys(app: 'customer' | 'rider', type: string | null | undef
     if (type === 'TRIP_MESSAGE' || type === 'TRIP_JOINED' || type === 'RIDE_CHECK') return ['current-trip'];
     if (type === 'SELFIE_CHECK') return ['queue-status'];
     if (type === 'SCHEDULED_RIDE') return ['driver-scheduled-rides', 'inbox'];
+    if (type === 'PAYOUT') return ['payouts', 'wallet', 'inbox'];
     return ['inbox', 'me'];
   }
   if (type === 'RIDE_UPDATE' || type === 'TRIP_MESSAGE') return ['booking', 'ride-history'];
   if (type === 'RIDE_CHECK' || type === 'ERRAND') return ['booking', 'inbox'];
   if (type === 'SCHEDULED_RIDE') return ['scheduled-rides', 'booking', 'inbox'];
+  if (type === 'PITAKA' || type === 'REFUND') return ['pitaka', 'fare-estimate', 'inbox'];
   return ['inbox', 'me'];
 }
 

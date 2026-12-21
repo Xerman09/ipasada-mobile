@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, inboxApi, placesApi, rewardsApi, useAuthStore , Text } from '@itrike/shared';
+import { accountApi, inboxApi, pitakaApi, placesApi, rewardsApi, useAuthStore , Text } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -11,7 +11,7 @@ import { appVersionLabel, DISCOUNT_LABEL, isVerified } from '../components/accou
 import { msg, useT, useTl } from '../i18n';
 
 const MAX_CONTACTS = 3;
-const PAYMENT_LABEL = { CASH: msg('Cash'), GCASH: 'GCash', MAYA: 'Maya' } as const;
+const PAYMENT_LABEL = { CASH: msg('Cash'), GCASH: 'GCash', MAYA: 'Maya', PITAKA: 'Pitaka' } as const;
 
 /**
  * The Account tab, laid out like Grab / Angkas / JoyRide: a profile header with the
@@ -29,6 +29,9 @@ export function AccountScreen() {
   const contacts = useQuery({ queryKey: ['emergency-contacts'], queryFn: accountApi.emergencyContacts });
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: inboxApi.list, staleTime: 60_000 });
   const rewards = useQuery({ queryKey: ['rewards'], queryFn: rewardsApi.get, staleTime: 60_000 });
+  const pitaka = useQuery({ queryKey: ['pitaka'], queryFn: pitakaApi.get, staleTime: 60_000 });
+  // Phase 45: also while Pitaka is off, when money is left in it.
+  const showPitaka = pitaka.data ? pitaka.data.enabled || pitaka.data.balance > 0 : false;
   const unread = inbox.data?.unread ?? 0;
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -116,7 +119,8 @@ export function AccountScreen() {
           subtitle={profile && profile.discount_id_verified && profile.discount_type !== 'NONE' ? t('account.fare', { discount: DISCOUNT_LABEL[profile.discount_type] ? tl(DISCOUNT_LABEL[profile.discount_type]) : profile.discount_type }) : t('account.discount.sub')}
           onPress={go('/me/discount')}
         />
-        <Row icon="wallet-outline" title={t('account.payments')} subtitle={tl(PAYMENT_LABEL[me.data?.preferences?.default_payment_method ?? 'CASH'])} onPress={go('/me/payments')} last />
+        {showPitaka && <Row icon="wallet-outline" title="Pitaka" subtitle={tl('Balance ₱{balance}', { balance: pitaka.data!.available.toFixed(2) })} onPress={go('/me/pitaka')} />}
+        <Row icon="card-outline" title={t('account.payments')} subtitle={tl(PAYMENT_LABEL[me.data?.preferences?.default_payment_method ?? 'CASH'])} onPress={go('/me/payments')} last />
       </Section>
 
       <Section title={t('account.section.activity')}>

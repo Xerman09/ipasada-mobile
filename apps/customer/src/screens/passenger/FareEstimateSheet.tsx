@@ -32,7 +32,7 @@ import { Text } from '@itrike/shared';
 import { ScheduleRideSheet } from '../../components/ScheduleRideSheet';
 import { TownComingSoon } from '../../components/TownComingSoon';
 import { Tier2KycPromptModal } from '../../components/Tier2KycPromptModal';
-import { type StringKey, useT } from '../../i18n';
+import { type StringKey, useT, useTl } from '../../i18n';
 
 type Service = 'IRIDE' | 'WERIDE';
 
@@ -60,6 +60,7 @@ const inputClass = 'min-h-12 rounded-xl bg-surface-3 px-3 py-3 font-jakarta-medi
 
 const PAYMENTS: { id: PaymentMethod; label: string | StringKey }[] = [
   { id: 'CASH', label: 'common.cash' },
+  { id: 'PITAKA', label: 'Pitaka' },
   { id: 'GCASH', label: 'GCash' },
   { id: 'MAYA', label: 'Maya' },
 ];
@@ -256,6 +257,7 @@ export function FareEstimateSheet({
 }) {
   const router = useRouter();
   const t = useT();
+  const tl = useTl();
   const { colors } = useTheme();
   const queryClient = useQueryClient();
   const prefs = queryClient.getQueryData<Me>(['me'])?.preferences;
@@ -336,8 +338,13 @@ export function FareEstimateSheet({
     : undefined;
   // Phase 33.3: GCash and Maya show only when the server has a payment gateway connected.
   const online = estimate.data?.online_payment?.available ?? false;
-  const chosen: PaymentMethod = online || !estimate.data ? payment : 'CASH';
+  // Phase 45.5: Pitaka shows when it is on and not paused.
+  const pitaka = estimate.data?.pitaka;
+  const usable = (m: PaymentMethod) => (m === 'CASH' ? true : m === 'PITAKA' ? !!pitaka?.available && !pitaka.is_frozen : online);
+  const chosen: PaymentMethod = !estimate.data || usable(payment) ? payment : 'CASH';
   const effectivePayment: PaymentMethod = toMe ? 'CASH' : chosen;
+  const pitakaBalance = pitaka?.balance ?? 0;
+  const pitakaShort = effectivePayment === 'PITAKA' && !!option?.quote && toPay > pitakaBalance + 0.001;
 
   const book = useMutation({
     mutationFn: () => {
@@ -360,12 +367,15 @@ export function FareEstimateSheet({
     onSuccess: (res) => {
       attemptKey.current = null;
       if (reward) void queryClient.invalidateQueries({ queryKey: ['rewards'] });
+      if (effectivePayment === 'PITAKA') void queryClient.invalidateQueries({ queryKey: ['pitaka'] });
       queryClient.setQueryData(['booking', res.booking.id], { booking: res.booking, dispatch: res.dispatch });
       router.push({ pathname: '/booking/[id]', params: { id: res.booking.id } });
     },
     onError: (e) => {
       const data = isAxiosError(e) ? (e.response?.data as Partial<PaymentUpgradeRequired> | undefined) : undefined;
       if (data?.reason === 'PAYMENT_UPGRADE_REQUIRED') setUpgrade({ triggers: data.triggers ?? [], options: data.options ?? [] });
+      // Off, paused or spent since the estimate: show what Pitaka has now.
+      else if ((data?.reason as string | undefined)?.startsWith('PITAKA_')) void queryClient.invalidateQueries({ queryKey: ['fare-estimate'] });
     },
   });
 
@@ -624,7 +634,7 @@ export function FareEstimateSheet({
             ) : (
             <>
             <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('fare.payment')}>
-              {PAYMENTS.filter((p) => p.id === 'CASH' || online).map((p) => (
+              {PAYMENTS.filter((p) => usable(p.id)).map((p) => (
                 <Pressable
                   key={p.id}
                   onPress={() => setPayment(p.id)}
@@ -637,7 +647,18 @@ export function FareEstimateSheet({
                 </Pressable>
               ))}
             </View>
-            {chosen !== 'CASH' && <Text className="text-xs text-muted">{t('fare.payment.online')}</Text>}
+            {(chosen === 'GCASH' || chosen === 'MAYA') && <Text className="text-xs text-muted">{t('fare.payment.online')}</Text>}
+            {chosen === 'PITAKA' && !pitakaShort && (
+              <Text className="text-xs text-muted">{tl('You have {balance}. The fare is set aside now and given back if the ride is cancelled.', { balance: peso(pitakaBalance) })}</Text>
+            )}
+            {pitakaShort && (
+              <View className="flex-row items-center gap-3 rounded-xl bg-gold-tint px-3 py-2.5" accessibilityRole="alert">
+                <Text className="flex-1 text-sm text-ink">{tl('You have {balance} in Pitaka. Top up, or pay another way.', { balance: peso(pitakaBalance) })}</Text>
+                <Pressable onPress={() => router.push('/me/pitaka')} accessibilityRole="button" hitSlop={8}>
+                  <Text className="text-sm font-semibold text-primary">{tl('Open Pitaka')}</Text>
+                </Pressable>
+              </View>
+            )}
             </>
             )}
           </View>
@@ -664,7 +685,7 @@ export function FareEstimateSheet({
             }
             busyLabel={t('fare.finding')}
             onPress={onBook}
-            disabled={!option?.available || estimate.isPlaceholderData || !errandReady}
+            disabled={!option?.available || estimate.isPlaceholderData || !errandReady || pitakaShort}
             busy={book.isPending}
           />
           {!errandKind && !simple && (
@@ -694,7 +715,9 @@ export function FareEstimateSheet({
       <Tier2KycPromptModal
         visible={!!upgrade}
         triggers={upgrade?.triggers ?? []}
-        options={(upgrade?.options ?? []).filter((o) => online || o.action !== 'SWITCH_TO_DIGITAL_PREPAYMENT')}
+        options={(upgrade?.options ?? [])
+          .map((o) => (o.payment_methods ? { ...o, payment_methods: o.payment_methods.filter(usable) } : o))
+          .filter((o) => o.action !== 'SWITCH_TO_DIGITAL_PREPAYMENT' || (o.payment_methods?.length ?? 0) > 0)}
         onClose={() => setUpgrade(null)}
         onPayAhead={(m) => {
           setPayment(m);

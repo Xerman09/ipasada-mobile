@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, AnnouncementBanner, type LatLng, placesApi, type SavedPlace, SeasonBanner, useAuthStore, useDeviceLocation, useTheme } from '@itrike/shared';
+import { accountApi, AnnouncementBanner, type LatLng, pitakaApi, placesApi, type SavedPlace, SeasonBanner, useAuthStore, useDeviceLocation, useTheme } from '@itrike/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
@@ -82,6 +82,27 @@ function Services({ selected, onSelect, simple }: { selected: Mode; onSelect: (m
       {!simple && tile('PABILI', 'bag-handle-outline', t('home.service.pabili'))}
       {!simple && tile('PADALA', 'cube-outline', t('home.service.padala'))}
     </View>
+  );
+}
+
+/** Phase 45.3: the Pitaka balance on the home screen. Nothing while Pitaka is off. */
+function PitakaTile() {
+  const tl = useTl();
+  const pitaka = useQuery({ queryKey: ['pitaka'], queryFn: pitakaApi.get, staleTime: 60_000 });
+  if (!pitaka.data?.enabled) return null;
+  const balance = `₱${pitaka.data.available.toFixed(2)}`;
+  return (
+    <Pressable
+      onPress={() => router.push('/me/pitaka')}
+      accessibilityRole="button"
+      accessibilityLabel={tl('Pitaka, {balance}', { balance })}
+      className="flex-row items-center gap-3 rounded-xl border border-outline bg-field px-4 py-3 active:opacity-80"
+    >
+      <Ionicons name="wallet-outline" size={20} className="text-primary" />
+      <Text className="flex-1 font-jakarta-semibold text-[15px] text-ink">Pitaka</Text>
+      <Text className="font-jakarta-bold text-[15px] text-ink">{balance}</Text>
+      <Ionicons name="chevron-forward" size={18} className="text-ink-variant" />
+    </Pressable>
   );
 }
 
@@ -379,6 +400,7 @@ export function HomeMapScreen() {
             {hint && <Text className="-mt-2 font-jakarta text-[13px] leading-5 text-ink-variant">{hint}</Text>}
 
             <Services selected={simple ? 'RIDE' : service} onSelect={pickService} simple={simple} />
+            {!simple && <PitakaTile />}
 
             <View {...shortcutsTarget}>
               <Shortcuts onPick={setDropoff} onHint={setHint} />

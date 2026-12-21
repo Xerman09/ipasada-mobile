@@ -3,9 +3,9 @@ import { passengerApi, type RidePayment, Text } from '@itrike/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Linking, Pressable, View } from 'react-native';
 
-import { useT } from '../i18n';
+import { useT, useTl } from '../i18n';
 
-const LABEL: Record<string, string> = { GCASH: 'GCash', MAYA: 'Maya' };
+const LABEL: Record<string, string> = { GCASH: 'GCash', MAYA: 'Maya', PITAKA: 'Pitaka' };
 const peso = (n: number) => `₱${n.toFixed(2)}`;
 
 /**
@@ -16,6 +16,7 @@ const peso = (n: number) => `₱${n.toFixed(2)}`;
  */
 export function RidePaymentCard({ bookingId, payment }: { bookingId: string; payment: RidePayment }) {
   const t = useT();
+  const tl = useTl();
   const method = LABEL[payment.method] ?? payment.method;
   const vars = { amount: peso(payment.amount), method };
   const open = useMutation({
@@ -37,6 +38,15 @@ export function RidePaymentCard({ bookingId, payment }: { bookingId: string; pay
     );
   }
   if (payment.status !== 'PENDING') return null;
+  // Phase 45.5: Pitaka set the fare aside at booking; there is nothing left to do.
+  if (payment.method === 'PITAKA') {
+    return (
+      <View className="flex-row items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3" accessible>
+        <Ionicons name="wallet-outline" size={22} className="text-success" />
+        <Text className="flex-1 text-sm font-semibold text-ink">{tl('{amount} is set aside in Pitaka. No cash needed.', vars)}</Text>
+      </View>
+    );
+  }
 
   const note = open.isError ? t('ride.pay.error', { method }) : open.isSuccess && !open.data.checkout_url ? t('ride.pay.linked', { method }) : t('ride.pay.sub');
   return (

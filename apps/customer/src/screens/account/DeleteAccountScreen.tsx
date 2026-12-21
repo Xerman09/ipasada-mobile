@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { accountApi, authErrorMessage, ErrorBox, Field, useAuthStore , Text } from '@itrike/shared';
 import { useMutation } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -23,11 +24,17 @@ export function DeleteAccountScreen() {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Phase 45: money left in Pitaka is lost with the account, so that needs a yes of its own.
+  const [losing, setLosing] = useState<number | null>(null);
+
   const remove = useMutation({
-    mutationFn: () => accountApi.deleteAccount(password),
+    mutationFn: (forfeitPitaka: boolean) => accountApi.deleteAccount(password, forfeitPitaka),
     onSuccess: () => clearSession(),
     onError: (e) => {
       setConfirming(false);
+      const data = isAxiosError(e) ? (e.response?.data as { reason?: string; pitaka_balance?: number } | undefined) : undefined;
+      if (data?.reason === 'PITAKA_BALANCE') return setLosing(data.pitaka_balance ?? 0);
+      setLosing(null);
       setError(authErrorMessage(e));
     },
   });
@@ -69,8 +76,19 @@ export function DeleteAccountScreen() {
         confirmLabel={tl('Delete account')}
         destructive
         busy={remove.isPending}
-        onConfirm={() => remove.mutate()}
+        onConfirm={() => remove.mutate(false)}
         onCancel={() => setConfirming(false)}
+      />
+      <ConfirmSheet
+        visible={losing !== null}
+        title={tl('You will lose ₱{amount}', { amount: (losing ?? 0).toFixed(2) })}
+        body={tl('This is still in your Pitaka. It can’t be cashed out, so it is lost when your account is deleted. You can spend it on rides first.')}
+        confirmLabel={tl('Lose it and delete my account')}
+        cancelLabel={tl('Keep my account')}
+        destructive
+        busy={remove.isPending}
+        onConfirm={() => remove.mutate(true)}
+        onCancel={() => setLosing(null)}
       />
     </AccountPage>
   );

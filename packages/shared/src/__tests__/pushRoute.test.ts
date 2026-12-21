@@ -14,6 +14,7 @@ test('a passenger tap opens the ride, or the screen it is about', () => {
   expect(tapRoute('customer', { type: 'SCHEDULED_RIDE' })).toBe('/me/booked-rides');
   expect(tapRoute('customer', { type: 'ACHIEVEMENT' })).toBe('/me/rewards');
   expect(tapRoute('customer', { type: 'ANNOUNCEMENT' })).toBe('/');
+  expect(tapRoute('customer', { type: 'PITAKA' })).toBe('/me/pitaka');
   expect(tapRoute('customer', { type: 'SOMETHING_NEW' })).toBe('/me/notifications');
 });
 
@@ -21,6 +22,7 @@ test('a driver tap goes to the trip, and an offer stays with its pop-up', () => 
   expect(tapRoute('rider', { type: 'RIDE_OFFER' })).toBeNull();
   for (const type of ['TRIP_MESSAGE', 'TRIP_JOINED', 'RIDE_CHECK']) expect(tapRoute('rider', { type, booking_id: id })).toBe('/trip');
   expect(tapRoute('rider', { type: 'SELFIE_CHECK' })).toBe('/queue');
+  expect(tapRoute('rider', { type: 'PAYOUT' })).toBe('/me/payouts');
   expect(tapRoute('rider', { type: 'CONDUCT_NOTICE' })).toBe('/me/conduct');
   expect(tapRoute('rider', { type: 'DOCUMENT_EXPIRING' })).toBe('/me/documents');
 });
@@ -44,5 +46,7 @@ test('a message refreshes what it is about', () => {
   expect(staleKeys('rider', 'RIDE_OFFER')).toContain('current-offer');
   expect(staleKeys('customer', 'RIDE_UPDATE')).toContain('booking');
   expect(staleKeys('rider', 'DRIVER_APPROVED')).toContain('me');
+  expect(staleKeys('rider', 'PAYOUT')).toContain('payouts');
+  expect(staleKeys('customer', 'PITAKA')).toContain('pitaka');
   expect(resumeKeys('rider')).toContain('current-offer');
 });

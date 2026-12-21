@@ -5,7 +5,7 @@ import { useTl } from '../i18n';
 
 /**
  * Task 5.4 / 9.3: shown when the pickup's risk check needs more than a Tier 1 cash ride.
- * The passenger can verify their identity (Tier 2 eKYC) or pay ahead with GCash or Maya.
+ * The passenger can verify their identity (Tier 2 eKYC) or pay ahead with GCash, Maya or Pitaka.
  */
 export function Tier2KycPromptModal({
   visible,
@@ -59,7 +59,7 @@ export function Tier2KycPromptModal({
               <View className="flex-row gap-3">
                 {payMethods.map((m) => (
                   <Pressable key={m} onPress={() => onPayAhead(m)} accessibilityRole="button" className="flex-1 items-center rounded-xl border border-line-strong py-3 active:bg-surface-3">
-                    <Text className="text-base font-semibold text-ink">{m === 'GCASH' ? 'GCash' : 'Maya'}</Text>
+                    <Text className="text-base font-semibold text-ink">{m === 'GCASH' ? 'GCash' : m === 'PITAKA' ? 'Pitaka' : 'Maya'}</Text>
                   </Pressable>
                 ))}
               </View>

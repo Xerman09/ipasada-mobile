@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { accountApi, authErrorMessage, type Me, type Preferences, Text, type WalletLink } from '@itrike/shared';
+import { accountApi, authErrorMessage, type Me, pitakaApi, type Preferences, Text, type WalletLink } from '@itrike/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Linking } from 'react-native';
@@ -12,6 +12,7 @@ type Wallet = WalletLink['method'];
 
 const METHODS: { id: Method; title: string; subtitle: string; icon: IconName }[] = [
   { id: 'CASH', title: msg('Cash'), subtitle: msg('Pay your driver when you arrive'), icon: 'cash-outline' },
+  { id: 'PITAKA', title: 'Pitaka', subtitle: msg('Your iPasada balance. The fare is set aside when you book'), icon: 'wallet-outline' },
   { id: 'GCASH', title: 'GCash', subtitle: msg('Pay in the app once a driver accepts'), icon: 'phone-portrait-outline' },
   { id: 'MAYA', title: 'Maya', subtitle: msg('Pay in the app once a driver accepts'), icon: 'card-outline' },
 ];
@@ -27,6 +28,8 @@ export function PaymentMethodsScreen() {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: accountApi.me });
   const current = me.data?.preferences?.default_payment_method ?? 'CASH';
+  const pitaka = useQuery({ queryKey: ['pitaka'], queryFn: pitakaApi.get, staleTime: 60_000 });
+  const methods = METHODS.filter((m) => m.id !== 'PITAKA' || pitaka.data?.enabled || current === 'PITAKA');
   const [error, setError] = useState(false);
   const [unlinking, setUnlinking] = useState<WalletLink | null>(null);
 
@@ -66,7 +69,7 @@ export function PaymentMethodsScreen() {
   return (
     <AccountPage>
       <Section title={tl('Default for new rides')} footer={tl('You can still choose another way to pay on the fare screen for each ride.')}>
-        {METHODS.map((m, i) => (
+        {methods.map((m, i) => (
           <Row
             key={m.id}
             icon={m.icon}
@@ -74,7 +77,7 @@ export function PaymentMethodsScreen() {
             subtitle={tl(m.subtitle)}
             onPress={m.id === shown ? undefined : () => save.mutate(m.id)}
             right={m.id === shown ? <Ionicons name="checkmark-circle" size={22} className="text-primary" /> : null}
-            last={i === METHODS.length - 1}
+            last={i === methods.length - 1}
           />
         ))}
       </Section>
