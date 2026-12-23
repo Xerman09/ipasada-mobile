@@ -125,6 +125,8 @@ export const en = {
   'help.wheelchair': 'Has a folded wheelchair',
   'help.senior': 'Senior: help them get on and off',
   'help.baggage': 'A lot of baggage',
+  'people.one': '1 passenger',
+  'people.n': '{n} passengers',
   'offer.withdrawn': 'The passenger cancelled that ride. You kept your place in line.',
   'offer.declined': 'Offer declined. You are now at the back of the queue.',
   'offer.type.pabili': 'Pabili · buy at the pickup, bring to the drop-off',

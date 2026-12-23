@@ -55,6 +55,8 @@ export const ilo: Partial<Record<StringKey, string>> = {
   'help.wheelchair': 'Adda nakupin a wheelchair',
   'help.senior': 'Senior: alalayan iti panaglugan ken panagdisso',
   'help.baggage': 'Adu a bagahe',
+  'people.one': '1 a pasahero',
+  'people.n': '{n} a pasahero',
   'offer.withdrawn': 'Kinansela ti pasahero ti lugan. Nagtalinaed ti lugarmo iti linia.',
   'offer.declined': 'Linaksidmo ti tukon. Adda kan iti ud-udi ti linia.',
   'offer.type.pabili': 'Pabili · gumatang iti alaan, itugot iti pagidissuan',

@@ -3,6 +3,14 @@
 Every change to the iPasada mobile apps is logged here, newest first. Add the entry in the same
 commit as the change; `git log -- CHANGELOG.md` finds the commit for any entry.
 
+## 2026-12-23
+
+- **"How many will ride?" (Phase 46.3).** The passenger picks a number when booking a ride now, ahead or on repeat,
+  up to what one tricycle may carry in that town. The fare stays the same. With two or more, weRide is switched off,
+  because it is one seat per booking. Drivers see the number on the offer, during the trip and on booked rides. The
+  question does not show until the server is updated, and not for pabili or padala. In all four languages; the
+  Filipino, Cebuano and Ilocano wording needs a native speaker's check.
+
 ## 2026-12-22
 
 - **GitHub's checks and app builds can install the packages again.** They used Node 22, whose installer rejects

@@ -190,6 +190,7 @@ export function BookingScreen() {
             {t('booking.discount', { type: booking.discount_type ?? '', amount: booking.discount_amount_applied.toFixed(2) })}
           </Text>
         )}
+        {(booking.passenger_count ?? 1) > 1 && <Text className="text-xs text-muted">{t('fare.people.n', { n: booking.passenger_count! })}</Text>}
         {(booking.assistance?.length ?? 0) > 0 ? (
           <Text className="text-xs text-muted">{t('booking.help', { help: booking.assistance!.map((a) => t(HELP_LABEL[a] ?? 'fare.help.baggage')).join(', ') })}</Text>
         ) : (

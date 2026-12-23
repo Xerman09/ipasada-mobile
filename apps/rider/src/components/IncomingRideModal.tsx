@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useT } from '../i18n';
 import { AssistanceNotice } from './AssistanceNotice';
+import { PassengerCount } from './PassengerCount';
 
 type TimedOffer = RideOffer & { deadline: number };
 
@@ -168,6 +169,7 @@ export function IncomingRideModal({ inQueue }: { inQueue: boolean }) {
                   <Text className="text-base font-medium text-ink">{offer.dropoff.address ?? t('offer.pinned')}</Text>
                   <Text className="text-sm text-ink-2">{t('offer.rideKm', { km: km(offer.ride_distance_meters) })}</Text>
                 </View>
+                <PassengerCount count={offer.passenger_count} />
                 {errand && (
                   <View className="gap-1 rounded-xl border border-brand-emerald/40 bg-brand-emerald/10 px-3 py-2">
                     <Text className="text-sm text-ink">{errand.items}</Text>

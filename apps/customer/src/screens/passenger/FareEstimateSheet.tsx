@@ -273,8 +273,8 @@ export function FareEstimateSheet({
   const [help, setHelp] = useState<AssistanceNeed[]>(() => prefs?.assistance_needs ?? []);
   const wheelchair = help.includes('WHEELCHAIR');
   const errandKind = mode === 'RIDE' ? null : mode;
-  // Errands are always a solo trip, and so is a wheelchair or simple mode.
-  const service: Service = errandKind || wheelchair || simple ? 'IRIDE' : chosenService;
+  // Phase 46.3: how many will ride. It does not change the fare.
+  const [people, setPeople] = useState(1);
   // Start with the passenger's default (Account → Payment methods).
   const [payment, setPayment] = useState<PaymentMethod>(() => prefs?.default_payment_method ?? 'CASH');
   const baggage = help.includes('BAGGAGE');
@@ -313,6 +313,12 @@ export function FareEstimateSheet({
 
   // One key per booking attempt: a retry after a timeout returns the same booking.
   const attemptKey = useRef<{ key: string; signature: string } | null>(null);
+  // The town's limit; an older server does not send it, and then the app does not ask.
+  const maxPeople = estimate.data?.max_passengers;
+  const riding = maxPeople ? Math.min(people, maxPeople) : undefined;
+  const group = (riding ?? 1) > 1;
+  // Errands are always a solo trip, and so is a wheelchair, a group (weRide is one seat) or simple mode.
+  const service: Service = errandKind || wheelchair || group || simple ? 'IRIDE' : chosenService;
   const option = estimate.data?.options[service];
   const total = option?.quote?.total ?? 0;
   const chosenVoucher = reward?.kind === 'VOUCHER' ? rewards.data?.vouchers.find((v) => v.id === reward.id) : undefined;
@@ -353,6 +359,7 @@ export function FareEstimateSheet({
         trip_type: option!.trip_type,
         payment_method: effectivePayment,
         has_baggage: errandKind ? false : baggage,
+        passenger_count: errandKind ? undefined : riding,
         assistance: errandKind || help.length === 0 ? undefined : help,
         pickup_note: note.trim() || undefined,
         ...(toMe ? { pickup_address: dropoffName ?? undefined } : { dropoff_address: dropoffName ?? undefined }),
@@ -537,11 +544,36 @@ export function FareEstimateSheet({
               )}
             </View>
           ) : (
+          <>
+          {!!maxPeople && maxPeople > 1 && (
+            <View className="gap-2">
+              <Text className="text-sm font-medium text-ink">{t('fare.people')}</Text>
+              <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('fare.people')}>
+                {Array.from({ length: maxPeople }, (_, i) => i + 1).map((n) => {
+                  const on = riding === n;
+                  return (
+                    <Pressable
+                      key={n}
+                      onPress={() => setPeople(n)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
+                      aria-checked={on}
+                      accessibilityLabel={n === 1 ? t('fare.people.one') : t('fare.people.n', { n })}
+                      className={`min-h-11 flex-1 items-center justify-center rounded-xl border ${on ? 'border-primary bg-primary' : 'border-line-strong bg-surface'}`}
+                    >
+                      <Text className={`font-jakarta-semibold text-[15px] ${on ? 'text-on-primary' : 'text-ink'}`}>{n}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text className="text-xs text-muted">{t('fare.people.sub', { max: maxPeople })}</Text>
+            </View>
+          )}
           <View className="flex-row gap-3" accessibilityRole="radiogroup" accessibilityLabel={t('fare.rideType')}>
             {SERVICES.filter((s) => !simple || s.id === 'IRIDE').map((s) => {
               const o = estimate.data!.options[s.id];
               const selected = service === s.id;
-              const blocked = s.id === 'WERIDE' && wheelchair;
+              const blocked = s.id === 'WERIDE' && (wheelchair || group);
               return (
                 <Pressable
                   key={s.id}
@@ -557,7 +589,7 @@ export function FareEstimateSheet({
                     <Text className="text-base font-semibold text-ink">{o.quote ? peso(o.quote.total) : '—'}</Text>
                   </View>
                   <Text className="text-xs text-ink-3">{blocked
-                      ? t('fare.wheelchairSolo')
+                      ? t(wheelchair ? 'fare.wheelchairSolo' : 'fare.groupSolo')
                       : !o.available
                         ? t('fare.unavailable')
                         : s.id === 'IRIDE'
@@ -569,6 +601,7 @@ export function FareEstimateSheet({
               );
             })}
           </View>
+          </>
           )}
 
           {option?.quote && !simple && <Breakdown quote={option.quote} />}
@@ -708,6 +741,7 @@ export function FareEstimateSheet({
           dropoff_address: dropoffName,
           pickup_note: note.trim() || null,
           has_baggage: baggage,
+          passenger_count: riding,
           assistance: help,
         }}
       />

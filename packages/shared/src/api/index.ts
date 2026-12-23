@@ -285,6 +285,8 @@ export interface ScheduledRideTrip {
   dropoff_address?: string | null;
   pickup_note?: string | null;
   has_baggage?: boolean;
+  /** Phase 46.3: how many will ride, up to FareEstimate.max_passengers; a group needs IRIDE. */
+  passenger_count?: number;
   assistance?: AssistanceNeed[];
 }
 
@@ -297,6 +299,8 @@ export interface ScheduledRide {
   dropoff: Place;
   pickup_note: string | null;
   has_baggage: boolean;
+  /** Phase 46.3: how many will ride; null when the passenger was not asked. */
+  passenger_count?: number | null;
   assistance?: AssistanceNeed[];
   estimated_fare: number | null;
   accepted: boolean;
@@ -317,6 +321,8 @@ export interface RecurringRide {
   pickup_time: string;
   pickup: Place;
   dropoff: Place;
+  /** Phase 46.3: how many will ride; null when the passenger was not asked. */
+  passenger_count?: number | null;
   ends_on: string | null;
   is_active: boolean;
 }
@@ -581,6 +587,8 @@ export interface RideOffer {
   dropoff: Place;
   fare: number;
   has_baggage: boolean;
+  /** Phase 46.3: how many will ride; null when the passenger was not asked. */
+  passenger_count?: number | null;
   /** Phase 27: help the passenger asked for. */
   assistance?: AssistanceLabel[];
   /** The passenger's landmark or instruction for the pickup, if any. */
@@ -596,7 +604,7 @@ export interface RideOffer {
 export interface AcceptedRide {
   message: string;
   trip: { id: string; status: string; trip_type: TripType };
-  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean; assistance?: AssistanceLabel[]; pickup_note: string | null; errand?: Errand | null };
+  booking: { id: string; pickup: Place; dropoff: Place; fare: number; has_baggage: boolean; passenger_count?: number | null; assistance?: AssistanceLabel[]; pickup_note: string | null; errand?: Errand | null };
 }
 
 export interface Wallet {
@@ -632,6 +640,8 @@ export interface DriverTripBooking {
   paid_in_app?: number;
   cash_due?: number;
   has_baggage: boolean;
+  /** Phase 46.3: how many will ride; null when the passenger was not asked. */
+  passenger_count?: number | null;
   /** Phase 27: help the passenger asked for. */
   assistance?: AssistanceLabel[];
   pickup_note: string | null;
@@ -1059,6 +1069,8 @@ export interface BookingRequest extends BookerFix {
   dropoff_address?: string;
   payment_method: PaymentMethod;
   has_baggage?: boolean;
+  /** Phase 46.3: how many will ride, up to FareEstimate.max_passengers; a group needs IRIDE. */
+  passenger_count?: number;
   /** Phase 27: help needed; a wheelchair needs IRIDE. */
   assistance?: AssistanceNeed[];
   /** A landmark or instruction for the driver, up to 200 characters. */
@@ -1139,6 +1151,8 @@ export interface FareEstimate {
   /** Phase 36.4: about how long the ride takes, from the town's past rides at this hour. */
   trip_minutes?: number;
   options: Record<'IRIDE' | 'WERIDE', { trip_type: TripType; available: boolean; quote: FareQuote | null; note: string }>;
+  /** Phase 46.3: the most people one tricycle carries here. Older servers do not send it. */
+  max_passengers?: number;
   peak: { active: boolean; multiplier: number };
   /** Phase 33.3: GCash and Maya are offered only when the server has a payment gateway. */
   online_payment?: { available: boolean; methods: PaymentMethod[] };
@@ -1190,6 +1204,8 @@ export interface PassengerBooking {
   trip_type: TripType;
   trip_id: string | null;
   has_baggage: boolean;
+  /** Phase 46.3: how many will ride; null when the passenger was not asked. */
+  passenger_count?: number | null;
   assistance?: AssistanceNeed[];
   pickup_note: string | null;
   boarding_pin: string;

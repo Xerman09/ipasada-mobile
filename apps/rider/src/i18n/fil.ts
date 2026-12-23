@@ -127,6 +127,8 @@ export const fil: Partial<Record<StringKey, string>> = {
   'help.wheelchair': 'May dalang nakatiklop na wheelchair',
   'help.senior': 'Senior: alalayan sa pagsakay at pagbaba',
   'help.baggage': 'Maraming bagahe',
+  'people.one': '1 pasahero',
+  'people.n': '{n} pasahero',
   'offer.withdrawn': 'Kinansela ng pasahero ang sakay. Nanatili ang puwesto mo sa pila.',
   'offer.declined': 'Tinanggihan ang alok. Nasa dulo ka na ng pila.',
   'offer.type.pabili': 'Pabili · bumili sa sunduan, dalhin sa hatiran',

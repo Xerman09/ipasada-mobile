@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Text } from '@itrike/shared';
 
 import { Badge, Empty, Page, peso, Section } from '../../components/account/RiderUI';
+import { PassengerCount } from '../../components/PassengerCount';
 import { useT } from '../../i18n';
 
 function when(iso: string, today: string, tomorrow: string): string {
@@ -60,6 +61,7 @@ export function BookedRidesScreen() {
       </View>
       {r.pickup_note && <Text className="font-jakarta text-[13px] text-amber-700 dark:text-brand-amber">“{r.pickup_note}”</Text>}
       <View className="flex-row items-center gap-2">
+        <PassengerCount count={r.passenger_count} />
         {r.has_baggage && <Badge label={t('booked.bags')} tone="amber" />}
         <View className="flex-1" />
         {r.mine ? (

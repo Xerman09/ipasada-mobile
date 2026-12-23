@@ -11,6 +11,7 @@ import { DriverSosCard } from '../../components/DriverSosCard';
 import { ErrandProofModal } from '../../components/ErrandProofModal';
 import { FareEntryModal } from '../../components/FareEntryModal';
 import { NoShowButton } from '../../components/NoShowButton';
+import { PassengerCount } from '../../components/PassengerCount';
 import { PinVerificationModal } from '../../components/PinVerificationModal';
 import { mmss, useNow } from '../../hooks/useNow';
 import { useTrackingStatus } from '../../services/locationTask';
@@ -220,6 +221,7 @@ function StopCard({
           )}
         </View>
       )}
+      {!done && <PassengerCount count={b.passenger_count} />}
       {!done && (b.assistance?.length ? <AssistanceNotice items={b.assistance} /> : b.has_baggage && <Text className="text-sm text-amber-700 dark:text-brand-amber">{t('offer.bags')}</Text>)}
       {b.pickup_note && step === 'to_pickup' && (
         <View className="flex-row gap-2 rounded-xl bg-ink/10 px-3 py-2" accessibilityLabel={t('trip.note', { note: b.pickup_note })}>

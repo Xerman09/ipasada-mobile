@@ -55,6 +55,8 @@ export const ceb: Partial<Record<StringKey, string>> = {
   'help.wheelchair': 'Adunay gipilo nga wheelchair',
   'help.senior': 'Senior: alalayi sa pagsakay ug pagkanaog',
   'help.baggage': 'Daghang bagahe',
+  'people.one': '1 ka pasahero',
+  'people.n': '{n} ka pasahero',
   'offer.withdrawn': 'Gikansela sa pasahero ang sakay. Nagpabilin ang imong puwesto sa linya.',
   'offer.declined': 'Gibalibaran ang tanyag. Naa ka na sa ulahi sa linya.',
   'offer.type.pabili': 'Pabili · palit sa kuhaan, dad-a sa hatdanan',
